@@ -1,0 +1,110 @@
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String     @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  email         String     @unique
+  password      String
+  role          Role       @default(USER)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  vendorProfile Vendor?
+  bookings      Booking[]
+  favorites     UserFavoriteVendor[]
+  reviews       Review[] @relation("UserReviews")
+}
+
+model UserFavoriteVendor {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  vendorId  String   @db.ObjectId
+  vendor    Vendor   @relation(fields: [vendorId], references: [id])
+  createdAt DateTime @default(now())
+}
+
+model Vendor {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String     @unique @db.ObjectId
+  user        User       @relation(fields: [userId], references: [id])
+  bookedBy    UserFavoriteVendor[]
+  category    Category
+  description String
+  services    Service[]
+  gallery     String[]
+  pricing     Float[]
+  reviews     Review[] @relation("VendorReviews")
+  reviewGiven Review[] @relation("VendorReviewGiven")
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  bookings    Booking[]
+}
+
+enum Role {
+  USER
+  VENDOR
+  ADMIN
+}
+
+enum Category {
+  VENUE
+  PLANNER
+  PHOTOGRAPHER
+  ATTIRE
+  MAKEUP
+  CATERING
+  ENTERTAINMENT
+  DECOR
+  STATIONERY
+  TRANSPORTATION
+}
+
+model Service {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId    String     @db.ObjectId
+  vendor      Vendor     @relation(fields: [vendorId], references: [id])
+  name        String
+  description String
+  duration    Int
+  price       Float
+  bookings    Booking[] @relation("ServiceBookings")
+}
+
+model Review {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId  String     @db.ObjectId
+  vendor    Vendor     @relation("VendorReviews", fields: [vendorId], references: [id])
+  userId    String     @db.ObjectId
+  user      User       @relation("UserReviews", fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  comment   String
+  createdAt DateTime   @default(now())
+  reviewGivenBy Vendor? @relation("VendorReviewGiven", fields: [vendorId], references: [id])
+}
+
+model Booking {
+  id        String     @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId  String     @db.ObjectId
+  vendor    Vendor     @relation(fields: [vendorId], references: [id])
+  userId    String     @db.ObjectId
+  user      User       @relation(fields: [userId], references: [id])
+  serviceId String     @db.ObjectId
+  service   Service    @relation("ServiceBookings", fields: [serviceId], references: [id])
+  date      DateTime
+  status    BookingStatus @default(PENDING)
+  createdAt DateTime   @default(now())
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  COMPLETED
+}
