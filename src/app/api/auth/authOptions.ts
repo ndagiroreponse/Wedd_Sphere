@@ -88,16 +88,17 @@ const authOptions: AuthOptions = {
         token.name = user.name;
         token.email = user.email;
         token.image = user.image ?? null;
-        token.role = user.role;
       }
 
       return token;
     },
     async session({ session, token }) {
       if (token) {
-        session.user.name = token.name;
-        session.user.email = token.email;
-        session.user.image = token.image as string | null;
+        if (session.user) {
+          session.user.name = token.name;
+          session.user.email = token.email;
+          session.user.image = token.image as string | null;
+        }
       }
       return session;
     },
@@ -121,13 +122,13 @@ const authOptions: AuthOptions = {
     },
   },
   events: {
-    async signIn(message) {
+    async signIn() {
       console.log("Sign in event");
     },
-    async signOut(message) {
+    async signOut() {
       console.log("Sign out event");
     },
-    async createUser(message) {
+    async createUser() {
       console.log("User created");
     },
   },
