@@ -13,7 +13,7 @@ export default async function VendorPage({
     include: {
       user: { select: { name: true } },
       services: true,
-      pricing: true,
+      // pricing: true, // Removed as it does not exist in VendorInclude
       reviews: {
         include: {
           user: { select: { name: true } },

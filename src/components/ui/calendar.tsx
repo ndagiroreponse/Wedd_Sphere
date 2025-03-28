@@ -51,16 +51,25 @@ function Calendar({
         day_hidden: "invisible",
         ...classNames,
       }}
-      components={
-        {
-          IconLeft: ({ className, ...props }: { className?: string }) => (
-            <ChevronLeft className={cn("h-4 w-4", className)} {...props} />
-          ),
-          IconRight: ({ className, ...props }: { className?: string }) => (
-            <ChevronRight className={cn("h-4 w-4", className)} {...props} />
-          ),
-        } as any
-      }
+      components={{
+        Button: (props) => {
+          if (props.name === "previous") {
+            return (
+              <button {...props}>
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+            );
+          }
+          if (props.name === "next") {
+            return (
+              <button {...props}>
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            );
+          }
+          return <button {...props} />;
+        },
+      }}
       {...props}
     />
   );

@@ -8,7 +8,7 @@ export async function getFeaturedVendors(): Promise<Vendor[]> {
       orderBy: { createdAt: "desc" },
       include: {
         reviews: true,
-        pricing: true,
+        // pricing: true, // Removed as it does not exist in the Prisma schema
       },
     });
     return vendors as unknown as Vendor[];

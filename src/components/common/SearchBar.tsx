@@ -2,9 +2,7 @@ interface SearchBarProps {
   placeholder?: string;
 }
 
-export default function SearchBar({
-  placeholder = "Search...",
-  ...props
-}: SearchBarProps) {
+const SearchBar = ({ placeholder = "Search...", ...props }: SearchBarProps) => {
   return <input type="text" placeholder={placeholder} {...props} />;
-}
+};
+export default SearchBar;

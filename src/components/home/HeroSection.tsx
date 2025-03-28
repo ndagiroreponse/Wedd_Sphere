@@ -1,8 +1,10 @@
-import { motion } from "framer-motion";
-import SearchBar from "@/components/common/SearchBar";
-import { Button } from "../ui/button";
+"use client";
 
-export default function HeroSection() {
+import { motion } from "framer-motion";
+import { Button } from "../ui/button";
+import SearchBar from "../common/SearchBar";
+
+const HeroSection = () => {
   return (
     <section className="relative h-screen w-full">
       <div className="absolute inset-0 bg-black/50 z-0" />
@@ -52,4 +54,5 @@ export default function HeroSection() {
       </div>
     </section>
   );
-}
+};
+export default HeroSection;
