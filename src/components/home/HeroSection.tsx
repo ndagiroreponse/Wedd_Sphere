@@ -46,9 +46,7 @@ export default function HeroSection() {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="mt-8 flex gap-4"
         >
-          <Button as={ButtonProps} variant="primary">
-            Browse Vendors
-          </Button>
+          <Button>Browse Vendors</Button>
           <Button variant="secondary">Get Inspired</Button>
         </motion.div>
       </div>

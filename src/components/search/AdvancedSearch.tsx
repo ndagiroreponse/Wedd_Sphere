@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { categories } from "@/data/categories";
+import { categories } from "@/lib/data/categories";
 
 export default function AdvancedSearch() {
   const router = useRouter();

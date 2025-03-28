@@ -1,10 +1,7 @@
-import NextAuth from "next-auth/next";
+import NextAuth, { type NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
-import { PrismaClient } from "@prisma/client";
-import JWT, { Account } from "next-auth";
-import { AdapterUser } from "next-auth/adapters";
-import { Session } from "next-auth";
+import prisma from "@/lib/db";
 
 declare module "next-auth" {
   interface Session {
@@ -16,11 +13,21 @@ declare module "next-auth" {
       role?: string;
     };
   }
+
+  interface User {
+    id: string;
+    name?: string | null;
+    email?: string | null;
+    role?: string;
+  }
+
+  interface JWT {
+    id: string;
+    role?: string;
+  }
 }
 
-const prisma = new PrismaClient();
-
-export const authOptions = {
+export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       name: "credentials",
@@ -60,64 +67,16 @@ export const authOptions = {
     }),
   ],
   callbacks: {
-    async jwt({
-      token,
-      user,
-    }: {
-      token: { id?: string; role?: string } & typeof JWT;
-      user?: AdapterUser;
-      account?: Account | null;
-      profile?: Record<string, unknown>;
-      trigger?: "signIn" | "signUp" | "update";
-      isNewUser?: boolean;
-    }) {
-      if (user && "id" in user && "role" in user) {
+    async jwt({ token, user }) {
+      if (user) {
         token.id = user.id;
-        token.role = user.role as string;
+        token.role = user.role;
       }
       return token;
     },
-    async session({     
-     
-
-       
-        
-,
-
-   
-  
-              ,
-s     
-       
-      
-
-e   ,
-     s
-     si
-     on,
-,  ;
-    
-  
-   
-           
-t     oken,
- 
-       ;
- ,
-      }:
-     
-      {
-      s
-     ession: Sessi;
-   on;
-      token: { id?: st;
-  ;
-    ring; role?: string } & typeof JWT;
-    }) {
-      if (token) {
-        if (session.user) {
-          session.user.id = token.id as string;
-        }
+    async session({ session, token }) {
+      if (token && session.user) {
+        session.user.id = token.id as string;
         session.user.role = token.role as string;
       }
       return session;

@@ -10,7 +10,7 @@ export default function BookingWidget({
   services,
 }: {
   vendorId: string;
-  services: any[];
+  services: { id: string; name: string; price: number }[];
 }) {
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [selectedService, setSelectedService] = useState(services[0]?.id);
@@ -26,7 +26,7 @@ export default function BookingWidget({
         date: date.toISOString(),
       }).unwrap();
       alert("Booking created successfully!");
-    } catch (error) {
+    } catch {
       alert("Failed to create booking");
     }
   };

@@ -1,7 +1,10 @@
-import React from "react";
+interface SearchBarProps {
+  placeholder?: string;
+}
 
-const CommonSearchBar = () => {
-  return <div>CommonSearchBar</div>;
-};
-
-export default CommonSearchBar;
+export default function SearchBar({
+  placeholder = "Search...",
+  ...props
+}: SearchBarProps) {
+  return <input type="text" placeholder={placeholder} {...props} />;
+}

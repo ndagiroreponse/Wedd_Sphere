@@ -1,14 +1,15 @@
 import { notFound } from "next/navigation";
 import prisma from "@/lib/db";
 import VendorProfile from "@/components/vendors/VendorProfile";
+import { Vendor } from "@/types/vendor";
 
 export default async function VendorPage({
   params,
 }: {
-  params: { vendorId: string };
+  params: { id: string };
 }) {
   const vendor = await prisma.vendor.findUnique({
-    where: { id: params.vendorId },
+    where: { id: params.id },
     include: {
       user: { select: { name: true } },
       services: true,
@@ -25,7 +26,7 @@ export default async function VendorPage({
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
-      <VendorProfile vendor={vendor} />
+      <VendorProfile vendor={vendor as unknown as Vendor} />
     </div>
   );
 }

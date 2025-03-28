@@ -13,17 +13,19 @@ const schema = z.object({
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
+type FormData = z.infer<typeof schema>;
+
 export default function LoginPage() {
   const router = useRouter();
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm({
+  } = useForm<FormData>({
     resolver: zodResolver(schema),
   });
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (data: FormData) => {
     const result = await signIn("credentials", {
       redirect: false,
       email: data.email,
@@ -44,18 +46,22 @@ export default function LoginPage() {
           Sign in to your account
         </h2>
         <form className="mt-8 space-y-6" onSubmit={handleSubmit(onSubmit)}>
-          <Input
-            label="Email address"
-            type="email"
-            {...register("email")}
-            error={errors.email?.message}
-          />
-          <Input
-            label="Password"
-            type="password"
-            {...register("password")}
-            error={errors.password?.message}
-          />
+          <div>
+            <label className="block text-sm font-medium text-gray-700">
+              Email address
+              <Input type="email" {...register("email")} />
+            </label>
+            {errors.email?.message && (
+              <p className="text-sm text-red-600">{errors.email.message}</p>
+            )}
+          </div>
+          <label className="block text-sm font-medium text-gray-700">
+            Password
+            <Input type="password" {...register("password")} />
+          </label>
+          {errors.password?.message && (
+            <p className="text-sm text-red-600">{errors.password.message}</p>
+          )}
           <Button type="submit" className="w-full">
             Sign in
           </Button>
