@@ -1,6 +1,8 @@
 import React from "react";
 import { Metadata } from "next";
 import "../globals.css";
+import Footer from "@/components/layout/Footer";
+import Header from "@/components/layout/Header";
 
 export const metadata: Metadata = {
   title: "WEDDING VENDOR MARKETPLACE - Home",
@@ -14,8 +16,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="h-screen w-screen overflow-hidden">
-        <div className="h-full overflow-auto">{children}</div>
+      <body>
+        <Header />
+        <main>{children}</main>
+        <Footer />
       </body>
     </html>
   );
