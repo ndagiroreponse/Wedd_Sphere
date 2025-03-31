@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
-import prisma from "@/lib/db";
 import VendorProfile from "@/components/vendors/VendorProfile";
 import { Vendor } from "@/types/vendor";
+import prisma from "../../../../../prisma/client";
 
 export default async function VendorPage({
   params,

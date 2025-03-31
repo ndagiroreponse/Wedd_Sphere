@@ -7,18 +7,85 @@ generator client {
   provider = "prisma-client-js"
 }
 
+model Account {
+  id                String  @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String  @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.String
+  access_token      String? @db.String
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.String
+  session_state     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  sessionToken String   @unique
+  userId       String   @db.ObjectId
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model VerificationToken {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  email      String
+  identifier String?
+  token      String
+  expires    DateTime
+
+  @@unique([email, token])
+}
+
+model Authenticator {
+  credentialID         String  @id @map("_id")
+  userId               String  @db.ObjectId
+  providerAccountId    String
+  credentialPublicKey  String
+  counter              Int
+  credentialDeviceType String
+  credentialBackedUp   Boolean
+  transports           String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, credentialID])
+}
+
 model User {
-  id            String     @id @default(auto()) @map("_id") @db.ObjectId
-  name          String
-  email         String     @unique
-  password      String
-  role          Role       @default(USER)
-  createdAt     DateTime   @default(now())
-  updatedAt     DateTime   @updatedAt
-  vendorProfile Vendor?
-  bookings      Booking[]
-  favorites     UserFavoriteVendor[]
-  reviews       Review[] @relation("UserReviews")
+  id             String               @id @default(auto()) @map("_id") @db.ObjectId
+  email          String               @unique
+  name           String?
+  emailVerified  DateTime?
+  image          String?
+  phone          String?              @unique
+  phoneVerified  DateTime?
+  country        String?
+  interests      String[]
+  password       String
+  role           Role                 @default(USER)
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  vendorProfile  Vendor?
+  bookings       Booking[]
+  favorites      UserFavoriteVendor[]
+  reviews        Review[]             @relation("UserReviews")
+  accounts       Account[]
+  authenticators Authenticator[]
+  sessions       Session[]
 }
 
 model UserFavoriteVendor {
@@ -31,19 +98,19 @@ model UserFavoriteVendor {
 }
 
 model Vendor {
-  id          String     @id @default(auto()) @map("_id") @db.ObjectId
-  userId      String     @unique @db.ObjectId
-  user        User       @relation(fields: [userId], references: [id])
+  id          String               @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String               @unique @db.ObjectId
+  user        User                 @relation(fields: [userId], references: [id])
   bookedBy    UserFavoriteVendor[]
   category    Category
   description String
   services    Service[]
   gallery     String[]
   pricing     Float[]
-  reviews     Review[] @relation("VendorReviews")
-  reviewGiven Review[] @relation("VendorReviewGiven")
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  reviews     Review[]             @relation("VendorReviews")
+  reviewGiven Review[]             @relation("VendorReviewGiven")
+  createdAt   DateTime             @default(now())
+  updatedAt   DateTime             @updatedAt
   bookings    Booking[]
 }
 
@@ -67,9 +134,9 @@ enum Category {
 }
 
 model Service {
-  id          String     @id @default(auto()) @map("_id") @db.ObjectId
-  vendorId    String     @db.ObjectId
-  vendor      Vendor     @relation(fields: [vendorId], references: [id])
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId    String    @db.ObjectId
+  vendor      Vendor    @relation(fields: [vendorId], references: [id])
   name        String
   description String
   duration    Int
@@ -78,28 +145,28 @@ model Service {
 }
 
 model Review {
-  id        String     @id @default(auto()) @map("_id") @db.ObjectId
-  vendorId  String     @db.ObjectId
-  vendor    Vendor     @relation("VendorReviews", fields: [vendorId], references: [id])
-  userId    String     @db.ObjectId
-  user      User       @relation("UserReviews", fields: [userId], references: [id], onDelete: Cascade)
-  rating    Int
-  comment   String
-  createdAt DateTime   @default(now())
-  reviewGivenBy Vendor? @relation("VendorReviewGiven", fields: [vendorId], references: [id])
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId      String   @db.ObjectId
+  vendor        Vendor   @relation("VendorReviews", fields: [vendorId], references: [id])
+  userId        String   @db.ObjectId
+  user          User     @relation("UserReviews", fields: [userId], references: [id], onDelete: Cascade)
+  rating        Int
+  comment       String
+  createdAt     DateTime @default(now())
+  reviewGivenBy Vendor?  @relation("VendorReviewGiven", fields: [vendorId], references: [id])
 }
 
 model Booking {
-  id        String     @id @default(auto()) @map("_id") @db.ObjectId
-  vendorId  String     @db.ObjectId
-  vendor    Vendor     @relation(fields: [vendorId], references: [id])
-  userId    String     @db.ObjectId
-  user      User       @relation(fields: [userId], references: [id])
-  serviceId String     @db.ObjectId
-  service   Service    @relation("ServiceBookings", fields: [serviceId], references: [id])
+  id        String        @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId  String        @db.ObjectId
+  vendor    Vendor        @relation(fields: [vendorId], references: [id])
+  userId    String        @db.ObjectId
+  user      User          @relation(fields: [userId], references: [id])
+  serviceId String        @db.ObjectId
+  service   Service       @relation("ServiceBookings", fields: [serviceId], references: [id])
   date      DateTime
   status    BookingStatus @default(PENDING)
-  createdAt DateTime   @default(now())
+  createdAt DateTime      @default(now())
 }
 
 enum BookingStatus {

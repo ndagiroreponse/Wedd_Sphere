@@ -1,0 +1,195 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import FormContainer from "@/components/auth/FormContainer";
+import FormInput from "@/components/auth/FormInput";
+import { Mail, Lock, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { Button } from "../ui/button";
+import { signIn } from "next-auth/react";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useToast } from "@/components/toast-provider";
+import { FcGoogle } from "react-icons/fc";
+
+const schema = z.object({
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(1, "Password is required"),
+});
+
+type FormData = z.infer<typeof schema>;
+
+const LoginComponent = () => {
+  const { toast } = useToast();
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const [isGoogleSign, setIsGoogleSign] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<FormData>({
+    resolver: zodResolver(schema),
+  });
+
+  const onSubmit = async (data: FormData) => {
+    setLoading(true);
+    try {
+      toast({
+        message: "Signing in...",
+        type: "loading",
+      });
+
+      const response = await signIn("credentials", {
+        email: data.email,
+        password: data.password,
+        redirect: false,
+      });
+
+      if (response?.error) {
+        throw new Error(response.error);
+      }
+
+      if (response?.ok) {
+        toast({
+          message: "Login successful!",
+          type: "success",
+        });
+        router.push("/dashboard");
+      }
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : "An unexpected error occurred";
+      setError(errorMessage);
+      toast({
+        message: errorMessage,
+        type: "error",
+      });
+      setOpen(true);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogleAuth = async () => {
+    setIsGoogleSign(true);
+    try {
+      toast({
+        message: "Signing in with Google...",
+        type: "loading",
+      });
+
+      const result = await signIn("google", {
+        callbackUrl: "/dashboard",
+        redirect: false,
+      });
+
+      if (result?.error) {
+        throw new Error(result.error);
+      }
+
+      // If successful, the redirect will happen automatically
+    } catch (error) {
+      toast({
+        message:
+          error instanceof Error
+            ? error.message
+            : "Failed to sign in with Google",
+        type: "error",
+      });
+    } finally {
+      setIsGoogleSign(false);
+    }
+  };
+
+  return (
+    <FormContainer title="Welcome Back" subtitle="Sign in to your account">
+      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+        <FormInput
+          label="Email"
+          type="email"
+          icon={<Mail className="h-5 w-5 text-gray-400" />}
+          error={errors.email?.message}
+          {...register("email")}
+        />
+
+        <FormInput
+          label="Password"
+          type="password"
+          icon={<Lock className="h-5 w-5 text-gray-400" />}
+          error={errors.password?.message}
+          {...register("password")}
+        />
+
+        <div className="flex items-center justify-between">
+          <div className="flex items-center">
+            <input
+              id="remember-me"
+              name="remember-me"
+              type="checkbox"
+              className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 rounded"
+            />
+            <label
+              htmlFor="remember-me"
+              className="ml-2 block text-sm text-gray-700"
+            >
+              Remember me
+            </label>
+          </div>
+
+          <div className="text-sm">
+            <Link
+              href="/forgot-password"
+              className="font-medium text-purple-600 hover:text-purple-500"
+            >
+              Forgot password?
+            </Link>
+          </div>
+        </div>
+
+        <Button
+          type="submit"
+          variant="secondary"
+          className="w-full shadow-amber-600 shadow px-6"
+          disabled={isSubmitting || loading}
+        >
+          {isSubmitting || loading ? (
+            <>
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              Signing in...
+            </>
+          ) : (
+            "Sign In"
+          )}
+        </Button>
+
+        <div className="space-y-3">
+          <Button
+            onClick={handleGoogleAuth}
+            variant="outline"
+            className="w-full"
+            disabled={isGoogleSign}
+          >
+            <FcGoogle className="mr-2 h-5 w-5" />
+            {isGoogleSign && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            Continue with Google
+          </Button>
+        </div>
+
+        <div className="text-center text-sm text-gray-600 mt-4">
+          Don&apos;t have an account?{" "}
+          <Link href="/register" className="text-purple-600 hover:underline">
+            Sign up
+          </Link>
+        </div>
+      </form>
+    </FormContainer>
+  );
+};
+
+export default LoginComponent;

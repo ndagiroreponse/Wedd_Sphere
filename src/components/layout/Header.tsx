@@ -15,7 +15,7 @@ const Header = () => {
           <a href="#" className="text-gray-700 hover:text-rose-600 transition">
             Planning Tools
           </a>
-          <a href="#" className="text-rose-600 font-semibold">
+          <a href="/login" className="text-rose-600 font-semibold">
             Login
           </a>
         </nav>

@@ -1,137 +1,115 @@
+import GoogleProvider from "next-auth/providers/google";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcrypt";
-import { AuthOptions } from "next-auth";
+import { AuthOptions, Session } from "next-auth";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
-
-interface Credentials {
-  email: string;
-  password: string;
-}
 
 const prisma = new PrismaClient();
 
-const login = async (credentials: Credentials) => {
-  if (!credentials.email || !credentials.password) {
-    throw new Error("Please fill in the credentials.");
+// Extend the Session type to include the 'id' property
+declare module "next-auth" {
+  interface Session {
+    user: {
+      id: string;
+      name?: string | null;
+      email?: string | null;
+      image?: string | null;
+    };
   }
+}
 
-  try {
-    const user = await prisma.user.findUnique({
-      where: { email: credentials.email },
-    });
-
-    if (!user) {
-      throw new Error("User not found");
-    }
-
-    const passwordMatch = await bcrypt.compare(
-      credentials.password,
-      user.password!
-    );
-
-    if (!passwordMatch) {
-      throw new Error("Incorrect password");
-    }
-
-    return user;
-  } catch (error) {
-    console.error("Login error:", error);
-    throw error;
+declare module "next-auth/jwt" {
+  interface JWT {
+    id: string;
+    email?: string;
+    name?: string;
+    image?: string;
   }
-};
+}
 
 const authOptions: AuthOptions = {
   adapter: PrismaAdapter(prisma),
-  secret: process.env.NEXTAUTH_SECRET,
-  pages: {
-    signIn: "/login",
-    error: "/login",
-  },
   providers: [
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+    }),
     CredentialsProvider({
       name: "credentials",
       credentials: {
-        email: { label: "email", type: "email" },
+        email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials): Promise<any> {
-        try {
-          if (!credentials) {
-            throw new Error("Please provide credentials.");
-          }
-          const user = await login(credentials);
-          if (!user) {
-            return null;
-          }
-          return user;
-        } catch (error: any) {
-          console.error("Authorization error:", error);
-          throw new Error(error.message || "Authentication failed");
+      async authorize(credentials) {
+        if (!credentials?.email || !credentials?.password) {
+          throw new Error("Email and password are required");
         }
+
+        const user = await prisma.user.findUnique({
+          where: { email: credentials.email },
+        });
+
+        if (!user || !user.password) {
+          throw new Error("Invalid credentials");
+        }
+
+        const isValidPassword = await bcrypt.compare(
+          credentials.password,
+          user.password
+        );
+
+        if (!isValidPassword) {
+          throw new Error("Invalid credentials");
+        }
+
+        return {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          image: user.image,
+        };
       },
     }),
   ],
-  debug: process.env.NEXTAUTH_DEBUG === "true",
   session: {
     strategy: "jwt",
-    maxAge: Number(process.env.NEXT_AUTH_TIMEOUT || 3600),
+    maxAge: 30 * 24 * 60 * 60, // 30 days
   },
   callbacks: {
-    async jwt({ token, user, trigger, session }) {
-      if (trigger === "update") {
-        return { ...token, ...session.user };
-      }
-
+    async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.name = user.name;
-        token.email = user.email;
-        token.image = user.image ?? null;
+        token.email = user.email ?? undefined;
+        token.name = user.name ?? undefined;
+        token.image = user.image ?? undefined;
       }
-
       return token;
     },
-    async session({ session, token }) {
+    async session({
+      session,
+      token,
+    }: {
+      session: Session;
+      token: { id: string; email?: string; name?: string; image?: string };
+    }) {
       if (token) {
         if (session.user) {
-          session.user.name = token.name;
+          session.user.id = token.id;
           session.user.email = token.email;
-          session.user.image = token.image as string | null;
+          session.user.name = token.name;
+          session.user.image = token.image;
         }
       }
       return session;
     },
-    async redirect({ url, baseUrl }) {
-      // Allows relative callback URLs
-      if (url.startsWith("/")) return `${baseUrl}${url}`;
-      // Allows callback URLs on the same origin
-      if (new URL(url).origin === baseUrl) return url;
-      return baseUrl;
-    },
   },
-  logger: {
-    error(code, metadata) {
-      console.error(`NextAuth Error: ${code}`, metadata);
-    },
-    warn(code) {
-      console.warn(`NextAuth Warning: ${code}`);
-    },
-    debug(code, metadata) {
-      console.debug(`NextAuth Debug: ${code}`, metadata);
-    },
+  pages: {
+    signIn: "/login",
+    error: "/login",
   },
-  events: {
-    async signIn() {
-      console.log("Sign in event");
-    },
-    async signOut() {
-      console.log("Sign out event");
-    },
-    async createUser() {
-      console.log("User created");
-    },
-  },
+  debug: process.env.NODE_ENV === "development",
+  secret: process.env.NEXTAUTH_SECRET,
 };
 
 export default authOptions;
