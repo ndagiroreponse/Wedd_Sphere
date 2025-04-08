@@ -23,7 +23,7 @@ export async function POST(req: NextRequest) {
     // Find the verification token
     const verificationToken = await prisma.verificationToken.findFirst({
       where: {
-        email,
+        identifier: email,
         token: otp,
         expires: { gt: new Date() }, // Check if token is not expired
       },
@@ -49,10 +49,8 @@ export async function POST(req: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    console.error("OTP verification error:", error);
-    return NextResponse.json(
-      { error: "Failed to verify OTP" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

@@ -32,7 +32,7 @@ export default function VendorProfile({ vendor }: VendorProfileProps) {
         <div className="mb-8">
           <h2 className="text-2xl font-semibold mb-4">Services</h2>
           <div className="space-y-4">
-            {vendor.services.map((service) => (
+            {vendor.services?.map((service) => (
               <div key={service.id} className="border p-4 rounded-lg">
                 <h3 className="font-medium">{service.name}</h3>
                 <p className="text-gray-600">{service.description}</p>
@@ -46,7 +46,7 @@ export default function VendorProfile({ vendor }: VendorProfileProps) {
       </div>
 
       <div className="lg:col-span-1">
-        <BookingWidget vendorId={vendor.id} services={vendor.services} />
+        <BookingWidget vendorId={vendor.id} services={vendor.services ?? []} />
       </div>
     </div>
   );

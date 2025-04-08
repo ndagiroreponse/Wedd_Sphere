@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
     // Save token in the database
     await prisma.verificationToken.create({
       data: {
-        email: userEmail,
+        identifier: userEmail,
         token,
         expires: expiryTime,
       },

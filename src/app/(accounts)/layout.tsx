@@ -2,20 +2,32 @@ import React from "react";
 import { Metadata } from "next";
 import "../globals.css";
 
+import ClientRootLayout from "../ClientRootLayout";
+import { AdminHeader } from "@/components/headers/AdminHeader";
+import Sidebar from "@/components/dashboards/Sidebar";
+
 export const metadata: Metadata = {
-  title: "WEDDING VENDOR MARKETPLACE - Dashboard",
-  description: "",
+  title: "Admin Dashboard | Wedding Vendor Marketplace",
+  description: "Manage the wedding vendor marketplace platform",
 };
 
-export default function RootLayout({
+export default function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
   return (
     <html lang="en">
-      <body className="h-screen w-screen overflow-hidden">
-        <div className="h-full overflow-auto">{children}</div>
+      <body>
+        <ClientRootLayout>
+          <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
+            <Sidebar role="admin" />
+            <div className="flex-1 flex flex-col overflow-hidden">
+              <AdminHeader />
+              <main className="flex-1 overflow-y-auto p-4">{children}</main>
+            </div>
+          </div>
+        </ClientRootLayout>
       </body>
     </html>
   );

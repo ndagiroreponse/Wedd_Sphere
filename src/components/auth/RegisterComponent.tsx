@@ -43,7 +43,6 @@ const RegisterComponent = () => {
   const [email, setEmail] = useState<string>("");
   const [otp, setOtp] = useState<string>("");
   const [selectedInterests, setSelectedInterests] = useState<string[]>([]);
-  const [isOtpVerified, setIsOtpVerified] = useState<boolean>(false);
   const [isCredentialSignIn, setIsCredentialSignIn] = useState<boolean>(false);
   const [isGoogleSign, setIsGoogleSign] = useState(false);
   const [isOTPVerifying, setIsOTPVerifying] = useState(false);
@@ -102,10 +101,12 @@ const RegisterComponent = () => {
         type: "success",
       });
     } catch (error) {
-      toast({
-        message: error instanceof Error ? error.message : "Failed to send OTP",
-        type: "error",
-      });
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
     } finally {
       setIsCredentialSignIn(false);
     }
@@ -131,18 +132,18 @@ const RegisterComponent = () => {
         throw new Error(errorData.error || "Invalid OTP");
       }
 
-      const result = await response.json();
-      setIsOtpVerified(result.verified);
       setStep(3);
       toast({
         message: "Email verified successfully!",
         type: "success",
       });
     } catch (error) {
-      toast({
-        message: error instanceof Error ? error.message : "Invalid OTP",
-        type: "error",
-      });
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
     } finally {
       setIsOTPVerifying(false);
     }
@@ -165,11 +166,12 @@ const RegisterComponent = () => {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       setStep(4);
     } catch (error) {
-      toast({
-        message:
-          error instanceof Error ? error.message : "Failed to save interests",
-        type: "error",
-      });
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
     } finally {
       setIsSavingInterests(false);
     }
@@ -210,10 +212,12 @@ const RegisterComponent = () => {
       });
       router.push("/dashboard");
     } catch (error) {
-      toast({
-        message: error instanceof Error ? error.message : "Registration failed",
-        type: "error",
-      });
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
     } finally {
       setIsRegisteringUser(false);
     }
@@ -237,13 +241,12 @@ const RegisterComponent = () => {
         throw new Error(result.error);
       }
     } catch (error) {
-      toast({
-        message:
-          error instanceof Error
-            ? error.message
-            : "Failed to sign in with Google",
-        type: "error",
-      });
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
     } finally {
       setIsGoogleSign(false);
     }
@@ -294,6 +297,7 @@ const RegisterComponent = () => {
               setStep={setStep}
               handleEmailSubmit={handleEmailSubmit(onEmailSubmit)}
               isResending={isResending}
+              setIsResending={setIsResending}
             />
           </motion.div>
         )}

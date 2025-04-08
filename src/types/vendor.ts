@@ -1,13 +1,16 @@
 export interface Vendor {
   id: string;
   userId: string;
+  name: string;
+  email: string;
+  status: string;
   businessName: string;
   category: Category;
-  description: string;
-  services: Service[];
+  description?: string;
+  services?: Service[];
   gallery: string[];
   pricing: Pricing[];
-  reviews: Review[];
+  reviews?: Review[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -27,9 +30,12 @@ export type Category =
 interface Service {
   id: string;
   name: string;
-  description: string;
+  description?: string;
   duration: number;
   price: number;
+  vendorId: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 interface Pricing {
@@ -42,6 +48,7 @@ interface Pricing {
 interface Review {
   id: string;
   userId: string;
+  vendorId: string;
   rating: number;
   comment: string;
   createdAt: Date;

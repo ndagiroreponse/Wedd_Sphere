@@ -10,8 +10,9 @@ interface Step2Props {
   verifyOtp: () => void;
   isOTPVerifying: boolean;
   setStep: (step: number) => void;
-  handleEmailSubmit: any;
+  handleEmailSubmit: () => Promise<void>;
   isResending: boolean;
+  setIsResending: (isResending: boolean) => void;
 }
 
 export const Step2OtpVerification = ({
@@ -23,6 +24,7 @@ export const Step2OtpVerification = ({
   setStep,
   handleEmailSubmit,
   isResending,
+  setIsResending,
 }: Step2Props) => (
   <>
     <button
@@ -67,6 +69,7 @@ export const Step2OtpVerification = ({
         <button
           type="button"
           onClick={async () => {
+            setIsResending(true);
             await handleEmailSubmit();
           }}
         >

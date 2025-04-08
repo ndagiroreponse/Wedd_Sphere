@@ -5,8 +5,8 @@ import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 
 export const metadata: Metadata = {
-  title: "WEDDING VENDOR MARKETPLACE - Home",
-  description: "",
+  title: "Wedding Vendor Marketplace",
+  description: "Connect with the best wedding vendors for your special day",
 };
 
 export default function RootLayout({

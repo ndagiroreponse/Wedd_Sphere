@@ -4,11 +4,11 @@ import { Mail, Loader } from "lucide-react";
 import { FcGoogle } from "react-icons/fc";
 import { Button } from "@/components/ui/button";
 import FormInput from "@/components/auth/FormInput";
-
+import { UseFormRegister, FieldErrors } from "react-hook-form";
 interface Step1Props {
-  handleEmailSubmit: any;
-  registerEmail: any;
-  emailErrors: any;
+  handleEmailSubmit: React.FormEventHandler<HTMLFormElement>;
+  registerEmail: UseFormRegister<{ email: string }>;
+  emailErrors: FieldErrors<{ email: string }>;
   isCredentialSignIn: boolean;
   handleGoogleAuth: () => void;
   isGoogleSign: boolean;

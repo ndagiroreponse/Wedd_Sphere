@@ -1,11 +1,13 @@
+"use client";
+
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
 import { z } from "zod";
 import FormContainer from "@/components/auth/FormContainer";
 import FormInput from "@/components/auth/FormInput";
 import { Button } from "../ui/button";
 import { Mail } from "lucide-react";
 import Link from "next/link";
+import { useForm } from "react-hook-form";
 
 const schema = z.object({
   email: z.string().email("Invalid email address"),

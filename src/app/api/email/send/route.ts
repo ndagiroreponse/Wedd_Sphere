@@ -94,13 +94,13 @@ export async function POST(req: NextRequest) {
 
     // Delete any existing tokens for this email
     await prisma.verificationToken.deleteMany({
-      where: { email },
+      where: { identifier: email },
     });
 
     // Save new token in database
     await prisma.verificationToken.create({
       data: {
-        email,
+        identifier: email,
         token,
         expires: expiryTime,
       },
@@ -111,9 +111,8 @@ export async function POST(req: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    return NextResponse.json(
-      { error: "Failed to send verification email" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

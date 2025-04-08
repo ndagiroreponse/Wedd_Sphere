@@ -8,7 +8,7 @@ import FormInput from "@/components/auth/FormInput";
 import { Mail, Lock, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../ui/button";
-import { signIn } from "next-auth/react";
+import { getSession, signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/components/toast-provider";
@@ -26,8 +26,6 @@ const LoginComponent = () => {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [isGoogleSign, setIsGoogleSign] = useState(false);
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const {
     register,
@@ -51,7 +49,7 @@ const LoginComponent = () => {
         redirect: false,
       });
 
-      if (response?.error) {
+      if (response?.error && response.error !== "undefined") {
         throw new Error(response.error);
       }
 
@@ -60,17 +58,27 @@ const LoginComponent = () => {
           message: "Login successful!",
           type: "success",
         });
-        router.push("/dashboard");
+
+        //  Fetch updated session after login
+        const updatedSession = await getSession();
+
+        const role = updatedSession?.user?.role;
+
+        if (role === "ADMIN") {
+          router.push("/admin/dashboard");
+        } else if (role === "VENDOR") {
+          router.push("/vendor/dashboard");
+        } else {
+          router.push("/dashboard");
+        }
       }
     } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "An unexpected error occurred";
-      setError(errorMessage);
-      toast({
-        message: errorMessage,
-        type: "error",
-      });
-      setOpen(true);
+      if (error instanceof Error && error.message !== "undefined") {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -95,13 +103,12 @@ const LoginComponent = () => {
 
       // If successful, the redirect will happen automatically
     } catch (error) {
-      toast({
-        message:
-          error instanceof Error
-            ? error.message
-            : "Failed to sign in with Google",
-        type: "error",
-      });
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
     } finally {
       setIsGoogleSign(false);
     }

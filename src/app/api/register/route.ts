@@ -1,7 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { NextRequest, NextResponse } from "next/server";
 import bcrypt from "bcrypt";
-import { userSchema } from "../../../../validations/schema.validation";
+import { userSchema } from "../../../../validations/auth.schema";
 
 const prisma = new PrismaClient();
 

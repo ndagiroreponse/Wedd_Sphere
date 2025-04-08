@@ -5,11 +5,19 @@ import { Button } from "@/components/ui/button";
 import FormInput from "@/components/auth/FormInput";
 import PasswordStrength from "@/components/auth/PasswordStrength";
 
+import { UseFormRegister, FieldErrors } from "react-hook-form";
+
+interface Step4FormValues {
+  name: string;
+  password: string;
+  confirmPassword: string;
+}
+
 interface Step4Props {
   setStep: (step: number) => void;
-  handlePasswordSubmit: any;
-  registerPassword: any;
-  passwordErrors: any;
+  handlePasswordSubmit: (e: React.FormEvent<HTMLFormElement>) => void;
+  registerPassword: UseFormRegister<Step4FormValues>;
+  passwordErrors: FieldErrors<Step4FormValues>;
   password: string;
   isRegisteringUser: boolean;
 }

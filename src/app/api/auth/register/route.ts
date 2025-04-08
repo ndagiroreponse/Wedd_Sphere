@@ -37,7 +37,7 @@ export async function POST(request: Request) {
         name: body.name,
         email: body.email,
         password: hashedPassword,
-        role: body.role || "USER",
+        role: body.role || "CUSTOMER",
       },
     });
 
@@ -47,8 +47,7 @@ export async function POST(request: Request) {
 
     await prisma.verificationToken.create({
       data: {
-        email: user.email,
-        identifier: user.email,
+        identifier: user.email!,
         token: otp,
         expires,
       },
@@ -65,7 +64,7 @@ export async function POST(request: Request) {
 
     await transporter.sendMail({
       from: process.env.EMAIL_FROM,
-      to: user.email,
+      to: user.email!,
       subject: "Verify your Wedding Vendor Marketplace account",
       html: `
         <div>
@@ -81,10 +80,8 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Registration error:", error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

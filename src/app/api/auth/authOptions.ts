@@ -7,7 +7,7 @@ import { PrismaAdapter } from "@next-auth/prisma-adapter";
 
 const prisma = new PrismaClient();
 
-// Extend the Session type to include the 'id' property
+// Extend the Session type to include the 'id' and 'role' properties
 declare module "next-auth" {
   interface Session {
     user: {
@@ -15,6 +15,7 @@ declare module "next-auth" {
       name?: string | null;
       email?: string | null;
       image?: string | null;
+      role?: string;
     };
   }
 }
@@ -25,6 +26,13 @@ declare module "next-auth/jwt" {
     email?: string;
     name?: string;
     image?: string;
+    role?: string;
+  }
+}
+
+declare module "next-auth" {
+  interface User {
+    role?: string;
   }
 }
 
@@ -34,6 +42,15 @@ const authOptions: AuthOptions = {
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      profile(profile) {
+        return {
+          id: profile.sub,
+          name: profile.name,
+          email: profile.email,
+          image: profile.picture,
+          role: profile.role,
+        };
+      },
     }),
     CredentialsProvider({
       name: "credentials",
@@ -41,6 +58,7 @@ const authOptions: AuthOptions = {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
+
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) {
           throw new Error("Email and password are required");
@@ -63,12 +81,7 @@ const authOptions: AuthOptions = {
           throw new Error("Invalid credentials");
         }
 
-        return {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          image: user.image,
-        };
+        return user;
       },
     }),
   ],
@@ -83,6 +96,7 @@ const authOptions: AuthOptions = {
         token.email = user.email ?? undefined;
         token.name = user.name ?? undefined;
         token.image = user.image ?? undefined;
+        token.role = user.role;
       }
       return token;
     },
@@ -91,7 +105,13 @@ const authOptions: AuthOptions = {
       token,
     }: {
       session: Session;
-      token: { id: string; email?: string; name?: string; image?: string };
+      token: {
+        id: string;
+        email?: string;
+        name?: string;
+        image?: string;
+        role?: string;
+      };
     }) {
       if (token) {
         if (session.user) {
@@ -99,6 +119,7 @@ const authOptions: AuthOptions = {
           session.user.email = token.email;
           session.user.name = token.name;
           session.user.image = token.image;
+          session.user.role = token.role;
         }
       }
       return session;
