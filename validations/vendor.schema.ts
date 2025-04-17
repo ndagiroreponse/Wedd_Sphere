@@ -1,36 +1,80 @@
 import { z } from "zod";
 
 export const vendorSchema = z.object({
-  businessName: z
-    .string()
-    .min(2, "Business name must be at least 2 characters"),
-  description: z.string().min(10, "Description must be at least 10 characters"),
-  categories: z.array(z.string()).min(1, "Select at least one category"),
-  address: z.string().min(5, "Address must be at least 5 characters"),
-  city: z.string().min(2, "City must be at least 2 characters"),
-  state: z.string().min(2, "State must be at least 2 characters"),
-  zipCode: z.string().min(3, "Zip code must be at least 3 characters"),
-  country: z.string().min(2, "Country must be at least 2 characters"),
-  services: z.array(
-    z.object({
-      name: z.string().min(2, "Service name must be at least 2 characters"),
-      description: z
-        .string()
-        .min(10, "Description must be at least 10 characters"),
-      price: z.number().min(0, "Price must be a positive number"),
-      duration: z.number().min(1, "Duration must be at least 1 hour"),
+  businessName: z.string().min(1, "Business name is required"),
+  description: z.string().min(1, "Description is required"),
+  categories: z.array(z.string()).min(1, "At least one category is required"),
+  logo: z.string().optional(),
+  coverImage: z.string().optional(),
+  socialLinks: z
+    .object({
+      facebook: z.string().url("Invalid URL").optional(),
+      instagram: z.string().url("Invalid URL").optional(),
+      twitter: z.string().url("Invalid URL").optional(),
+      website: z.string().url("Invalid URL").optional(),
     })
-  ),
-  pricing: z.array(
+    .optional(),
+  contact: z
+    .object({
+      phone: z.string().min(1, "Phone number is required"),
+      email: z.string().email("Invalid email").optional(),
+    })
+    .optional(),
+  gallery: z.array(z.string()).optional(),
+  services: z
+    .array(
+      z.object({
+        name: z.string().min(1, "Service name is required"),
+        description: z.string().min(1, "Description is required"),
+        price: z.number().min(0, "Price must be positive"),
+        duration: z.number().min(1, "Duration must be at least 1 hour"),
+        minGuests: z.number().optional(),
+        maxGuests: z.number().optional(),
+      })
+    )
+    .optional(),
+  pricing: z
+    .array(
+      z.object({
+        name: z.string().min(1, "Package name is required"),
+        description: z.string().min(1, "Description is required"),
+        price: z.number().min(0, "Price must be positive"),
+        features: z
+          .array(z.string())
+          .min(1, "At least one feature is required"),
+      })
+    )
+    .optional(),
+  location: z.object({
+    address: z.string().min(1, "Address is required"),
+    city: z.string().min(1, "City is required"),
+    state: z.string().min(1, "State is required"),
+    zipCode: z.string().min(1, "Zip code is required"),
+    country: z.string().min(1, "Country is required"),
+  }),
+  availability: z
+    .object({
+      days: z.array(z.string()).min(1, "At least one day is required"),
+      timeSlots: z.array(
+        z.object({
+          start: z.string().regex(/^\d{2}:\d{2}$/, "Invalid time format"),
+          end: z.string().regex(/^\d{2}:\d{2}$/, "Invalid time format"),
+        })
+      ),
+    })
+    .optional(),
+  policies: z
+    .object({
+      cancellation: z.string().min(1, "Cancellation policy is required"),
+      refund: z.string().min(1, "Refund policy is required"),
+      privacy: z.string().min(1, "Privacy policy is required"),
+    })
+    .optional(),
+  testimonials: z.array(
     z.object({
-      name: z.string().min(2, "Package name must be at least 2 characters"),
-      description: z
-        .string()
-        .min(10, "Description must be at least 10 characters"),
-      price: z.number().min(0, "Price must be a positive number"),
-      features: z.array(z.string()).min(1, "Add at least one feature"),
+      name: z.string().min(1, "Name is required"),
+      feedback: z.string().min(1, "Feedback is required"),
+      rating: z.number().min(1).max(5),
     })
   ),
 });
-
-export const vendorUpdateSchema = vendorSchema.partial();

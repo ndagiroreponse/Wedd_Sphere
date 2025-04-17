@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const bookingSchema = z.object({
   vendorId: z.string().min(1, "Vendor ID is required"),
-  customerId: z.string().min(1, "Customer ID is required"),
+  customerId: z.string().optional(),
   serviceId: z.string().min(1, "Service ID is required"),
   date: z.date(),
   startTime: z.string().min(1, "Start time is required"),
