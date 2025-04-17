@@ -77,13 +77,25 @@ const Sidebar = ({
       customer: [
         { href: "/dashboard", icon: iconMap.dashboard, label: "Dashboard" },
         {
-          href: "/vendors",
+          href: "/dashboard/vendors",
           icon: iconMap["find-vendors"],
           label: "Find Vendors",
         },
-        { href: "/bookings", icon: iconMap.bookings, label: "My Bookings" },
-        { href: "/checklist", icon: iconMap.checklist, label: "Checklist" },
-        { href: "/favorites", icon: iconMap.favorites, label: "Favorites" },
+        {
+          href: "/dashboard/bookings",
+          icon: iconMap.bookings,
+          label: "My Bookings",
+        },
+        {
+          href: "/dashboard/checklist",
+          icon: iconMap.checklist,
+          label: "Checklist",
+        },
+        {
+          href: "/dashboard/favorites",
+          icon: iconMap.favorites,
+          label: "Favorites",
+        },
       ],
     };
 

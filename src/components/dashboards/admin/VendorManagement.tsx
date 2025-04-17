@@ -12,13 +12,13 @@ import {
   useUpdateVendorMutation,
   useDeleteVendorMutation,
 } from "@/store/api/vendorApi";
-import FormInput from "@/components/ui/forms/FormInput";
+import DashboardFormInput from "@/components/ui/forms/DashboardFormInput";
 import FormSelect from "@/components/ui/forms/FormSelect";
 import { toast } from "sonner";
 import { VENDOR_CATEGORIES } from "@/constants/vendor";
 import { Button } from "@/components/ui/button";
-import Table from "@/components/ui/table";
-import Modal from "@/components/ui/modals/Modal";
+import DashBoardModal from "@/components/ui/modals/DashBoardModal";
+import { DataTable } from "@/components/ui/tables/data-table";
 
 const vendorSchema = z.object({
   businessName: z.string().min(1, "Business name is required"),
@@ -134,9 +134,14 @@ const VendorManagement = () => {
           Failed to load vendors
         </div>
       ) : (
-        <Table
-          headers={["Business Name", "Email", "Category", "Actions"]}
-          rows={
+        <DataTable
+          columns={[
+            { accessorKey: "0", header: "Business Name" },
+            { accessorKey: "1", header: "Email" },
+            { accessorKey: "2", header: "Category" },
+            { accessorKey: "3", header: "Actions" },
+          ]}
+          data={
             vendors?.map((vendor) => [
               vendor.businessName,
               vendor.email,
@@ -165,7 +170,7 @@ const VendorManagement = () => {
         />
       )}
 
-      <Modal
+      <DashBoardModal
         isOpen={isModalOpen}
         onClose={() => {
           setIsModalOpen(false);
@@ -174,14 +179,14 @@ const VendorManagement = () => {
         title={currentVendor ? "Edit Vendor" : "Add Vendor"}
       >
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <FormInput
+          <DashboardFormInput
             label="Business Name"
             name="businessName"
             register={register}
             error={errors.businessName}
             required
           />
-          <FormInput
+          <DashboardFormInput
             label="Email"
             name="email"
             type="email"
@@ -197,7 +202,7 @@ const VendorManagement = () => {
             error={errors.category}
             required
           />
-          <FormInput
+          <DashboardFormInput
             label="Description"
             name="description"
             register={register}
@@ -220,7 +225,7 @@ const VendorManagement = () => {
             </Button>
           </div>
         </form>
-      </Modal>
+      </DashBoardModal>
     </div>
   );
 };

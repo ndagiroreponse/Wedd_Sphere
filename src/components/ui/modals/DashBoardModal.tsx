@@ -11,7 +11,7 @@ interface ModalProps {
   size?: "sm" | "md" | "lg" | "xl";
 }
 
-const Modal: React.FC<ModalProps> = ({
+const DashBoardModal: React.FC<ModalProps> = ({
   isOpen,
   onClose,
   title,
@@ -86,4 +86,4 @@ const Modal: React.FC<ModalProps> = ({
   );
 };
 
-export default Modal;
+export default DashBoardModal;

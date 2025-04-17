@@ -4,12 +4,42 @@ export interface Vendor {
   name: string;
   email: string;
   status: string;
+  phone?: string;
+  website?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  zip?: string;
+  latitude?: number;
+  longitude?: number;
+  profilePicture?: string;
+  coverPicture?: string;
+  socialLinks?: {
+    facebook?: string;
+    instagram?: string;
+    twitter?: string;
+    linkedin?: string;
+  };
+  verified?: boolean;
+  isFeatured?: boolean;
+  isPremium?: boolean;
+  isSubscribed?: boolean;
+  subscriptionPlan?: string;
+  subscriptionStartDate?: Date;
+  subscriptionEndDate?: Date;
   businessName: string;
-  category: Category;
+  categories?: Category[];
   description?: string;
   services?: Service[];
   gallery: string[];
+  location?: {
+    id: string;
+    address: string;
+  };
   pricing: Pricing[];
+  rating?: number | string | null;
+  reviewCount?: number;
   reviews?: Review[];
   createdAt: Date;
   updatedAt: Date;
@@ -25,7 +55,10 @@ export type Category =
   | "ENTERTAINMENT"
   | "DECOR"
   | "STATIONERY"
-  | "TRANSPORTATION";
+  | "TRANSPORTATION"
+  | "FLORAL"
+  | "COOKING"
+  | "DECORATION";
 
 interface Service {
   id: string;

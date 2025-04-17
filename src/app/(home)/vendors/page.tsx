@@ -36,7 +36,7 @@ const vendors: Vendor[] = [
     reviews: [
       {
         id: "1",
-        vendorId: "2",
+        vendorId: "1",
         rating: 4.6,
         comment: "Great venue!",
         userId: "10",
@@ -45,14 +45,14 @@ const vendors: Vendor[] = [
       {
         id: "2",
         userId: "4",
-        vendorId: "2",
+        vendorId: "1",
         rating: 4.7,
         comment: "Great venue!",
         createdAt: new Date(),
       },
       {
         id: "3",
-        vendorId: "2",
+        vendorId: "1",
         rating: 4.2,
         comment: "Great venue!",
         userId: "2",
@@ -83,7 +83,7 @@ const vendors: Vendor[] = [
     ],
     reviews: [
       {
-        id: "1",
+        id: "4",
         vendorId: "2",
         rating: 4.6,
         comment: "Great venue!",
@@ -91,7 +91,7 @@ const vendors: Vendor[] = [
         createdAt: new Date(),
       },
       {
-        id: "2",
+        id: "5",
         userId: "4",
         vendorId: "2",
         rating: 4.7,
@@ -99,7 +99,7 @@ const vendors: Vendor[] = [
         createdAt: new Date(),
       },
       {
-        id: "3",
+        id: "6",
         vendorId: "2",
         rating: 4.2,
         comment: "Great venue!",
@@ -131,7 +131,7 @@ const vendors: Vendor[] = [
     ],
     reviews: [
       {
-        id: "1",
+        id: "7",
         vendorId: "3",
         rating: 4.6,
         comment: "Great venue!",
@@ -139,16 +139,16 @@ const vendors: Vendor[] = [
         createdAt: new Date(),
       },
       {
-        id: "2",
+        id: "8",
         userId: "4",
-        vendorId: "2",
+        vendorId: "3",
         rating: 4.7,
         comment: "Great venue!",
         createdAt: new Date(),
       },
       {
-        id: "3",
-        vendorId: "2",
+        id: "9",
+        vendorId: "3",
         rating: 4.2,
         comment: "Great venue!",
         userId: "2",
@@ -179,24 +179,24 @@ const vendors: Vendor[] = [
     ],
     reviews: [
       {
-        id: "1",
-        vendorId: "2",
+        id: "10",
+        vendorId: "6",
         rating: 4.6,
         comment: "Great venue!",
         userId: "10",
         createdAt: new Date(),
       },
       {
-        id: "2",
+        id: "11",
         userId: "4",
-        vendorId: "2",
+        vendorId: "6",
         rating: 4.7,
         comment: "Great venue!",
         createdAt: new Date(),
       },
       {
-        id: "3",
-        vendorId: "2",
+        id: "12",
+        vendorId: "6",
         rating: 4.2,
         comment: "Great venue!",
         userId: "2",

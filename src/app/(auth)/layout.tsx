@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
 import "./auth.css";
 import { ToastProvider } from "@/components/toast-provider";
-
-const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Wedding Vendor Marketplace | Authentication",
@@ -17,7 +14,7 @@ export default function AuthLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body>
         <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50  overflow-hidden">
           <ToastProvider>{children}</ToastProvider>
         </div>

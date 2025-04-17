@@ -3,7 +3,7 @@
 import React from "react";
 import Card from "@/components/ui/cards/Card";
 import { CalendarDays } from "lucide-react";
-import Table from "@/components/ui/table";
+import { DataTable } from "@/components/ui/tables/data-table";
 
 const bookings = [
   {
@@ -32,9 +32,14 @@ const bookings = [
 const UpcomingBookings = () => {
   return (
     <Card title="Upcoming Bookings" icon={<CalendarDays className="h-5 w-5" />}>
-      <Table
-        headers={["Vendor", "Date", "Status", "Amount"]}
-        rows={bookings.map((booking) => [
+      <DataTable
+        columns={[
+          { header: "Vendor" },
+          { header: "Date" },
+          { header: "Status" },
+          { header: "Amount" },
+        ]}
+        data={bookings.map((booking) => [
           booking.vendor,
           new Date(booking.date).toLocaleDateString(),
           <span

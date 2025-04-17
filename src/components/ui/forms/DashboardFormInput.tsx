@@ -16,7 +16,7 @@ interface FormInputProps<T extends Record<string, unknown>> {
   rows?: number;
 }
 
-const FormInput = <T extends Record<string, unknown>>({
+const DashboardFormInput = <T extends Record<string, unknown>>({
   label,
   name,
   type = "text",
@@ -56,4 +56,4 @@ const FormInput = <T extends Record<string, unknown>>({
   );
 };
 
-export default FormInput;
+export default DashboardFormInput;
