@@ -70,11 +70,9 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ success: true, data: messages });
   } catch (error) {
-    console.error("Error fetching messages:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to fetch messages" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -118,10 +116,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, data: message }, { status: 201 });
   } catch (error) {
-    console.error("Error sending message:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to send message" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

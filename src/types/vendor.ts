@@ -3,6 +3,8 @@ export interface Vendor {
   userId: string;
   name: string;
   email: string;
+  category?: Category;
+  createdBy?: string;
   status: string;
   phone?: string;
   website?: string;
@@ -36,6 +38,15 @@ export interface Vendor {
   location?: {
     id: string;
     address: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+    latitude: number;
+    longitude: number;
+    locationType: string;
+    createdAt: Date;
+    updatedAt: Date;
   };
   pricing: Pricing[];
   rating?: number | string | null;

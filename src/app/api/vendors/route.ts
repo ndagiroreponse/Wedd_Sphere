@@ -125,16 +125,16 @@ export async function POST(req: NextRequest) {
         userId: user.id,
         businessName: validatedData.businessName,
         description: validatedData.description,
-        categories: validatedData.categories.map(
+        categories: (validatedData.categories ?? []).map(
           (cat: string) => cat as Category
         ),
         location: {
           create: {
-            address: validatedData.address,
-            city: validatedData.city,
-            state: validatedData.state,
-            zipCode: validatedData.zipCode,
-            country: validatedData.country,
+            address: validatedData.location?.address ?? "",
+            city: validatedData.location?.city ?? "",
+            state: validatedData.location?.state ?? "",
+            zipCode: validatedData.location?.zipCode ?? "",
+            country: validatedData.location?.country ?? "",
           },
         },
         services: {

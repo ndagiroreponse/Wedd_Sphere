@@ -199,8 +199,6 @@ const RegisterComponent = () => {
         }),
       });
 
-      console.log("Registration response:", response);
-
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
       if (!response.ok) {

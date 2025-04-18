@@ -36,11 +36,9 @@ export async function GET(
 
     return NextResponse.json({ success: true, data: vendor });
   } catch (error) {
-    console.error("Error fetching vendor:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to fetch vendor" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -104,11 +102,9 @@ export async function PUT(
 
     return NextResponse.json({ success: true, data: updatedVendor });
   } catch (error) {
-    console.error("Error updating vendor:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to update vendor" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -153,10 +149,8 @@ export async function DELETE(
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error deleting vendor:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to delete vendor" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

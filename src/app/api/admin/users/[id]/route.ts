@@ -7,6 +7,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const id = params.id;
   const token = await getToken({ req });
 
   if (!token || token.role !== "ADMIN") {
@@ -18,7 +19,7 @@ export async function GET(
 
   try {
     const user = await prisma.user.findUnique({
-      where: { id: params.id },
+      where: { id },
       select: {
         id: true,
         name: true,
@@ -40,11 +41,9 @@ export async function GET(
 
     return NextResponse.json({ success: true, data: user });
   } catch (error) {
-    console.error("Error fetching user:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to fetch user" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -52,6 +51,7 @@ export async function PUT(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const id = params.id;
   const token = await getToken({ req });
 
   if (!token || token.role !== "ADMIN") {
@@ -66,7 +66,7 @@ export async function PUT(
     const validatedData = userUpdateSchema.parse(body);
 
     const user = await prisma.user.findUnique({
-      where: { id: params.id },
+      where: { id },
     });
 
     if (!user) {
@@ -77,7 +77,7 @@ export async function PUT(
     }
 
     const updatedUser = await prisma.user.update({
-      where: { id: params.id },
+      where: { id },
       data: {
         name: validatedData.name,
         email: validatedData.email,
@@ -88,11 +88,9 @@ export async function PUT(
 
     return NextResponse.json({ success: true, data: updatedUser });
   } catch (error) {
-    console.error("Error updating user:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to update user" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -100,6 +98,7 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  const id = params.id;
   const token = await getToken({ req });
 
   if (!token || token.role !== "ADMIN") {
@@ -111,7 +110,7 @@ export async function DELETE(
 
   try {
     const user = await prisma.user.findUnique({
-      where: { id: params.id },
+      where: { id },
     });
 
     if (!user) {
@@ -130,7 +129,7 @@ export async function DELETE(
     }
 
     await prisma.user.delete({
-      where: { id: params.id },
+      where: { id },
     });
 
     return NextResponse.json(
@@ -138,10 +137,8 @@ export async function DELETE(
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error deleting user:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to delete user" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

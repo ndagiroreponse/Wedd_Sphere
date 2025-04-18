@@ -4,6 +4,7 @@ import "../globals.css";
 import ClientRootLayout from "../ClientRootLayout";
 import { CustomerHeader } from "@/components/headers/CustomerHeader";
 import Sidebar from "@/components/dashboards/Sidebar";
+import { ToastProvider } from "@/components/toast-provider";
 
 export const metadata: Metadata = {
   title: "Wedding Vendor Marketplace | Find Perfect Wedding Vendors",
@@ -24,7 +25,10 @@ export default function RootLayout({
             <Sidebar role="customer" />
             <div className="flex-1 flex flex-col overflow-hidden">
               <CustomerHeader />
-              <main className="flex-1 overflow-y-auto p-4">{children}</main>
+              <main className="flex-1 overflow-y-auto p-4">
+                {" "}
+                <ToastProvider>{children}</ToastProvider>
+              </main>
             </div>
           </div>
         </ClientRootLayout>

@@ -2,8 +2,8 @@ import { z } from "zod";
 
 export const vendorSchema = z.object({
   businessName: z.string().min(1, "Business name is required"),
-  description: z.string().min(1, "Description is required"),
-  categories: z.array(z.string()).min(1, "At least one category is required"),
+  description: z.string().optional(),
+  categories: z.array(z.string()).optional(),
   logo: z.string().optional(),
   coverImage: z.string().optional(),
   socialLinks: z
@@ -45,13 +45,15 @@ export const vendorSchema = z.object({
       })
     )
     .optional(),
-  location: z.object({
-    address: z.string().min(1, "Address is required"),
-    city: z.string().min(1, "City is required"),
-    state: z.string().min(1, "State is required"),
-    zipCode: z.string().min(1, "Zip code is required"),
-    country: z.string().min(1, "Country is required"),
-  }),
+  location: z
+    .object({
+      address: z.string().min(1, "Address is required"),
+      city: z.string().min(1, "City is required"),
+      state: z.string().min(1, "State is required"),
+      zipCode: z.string().min(1, "Zip code is required"),
+      country: z.string().min(1, "Country is required"),
+    })
+    .optional(),
   availability: z
     .object({
       days: z.array(z.string()).min(1, "At least one day is required"),
@@ -70,11 +72,13 @@ export const vendorSchema = z.object({
       privacy: z.string().min(1, "Privacy policy is required"),
     })
     .optional(),
-  testimonials: z.array(
-    z.object({
-      name: z.string().min(1, "Name is required"),
-      feedback: z.string().min(1, "Feedback is required"),
-      rating: z.number().min(1).max(5),
-    })
-  ),
+  testimonials: z
+    .array(
+      z.object({
+        name: z.string().min(1, "Name is required"),
+        feedback: z.string().min(1, "Feedback is required"),
+        rating: z.number().min(1).max(5),
+      })
+    )
+    .optional(),
 });

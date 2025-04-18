@@ -41,10 +41,8 @@ export async function PATCH(
 
     return NextResponse.json({ success: true, data: updatedNotification });
   } catch (error) {
-    console.error("Error marking notification as read:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to mark notification as read" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

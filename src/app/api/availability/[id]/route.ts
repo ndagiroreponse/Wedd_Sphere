@@ -84,11 +84,9 @@ export async function PUT(
 
     return NextResponse.json({ success: true, data: updatedAvailability });
   } catch (error) {
-    console.error("Error updating availability:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to update availability" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -146,10 +144,8 @@ export async function DELETE(
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error deleting availability:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to delete availability" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

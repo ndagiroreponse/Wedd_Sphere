@@ -44,11 +44,9 @@ export async function GET(
 
     return NextResponse.json({ success: true, data: checklist });
   } catch (error) {
-    console.error("Error fetching checklist:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to fetch checklist" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -101,11 +99,9 @@ export async function PUT(
 
     return NextResponse.json({ success: true, data: updatedChecklist });
   } catch (error) {
-    console.error("Error updating checklist:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to update checklist" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -150,10 +146,8 @@ export async function DELETE(
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error deleting checklist:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to delete checklist" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

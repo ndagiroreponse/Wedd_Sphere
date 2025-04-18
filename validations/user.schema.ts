@@ -11,6 +11,9 @@ export const userSchema = z.object({
   email: z.string().email("Invalid email format"),
   phone: z.string().optional(),
   image: z.string().optional(),
+  interests: z.array(z.string()).optional(),
+  emailVerified: z.date().optional(),
+  phoneVerified: z.date().optional(),
   password: z.string().min(8, "Password must be at least 8 characters long"),
   role: z.enum(["CUSTOMER", "VENDOR", "ADMIN"]),
 });

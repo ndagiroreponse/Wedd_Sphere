@@ -1,86 +1,85 @@
-// components/ui/modal.tsx
 "use client";
 
-import { Dialog, Transition } from "@headlessui/react";
-import { Fragment, ReactNode } from "react";
 import { X } from "lucide-react";
-import { Button } from "./button";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { useEffect } from "react";
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
-  children: ReactNode;
-  size?: "sm" | "md" | "lg" | "xl";
-  showCloseButton?: boolean;
+  children: React.ReactNode;
+  size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
 }
 
-export const Modal = ({
+export function Modal({
   isOpen,
   onClose,
   title,
   children,
   size = "md",
-  showCloseButton = true,
-}: ModalProps) => {
+}: ModalProps) {
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
   const sizeClasses = {
     sm: "max-w-sm",
     md: "max-w-md",
     lg: "max-w-lg",
-    xl: "max-w-xl",
+    xl: "max-w-2xl", // Increased from xl
+    "2xl": "max-w-3xl",
+    "3xl": "max-w-4xl",
+    "4xl": "max-w-5xl",
   };
 
   return (
-    <Transition appear show={isOpen} as={Fragment}>
-      <Dialog as="div" className="relative z-50" onClose={onClose}>
-        <Transition.Child
-          as={Fragment}
-          enter="ease-out duration-300"
-          enterFrom="opacity-0"
-          enterTo="opacity-100"
-          leave="ease-in duration-200"
-          leaveFrom="opacity-100"
-          leaveTo="opacity-0"
-        >
-          <div className="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm" />
-        </Transition.Child>
+    <div className="fixed inset-0 z-50 overflow-y-auto">
+      <div className="flex min-h-screen items-center justify-center p-4 text-center">
+        {/* Backdrop with blur effect */}
+        <div
+          className="fixed inset-0 bg-black/30 backdrop-blur-sm transition-opacity"
+          onClick={onClose}
+        />
 
-        <div className="fixed inset-0 overflow-y-auto">
-          <div className="flex min-h-full items-center justify-center p-4 text-center">
-            <Transition.Child
-              as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0 scale-95"
-              enterTo="opacity-100 scale-100"
-              leave="ease-in duration-200"
-              leaveFrom="opacity-100 scale-100"
-              leaveTo="opacity-0 scale-95"
-            >
-              <Dialog.Panel
-                className={`w-full ${sizeClasses[size]} transform overflow-hidden rounded-2xl bg-white dark:bg-gray-800 p-6 text-left align-middle shadow-xl transition-all`}
+        {/* Modal container */}
+        <div
+          className={cn(
+            "inline-block w-full transform overflow-hidden rounded-lg bg-white text-left align-middle shadow-xl transition-all",
+            sizeClasses[size],
+            "my-8" // Add vertical margin
+          )}
+        >
+          {/* Modal header */}
+          <div className="border-b px-6 py-4">
+            <div className="flex items-center justify-between">
+              <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onClose}
+                className="text-gray-400 hover:text-gray-500"
               >
-                <Dialog.Title
-                  as="h3"
-                  className="text-lg font-medium leading-6 text-gray-900 dark:text-white flex justify-between items-center"
-                >
-                  {title}
-                  {showCloseButton && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={onClose}
-                      className="text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"
-                    >
-                      <X className="h-5 w-5" />
-                    </Button>
-                  )}
-                </Dialog.Title>
-                <div className="mt-4">{children}</div>
-              </Dialog.Panel>
-            </Transition.Child>
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
           </div>
+
+          {/* Modal content */}
+          <div className="max-h-[80vh] overflow-y-auto p-6">{children}</div>
         </div>
-      </Dialog>
-    </Transition>
+      </div>
+    </div>
   );
-};
+}

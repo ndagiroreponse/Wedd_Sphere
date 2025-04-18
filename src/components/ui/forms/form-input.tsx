@@ -1,66 +1,58 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { InputHTMLAttributes, forwardRef, useState } from "react";
-import { cn } from "@/lib/utils";
+import { Controller, Control, FieldValues } from "react-hook-form";
+import { Input, InputProps } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
-interface FormInputProps extends InputHTMLAttributes<HTMLInputElement> {
+interface FormInputProps extends InputProps {
+  control: Control<FieldValues>;
+  name: string;
   label?: string;
-  error?: string;
-  icon?: React.ReactNode;
+  optional?: boolean;
 }
 
-export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
-  ({ className, label, error, icon, ...props }, ref) => {
-    const [isFocused, setIsFocused] = useState(false);
+export function FormInput({
+  control,
+  name,
+  label,
 
-    return (
-      <div className="w-full space-y-1">
-        {label && (
-          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300">
-            {label}
-          </label>
-        )}
-        <motion.div
-          className={cn(
-            "flex items-center border rounded-md overflow-hidden",
-            error
-              ? "border-red-500 dark:border-red-400"
-              : isFocused
-              ? "border-blue-500 dark:border-blue-400 ring-1 ring-blue-500 dark:ring-blue-400"
-              : "border-gray-300 dark:border-gray-600",
-            className
+  optional = false,
+  ...props
+}: FormInputProps) {
+  return (
+    <div className="space-y-2">
+      {label && (
+        <Label htmlFor={name} className="font-semibold text-lg">
+          {label}
+          {optional && (
+            <span className="text-sm text-gray-500 ml-1">(optional)</span>
           )}
-          whileHover={{ scale: 1.01 }}
-          transition={{ type: "spring", stiffness: 400, damping: 10 }}
-        >
-          {icon && (
-            <div className="pl-3 text-gray-400 dark:text-gray-500">{icon}</div>
-          )}
-          <input
-            ref={ref}
-            className={cn(
-              "w-full px-3 py-2 bg-transparent border-none focus:outline-none focus:ring-0 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500",
-              icon ? "pl-2" : "pl-3"
+        </Label>
+      )}
+      <Controller
+        control={control}
+        name={name}
+        render={({ field, fieldState }) => (
+          <div>
+            <Input
+              id={name}
+              {...field}
+              {...props}
+              value={field.value || ""}
+              className={`${props.className || ""} ${
+                fieldState.error
+                  ? "border-red-500 h-16 w-full text-red-700"
+                  : "h-16 w-full text-green-700"
+              }`}
+            />
+            {fieldState.error && (
+              <p className="mt-1 text-sm text-red-600">
+                {fieldState.error.message}
+              </p>
             )}
-            onFocus={() => setIsFocused(true)}
-            onBlur={() => setIsFocused(false)}
-            {...props}
-          />
-        </motion.div>
-        {error && (
-          <motion.p
-            className="text-sm text-red-500 dark:text-red-400"
-            initial={{ opacity: 0, y: -5 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            {error}
-          </motion.p>
+          </div>
         )}
-      </div>
-    );
-  }
-);
-
-FormInput.displayName = "FormInput";
+      />
+    </div>
+  );
+}

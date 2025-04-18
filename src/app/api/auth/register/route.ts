@@ -8,8 +8,6 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
 
-    console.log("Request body:", body); // Log the request body for debugging
-
     // Validate input
     if (!body.email || !body.password || !body.name) {
       return NextResponse.json(
@@ -23,8 +21,6 @@ export async function POST(request: Request) {
       where: { email: body.email },
     });
 
-    console.log("Existing user:", existingUser);
-
     if (existingUser) {
       return NextResponse.json(
         { error: "Email already in use" },
@@ -34,8 +30,6 @@ export async function POST(request: Request) {
 
     // Hash password
     const hashedPassword = await bcrypt.hash(body.password, 10);
-
-    console.log("Hashed password:", hashedPassword);
 
     // Create user
     const user = await prisma.user.create({
@@ -47,13 +41,9 @@ export async function POST(request: Request) {
       },
     });
 
-    console.log("Created user:", user);
-
     // Generate OTP
     const otp = crypto.randomInt(100000, 999999).toString();
     const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
-
-    console.log("Generated OTP:", otp);
 
     await prisma.verificationToken.create({
       data: {
@@ -85,14 +75,11 @@ export async function POST(request: Request) {
       `,
     });
 
-    console.log("User verification email sent to:", user.email);
-
     return NextResponse.json(
       { message: "User created. Verification email sent.", userId: user.id },
       { status: 201 }
     );
   } catch (error) {
-    console.error("Error in registration:", error); // Log the error for debugging
     if (error instanceof Error) {
       return NextResponse.json({ message: error.message }, { status: 500 });
     }

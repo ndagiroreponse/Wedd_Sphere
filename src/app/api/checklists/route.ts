@@ -30,11 +30,9 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ success: true, data: checklists });
   } catch (error) {
-    console.error("Error fetching checklists:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to fetch checklists" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -71,10 +69,8 @@ export async function POST(req: NextRequest) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Error creating checklist:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to create checklist" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

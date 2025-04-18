@@ -43,10 +43,8 @@ export async function DELETE(
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error removing from favorites:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to remove from favorites" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

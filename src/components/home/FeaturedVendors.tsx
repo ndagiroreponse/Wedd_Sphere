@@ -1,8 +1,30 @@
-import VendorCard from "@/components/vendors/VendorCard";
-import { getFeaturedVendors } from "@/lib/data/vendors";
+"use client";
 
-export default async function FeaturedVendors() {
-  const vendors = await getFeaturedVendors();
+import React, { useEffect, useState } from "react";
+import VendorCard from "@/components/vendors/VendorCard";
+import { Vendor } from "@/types/vendor";
+import { apiFetch } from "@/lib/api";
+
+export default function FeaturedVendors() {
+  const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchFeaturedVendors = async () => {
+      setLoading(true);
+      const response = await apiFetch<Vendor[]>("vendors/featured");
+      if (response.success && response.data) {
+        setVendors(response.data);
+      }
+      setLoading(false);
+    };
+
+    fetchFeaturedVendors();
+  }, []);
+
+  if (loading) {
+    return <div>Loading...</div>;
+  }
 
   return (
     <section className="py-12">

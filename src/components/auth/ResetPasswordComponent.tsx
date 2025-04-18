@@ -39,7 +39,16 @@ const ResetPasswordComponent = () => {
 
   const onSubmit = async (data: FormData) => {
     // Handle password reset with token
-    console.log({ ...data, token });
+    const response = await fetch("/api/reset-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, password: data.password }),
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      throw new Error(errorData.error || "Password reset failed");
+    }
   };
 
   return (

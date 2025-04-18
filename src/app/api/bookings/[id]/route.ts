@@ -57,11 +57,9 @@ export async function GET(
 
     return NextResponse.json({ success: true, data: booking });
   } catch (error) {
-    console.error("Error fetching booking:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to fetch booking" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -163,10 +161,8 @@ export async function PUT(
 
     return NextResponse.json({ success: true, data: updatedBooking });
   } catch (error) {
-    console.error("Error updating booking:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to update booking" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

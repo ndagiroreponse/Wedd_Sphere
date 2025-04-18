@@ -38,11 +38,9 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ success: true, data: notifications });
   } catch (error) {
-    console.error("Error fetching notifications:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to fetch notifications" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -68,10 +66,8 @@ export async function PATCH(req: NextRequest) {
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error marking notifications as read:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to mark notifications as read" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

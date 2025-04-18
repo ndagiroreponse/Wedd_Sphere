@@ -1,48 +1,105 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Users, Calendar, Briefcase, DollarSign } from "lucide-react";
+import { useToast } from "@/components/toast-provider";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const stats = [
-  {
-    id: 1,
-    name: "Total Users",
-    value: "2,543",
-    icon: Users,
-    change: "+12%",
-    changeType: "positive",
-  },
-  {
-    id: 2,
-    name: "Total Vendors",
-    value: "456",
-    icon: Briefcase,
-    change: "+5%",
-    changeType: "positive",
-  },
-  {
-    id: 3,
-    name: "Total Bookings",
-    value: "1,234",
-    icon: Calendar,
-    change: "+8%",
-    changeType: "positive",
-  },
-  {
-    id: 4,
-    name: "Revenue",
-    value: "$45,231",
-    icon: DollarSign,
-    change: "+10%",
-    changeType: "positive",
-  },
-];
+interface StatItem {
+  id: number;
+  name: string;
+  value: string;
+  icon: React.ComponentType<{ className?: string }>;
+  change: string;
+  changeType: "positive" | "negative";
+}
 
 const StatsOverview = () => {
+  const [stats, setStats] = useState<{
+    totalUsers?: number;
+    totalVendors?: number;
+    totalBookings?: number;
+    totalRevenue?: number;
+    userGrowth?: string;
+    vendorGrowth?: string;
+    bookingGrowth?: string;
+    revenueGrowth?: string;
+  }>({});
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        setLoading(true);
+        const data = await fetch("/api/dashboard/stats").then((res) =>
+          res.json()
+        );
+        setStats(data);
+      } catch (error) {
+        if (error instanceof Error) {
+          toast({
+            message: error.message || "Failed to fetch dashboard stats",
+            type: "error",
+          });
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, [toast]);
+
+  const statItems: StatItem[] = [
+    {
+      id: 1,
+      name: "Total Users",
+      value: stats?.totalUsers?.toString() || "0",
+      icon: Users,
+      change: stats?.userGrowth || "+0%",
+      changeType: "positive",
+    },
+    {
+      id: 2,
+      name: "Total Vendors",
+      value: stats?.totalVendors?.toString() || "0",
+      icon: Briefcase,
+      change: stats?.vendorGrowth || "+0%",
+      changeType: "positive",
+    },
+    {
+      id: 3,
+      name: "Total Bookings",
+      value: stats?.totalBookings?.toString() || "0",
+      icon: Calendar,
+      change: stats?.bookingGrowth || "+0%",
+      changeType: "positive",
+    },
+    {
+      id: 4,
+      name: "Revenue",
+      value: `$${stats?.totalRevenue?.toLocaleString() || "0"}`,
+      icon: DollarSign,
+      change: stats?.revenueGrowth || "+0%",
+      changeType: "positive",
+    },
+  ];
+
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((id) => (
+          <Skeleton key={id} className="h-32 rounded-lg" />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-      {stats.map((stat, index) => (
+      {statItems.map((stat, index) => (
         <motion.div
           key={stat.id}
           initial={{ opacity: 0, y: 20 }}

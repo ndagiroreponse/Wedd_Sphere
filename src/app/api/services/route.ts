@@ -24,11 +24,9 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ success: true, data: services });
   } catch (error) {
-    console.error("Error fetching services:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to fetch services" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -73,10 +71,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ success: true, data: service }, { status: 201 });
   } catch (error) {
-    console.error("Error creating service:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to create service" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }

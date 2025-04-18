@@ -21,11 +21,9 @@ export async function GET(
 
     return NextResponse.json({ success: true, data: service });
   } catch (error) {
-    console.error("Error fetching service:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to fetch service" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -84,11 +82,9 @@ export async function PUT(
 
     return NextResponse.json({ success: true, data: updatedService });
   } catch (error) {
-    console.error("Error updating service:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to update service" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
 
@@ -153,10 +149,8 @@ export async function DELETE(
       { status: 200 }
     );
   } catch (error) {
-    console.error("Error deleting service:", error);
-    return NextResponse.json(
-      { success: false, message: "Failed to delete service" },
-      { status: 500 }
-    );
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
   }
 }
