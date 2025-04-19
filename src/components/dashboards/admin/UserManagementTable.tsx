@@ -13,12 +13,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/components/toast-provider";
-import { User } from "@/types/user";
+import { User, UserFormData } from "@/types/user";
 import { UserFormModal } from "@/components/ui/modals/UserFormModal";
 import { useRouter } from "next/navigation";
 import { SearchInput } from "@/components/ui/search-input";
 import Image from "next/image";
-import { Role } from "@prisma/client";
 import {
   Select,
   SelectContent,
@@ -26,6 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Role } from "@prisma/client";
 
 export function UserManagementTable() {
   const [users, setUsers] = useState<User[]>([]);
@@ -112,26 +112,48 @@ export function UserManagementTable() {
     }
   };
 
-  const handleSubmit = async (userData: User) => {
+  const handleSubmit = async (userData: UserFormData) => {
     try {
+      const formData = new FormData();
+
+      console.log("The data is: ", userData);
+      console.log("Form data is: ", formData);
+
+      formData.append("name", userData.name);
+      formData.append("email", userData.email);
+      formData.append("role", userData.role);
+      if (userData.phone) formData.append("phone", userData.phone);
+      if (userData.image) formData.append("image", userData.image);
+      formData.append("interests", JSON.stringify(userData.interests || []));
+
+      // Only append password if it's a new user or password was changed
+      if (
+        !currentUser ||
+        (userData.password && userData.password.trim() !== "")
+      ) {
+        formData.append("password", userData.password || "");
+      }
+
+      console.log("The currentUser", currentUser);
+
       let response;
       if (currentUser && currentUser.id) {
         response = await fetch(`/api/admin/users/${currentUser.id}`, {
           method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(userData),
+          body: formData,
         });
+
+        console.log("The response is: ", response);
       } else {
         response = await fetch("/api/admin/users", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify(userData),
+          body: formData,
         });
+
+        console.log("The response is: ", response);
       }
+
+      console.log("The response is: ", response);
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -147,7 +169,6 @@ export function UserManagementTable() {
 
       setIsModalOpen(false);
       fetchUsers();
-      router.refresh();
     } catch (error) {
       if (error instanceof Error) {
         toast({
@@ -155,7 +176,6 @@ export function UserManagementTable() {
           type: "error",
         });
       }
-      throw error; // Re-throw for the modal to handle
     }
   };
 
@@ -358,6 +378,7 @@ export function UserManagementTable() {
       {/* User form modal */}
       <UserFormModal
         isOpen={isModalOpen}
+        loading
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleSubmit}
         user={currentUser}

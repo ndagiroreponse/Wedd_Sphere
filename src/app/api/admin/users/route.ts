@@ -36,6 +36,9 @@ export async function GET(req: NextRequest) {
           id: true,
           name: true,
           email: true,
+          image: true,
+          phone: true,
+
           interests: true,
           role: true,
           createdAt: true,
@@ -87,9 +90,20 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    // Parse as FormData instead of JSON
     const formData = await req.formData();
-    const body = Object.fromEntries(formData.entries());
-    const imageFile = formData.get("image") as File;
+
+    const body = {
+      name: formData.get("name") as string,
+      email: formData.get("email") as string,
+      password: formData.get("password") as string,
+      role: formData.get("role") as Role,
+      phone: (formData.get("phone") as string) || null,
+      image: (formData.get("image") as string) || null,
+      interests: JSON.parse(
+        (formData.get("interests") as string) || "[]"
+      ) as string[],
+    };
 
     // Validate input
     if (!body.email || !body.password || !body.name) {
@@ -99,16 +113,9 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const email = body.email instanceof File ? "" : body.email;
-    const name = typeof body.name === "string" ? body.name : "";
-    const phone = body.phone instanceof File ? "" : body.phone;
-    const interests = body.interests instanceof File ? "" : body.interests;
-    const password = body.password instanceof File ? "" : body.password;
-    const role = body.role instanceof File ? "" : body.role;
-
-    // Check if user exists
+    // Rest of your existing code...
     const existingUser = await prisma.user.findUnique({
-      where: { email },
+      where: { email: body.email },
     });
 
     if (existingUser) {
@@ -118,31 +125,23 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Hash password
-    const hashedPassword = await bcrypt.hash(password, 10);
+    const hashedPassword = await bcrypt.hash(body.password, 10);
 
-    let imageUrl = "";
-    if (imageFile) {
-      // In production, upload to cloud storage and get URL
-      // For demo, we'll just store a placeholder
-      imageUrl = `/uploads/${Date.now()}-${imageFile.name}`;
-    }
-
-    // Create the user
     const user = await prisma.user.create({
       data: {
-        name: name,
-        email: email,
-        role: role ? (role as Role) : Role.CUSTOMER,
-        phone: phone || null,
-        image: imageUrl || null,
-        interests: interests ? interests.split(",") : [],
+        name: body.name,
+        email: body.email,
+        role: body.role,
+        phone: body.phone,
+        image: body.image,
+        interests: body.interests,
         password: hashedPassword,
       },
     });
 
     return NextResponse.json({ success: true, data: user }, { status: 201 });
   } catch (error) {
+    console.error("Error creating user:", error);
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002") {
         return NextResponse.json(

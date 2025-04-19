@@ -5,44 +5,36 @@ import { Button } from "@/components/ui/button";
 import { UserPlus } from "lucide-react";
 import { UserFormModal } from "@/components/ui/modals/UserFormModal";
 import { useToast } from "@/components/toast-provider";
-import { User } from "@/types/user";
+import { UserFormData } from "@/types/user";
 
 export function AddUserButton() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
 
-  const handleCreateUser = async (userData: User) => {
+  const handleCreateUser = async (userData: UserFormData) => {
     setIsSubmitting(true);
     try {
       const formData = new FormData();
-
-      // Append all fields
-      Object.entries(userData).forEach(([key, value]) => {
-        if (key === "interests") {
-          formData.append(key, JSON.stringify(value));
-        } else if (value) {
-          formData.append(key, value as string);
-        }
-      });
+      formData.append("name", userData.name);
+      formData.append("email", userData.email);
+      formData.append("password", userData.password);
+      formData.append("role", userData.role);
+      if (userData.phone) formData.append("phone", userData.phone);
+      if (userData.image) formData.append("image", userData.image);
+      formData.append("interests", JSON.stringify(userData.interests || []));
 
       const response = await fetch("/api/admin/users", {
         method: "POST",
         body: formData,
       });
 
-      const result = await response.json();
-
       if (!response.ok) {
-        throw new Error(result.message || "Failed to create user");
+        const errorData = await response.json();
+        throw new Error(errorData.message || "Failed to create user");
       }
 
-      toast({
-        message: "User created successfully!",
-        type: "success",
-      });
-
-      // Refresh the page or update the user list
+      toast({ message: "User created successfully!", type: "success" });
       window.location.reload();
     } catch (error) {
       toast({

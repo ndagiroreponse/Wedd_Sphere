@@ -3,20 +3,33 @@ import { z } from "zod";
 export const userUpdateSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email format"),
+  image: z.string().optional(),
   phone: z.string().optional(),
   role: z.enum(["CUSTOMER", "VENDOR", "ADMIN"]),
 });
+
 export const userSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email format"),
   phone: z.string().optional(),
   image: z.string().optional(),
+  bio: z.string().optional(),
+  location: z
+    .object({
+      address: z.string().optional(),
+      city: z.string().optional(),
+      state: z.string().optional(),
+      zipCode: z.string().optional(),
+      country: z.string().optional(),
+    })
+    .optional(),
   interests: z.array(z.string()).optional(),
   emailVerified: z.date().optional(),
   phoneVerified: z.date().optional(),
   password: z.string().min(8, "Password must be at least 8 characters long"),
   role: z.enum(["CUSTOMER", "VENDOR", "ADMIN"]),
 });
+
 export const userLoginSchema = z.object({
   email: z.string().email("Invalid email format"),
   password: z.string().min(8, "Password must be at least 8 characters long"),

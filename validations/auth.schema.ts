@@ -1,3 +1,4 @@
+import { Role } from "@prisma/client";
 import { z } from "zod";
 
 // Password validation function
@@ -26,12 +27,25 @@ const passwordValidation = z
   );
 
 // The schema for the user data
+// In your user.schema.ts
 export const userSchema = z.object({
-  email: z.string().email(),
-  name: z.string().min(2),
-  password: z.string().min(8),
-  interests: z.array(z.string()).min(3),
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Invalid email address"),
+  role: z.nativeEnum(Role),
   phone: z.string().optional(),
+  image: z.string().optional(),
+  interests: z.array(z.string()).optional(),
+  emailVerified: z.date().optional(),
+  phoneVerified: z.date().optional(),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters")
+    .optional(),
+});
+
+// For create, you can extend this with required password
+export const createUserSchema = userSchema.extend({
+  password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 // The schema for the forgot password

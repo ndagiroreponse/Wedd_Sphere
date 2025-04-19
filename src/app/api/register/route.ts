@@ -32,6 +32,13 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    if (!password) {
+      return NextResponse.json(
+        { message: "Password is required" },
+        { status: 400 }
+      );
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await prisma.user.create({
@@ -40,9 +47,7 @@ export async function POST(req: NextRequest) {
         email,
         password: hashedPassword,
         phone,
-        interests: {
-          set: interests,
-        },
+        interests,
         emailVerified: new Date(),
       },
     });

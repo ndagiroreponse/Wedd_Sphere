@@ -7,6 +7,7 @@ import {
   FieldValues,
   FormProvider,
   useForm,
+  UseFormReturn,
 } from "react-hook-form";
 import { z } from "zod";
 import { Role } from "@prisma/client";
@@ -15,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { userSchema } from "../../../../validations/user.schema";
 import { User } from "@/types/user";
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useToast } from "@/components/toast-provider";
 import { MultiSelect } from "../multi-select";
 import { DatePicker } from "../date-picker";
@@ -35,8 +36,17 @@ import {
 } from "../form";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ImageUploader } from "../image-uploader";
+import { motion } from "framer-motion";
+import { Loader2, CheckCircle, XCircle, AlertCircle } from "lucide-react";
 
 type UserFormData = z.infer<typeof userSchema>;
+type FormFieldPath =
+  | keyof UserFormData
+  | "location.address"
+  | "location.city"
+  | "location.state"
+  | "location.zipCode"
+  | "location.country";
 
 interface UserFormModalProps {
   isOpen: boolean;
@@ -49,11 +59,25 @@ interface UserFormModalProps {
 export function UserFormModal({
   isOpen,
   onClose,
-  loading,
+  loading: externalLoading,
   onSubmit,
   user,
 }: UserFormModalProps) {
   const { toast } = useToast();
+  const [avatarUrl, setAvatarUrl] = useState<string | null | undefined>(
+    user?.image || undefined
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [activeTab, setActiveTab] = useState("basic");
+  const [formStatus, setFormStatus] = useState<
+    "idle" | "submitting" | "success" | "error"
+  >("idle");
+  const [formSubmitSuccess, setFormSubmitSuccess] = useState(false);
+  const [formProgress, setFormProgress] = useState({
+    basic: 0,
+    additional: 0,
+    verification: 0,
+  });
 
   const form = useForm<UserFormData>({
     resolver: zodResolver(userSchema),
@@ -62,11 +86,13 @@ export function UserFormModal({
       email: user?.email || "",
       role: user?.role || Role.CUSTOMER,
       phone: user?.phone || "",
-      image: user?.image || "",
+      image: avatarUrl || user?.image || "",
       interests: user?.interests || [],
       emailVerified: user?.emailVerified || undefined,
       phoneVerified: user?.phoneVerified || undefined,
-      password: "",
+      password: user?.password || "",
+      bio: user?.bio || "",
+      location: user?.location || undefined,
     },
   });
 
@@ -82,6 +108,8 @@ export function UserFormModal({
         emailVerified: user.emailVerified || undefined,
         phoneVerified: user.phoneVerified || undefined,
         password: "",
+        bio: user.bio || "",
+        location: user?.location || undefined,
       });
     } else {
       form.reset({
@@ -92,13 +120,110 @@ export function UserFormModal({
         image: "",
         interests: [],
         password: "",
+        bio: "",
+        location: {
+          address: "",
+          city: "",
+          state: "",
+          zipCode: "",
+          country: "",
+        },
       });
     }
-  }, [user, form]);
+    setFormStatus("idle");
+    setFormSubmitSuccess(false);
+  }, [user, form, isOpen]);
+
+  // Function to calculate completion percentage for each tab
+  const calculateTabCompletion = React.useCallback(
+    (tabName: string): number => {
+      const tabFields: Record<string, FormFieldPath[]> = {
+        basic: [
+          "name",
+          "email",
+          "phone",
+          "password",
+          "role",
+          "image",
+          "interests",
+        ],
+        additional: [
+          "bio",
+          "location.address",
+          "location.city",
+          "location.state",
+          "location.zipCode",
+          "location.country",
+        ],
+        verification: ["emailVerified", "phoneVerified"],
+      };
+
+      const fields = tabFields[tabName] || [];
+      if (fields.length === 0) return 0;
+
+      let filledFields = 0;
+
+      fields.forEach((fieldPath) => {
+        const value = getFieldValue(form, fieldPath);
+
+        // For additional info tab, only count bio as required
+        if (tabName === "additional") {
+          if (fieldPath === "bio") {
+            if (value !== undefined && value !== null && value !== "") {
+              filledFields++;
+            }
+          }
+          // Skip counting location fields for progress
+        } else {
+          // For other tabs, count all fields
+          if (value !== undefined && value !== null && value !== "") {
+            if (Array.isArray(value)) {
+              if (value.length > 0) filledFields++;
+            } else if (typeof value === "object") {
+              if (Object.keys(value).length > 0) filledFields++;
+            } else {
+              filledFields++;
+            }
+          }
+        }
+      });
+
+      // For additional info tab, only consider bio as required
+      const totalFields = tabName === "additional" ? 1 : fields.length;
+      return Math.round((filledFields / totalFields) * 100);
+    },
+    [form]
+  );
+
+  // Get form values in a way that works with dependency array
+  const formValues = React.useMemo(() => form.watch(), [form]);
+
+  // Progress tracker for multi-step form
+  useEffect(() => {
+    setFormProgress({
+      basic: calculateTabCompletion("basic"),
+      additional: calculateTabCompletion("additional"),
+      verification: calculateTabCompletion("verification"),
+    });
+  }, [calculateTabCompletion, formValues]);
+
+  // Helper function to get nested field values
+  function getFieldValue(form: UseFormReturn<UserFormData>, fieldPath: string) {
+    if (fieldPath.includes(".")) {
+      const [parent, child] = fieldPath.split(".");
+      const parentValue = form.watch(parent as keyof UserFormData);
+      return (parentValue as Record<string, unknown>)?.[child];
+    }
+    return form.watch(fieldPath as keyof UserFormData);
+  }
 
   const handleSubmit = async (data: UserFormData) => {
+    setIsSubmitting(true);
+    setFormStatus("submitting");
     try {
-      await onSubmit(data);
+      await onSubmit(data); // Wait for this to complete
+      setFormStatus("success");
+      setFormSubmitSuccess(true);
 
       toast({
         message: user
@@ -106,14 +231,19 @@ export function UserFormModal({
           : "User created successfully",
         type: "success",
       });
-      onClose();
+
+      setTimeout(() => {
+        onClose();
+      }, 1000);
     } catch (error) {
-      if (error instanceof Error) {
-        toast({
-          message: error.message,
-          type: "error",
-        });
-      }
+      console.error("Error:", error);
+      setFormStatus("error");
+      toast({
+        message: error instanceof Error ? error.message : "An error occurred",
+        type: "error",
+      });
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -136,6 +266,43 @@ export function UserFormModal({
     { value: "FAVORS", label: "Favors" },
   ];
 
+  useEffect(() => {
+    const isValid = Object.keys(form.formState.errors).length === 0;
+    setFormStatus(isValid ? "success" : "error");
+  }, [form.formState.errors]);
+
+  // Animation variants
+  const tabContentVariants = {
+    hidden: { opacity: 0, x: -20 },
+    visible: { opacity: 1, x: 0, transition: { duration: 0.3 } },
+  };
+
+  const getTabStateStyle = (tabName: string) => {
+    if (activeTab === tabName) return "border-primary text-primary";
+
+    // Check if the form fields in this tab are valid
+    const hasErrors = Object.keys(form.formState.errors).some((fieldName) => {
+      // Define which fields belong to which tab
+      const tabFields: Record<string, string[]> = {
+        basic: [
+          "name",
+          "email",
+          "phone",
+          "password",
+          "role",
+          "image",
+          "interests",
+        ],
+        additional: ["bio", "location"],
+        verification: ["emailVerified", "phoneVerified"],
+      };
+
+      return tabFields[tabName]?.includes(fieldName);
+    });
+
+    return hasErrors ? "text-red-500" : "text-gray-500";
+  };
+
   return (
     <Modal
       isOpen={isOpen}
@@ -143,230 +310,598 @@ export function UserFormModal({
       title={user ? "Edit User" : "Create User"}
       size="3xl"
     >
-      <Tabs
-        defaultValue="basic"
-        className="w-full justify-between items-center"
-      >
-        <TabsList className="grid grid-cols-3 mb-6 gap-5">
-          <TabsTrigger
-            value="basic"
-            className="font-semibold text-2xl shadow-black shadow "
+      {formSubmitSuccess ? (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="flex flex-col items-center justify-center py-10 text-center"
+        >
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 200, damping: 10 }}
+            className="text-green-500 mb-4"
           >
-            Basic Info
-          </TabsTrigger>
-          <TabsTrigger
-            value="preferences"
-            className="font-semibold text-2xl shadow-black shadow"
+            <CheckCircle size={80} />
+          </motion.div>
+          <h3 className="text-2xl font-bold mb-2">Success!</h3>
+          <p className="text-gray-600 mb-6">
+            {user ? "User updated successfully" : "User created successfully"}
+          </p>
+          <Button
+            onClick={onClose}
+            className="bg-primary text-white px-8 py-2 rounded-lg"
           >
-            Preferences
-          </TabsTrigger>
-          <TabsTrigger
-            value="verification"
-            className="font-semibold text-2xl shadow-black shadow"
-          >
-            Verification
-          </TabsTrigger>
-        </TabsList>
-
-        <FormProvider {...form}>
-          <form
-            onSubmit={form.handleSubmit(handleSubmit)}
-            className="space-y-6"
-          >
-            {" "}
-            <TabsContent value="basic">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormInput
-                  control={form.control as unknown as Control<FieldValues>}
-                  name="name"
-                  label="Full Name"
-                  placeholder="Enter full name"
-                  required
-                />
-                <FormInput
-                  control={form.control as unknown as Control<FieldValues>}
-                  name="email"
-                  label="Email"
-                  placeholder="Enter email"
-                  type="email"
-                  required
-                />
-                <FormInput
-                  control={form.control as unknown as Control<FieldValues>}
-                  name="phone"
-                  label="Phone Number"
-                  placeholder="Enter phone number"
-                />
-                {!user && (
-                  <FormInput
-                    control={form.control as unknown as Control<FieldValues>}
-                    name="password"
-                    label="Password"
-                    placeholder="Enter password"
-                    type="password"
-                    required
-                  />
-                )}
-                <FormField
-                  control={form.control}
-                  name="role"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-semibold text-lg">
-                        Role
-                      </FormLabel>
-                      <Select
-                        onValueChange={field.onChange}
-                        defaultValue={field.value}
-                        value={field.value}
-                      >
-                        <FormControl>
-                          <SelectTrigger className="h-16">
-                            <SelectValue placeholder="Select role" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent className="bg-white shadow shadow-black">
-                          {Object.values(Role).map((role) => (
-                            <SelectItem key={role} value={role}>
-                              {role}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="image"
-                  render={({ field }) => (
-                    <FormItem className="col-span-2">
-                      <FormLabel>Profile Image</FormLabel>
-                      <FormControl>
-                        <ImageUploader
-                          value={field.value}
-                          onChange={field.onChange}
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-            </TabsContent>
-            <TabsContent value="preferences">
-              <div className="space-y-6">
-                <FormField
-                  control={form.control}
-                  name="interests"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Categories of Interest</FormLabel>
-                      <FormControl>
-                        <MultiSelect
-                          options={interestOptions}
-                          value={field.value}
-                          onChange={field.onChange}
-                          onValueChange={field.onChange}
-                          placeholder="Select categories"
-                          className="h-12"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                {form.watch("role") === Role.VENDOR && (
-                  <div className="p-4 bg-blue-50 rounded-md">
-                    <h3 className="font-medium text-blue-700 mb-2">
-                      Vendor Information
-                    </h3>
-                    <p className="text-sm text-blue-600">
-                      After creating this user as a vendor, you&apos;ll be able
-                      to add additional vendor-specific details like business
-                      name, services, and availability.
-                    </p>
-                  </div>
-                )}
-
-                {form.watch("role") === Role.CUSTOMER && (
-                  <div className="p-4 bg-green-50 rounded-md">
-                    <h3 className="font-medium text-green-700 mb-2">
-                      Customer Information
-                    </h3>
-                    <p className="text-sm text-green-600">
-                      After creating this user as a customer, you&apos;ll be
-                      able to add additional customer-specific details like
-                      wedding date, budget, and preferences.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </TabsContent>
-            <TabsContent value="verification">
-              <div className="space-y-6">
-                {user && (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div>
-                      <FormLabel>Email Verification Date</FormLabel>
-                      <Controller
-                        control={
-                          form.control as unknown as Control<FieldValues>
-                        }
-                        name="emailVerified"
-                        render={() => <DatePicker />}
-                      />
-                    </div>
-
-                    <div>
-                      <FormLabel>Phone Verification Date</FormLabel>
-                      <Controller
-                        control={
-                          form.control as unknown as Control<FieldValues>
-                        }
-                        name="phoneVerified"
-                        render={() => <DatePicker />}
-                      />
-                    </div>
-                  </div>
-                )}
-
-                {!user && (
-                  <div className="p-4 bg-yellow-50 rounded-md">
-                    <h3 className="font-medium text-yellow-700">
-                      Verification Settings
-                    </h3>
-                    <p className="text-sm text-yellow-600 mt-2">
-                      Verification settings will be available after creating the
-                      user.
-                    </p>
-                  </div>
-                )}
-              </div>
-            </TabsContent>
-            <div className="flex justify-end space-x-4 pt-6 border-t">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={onClose}
-                className="h-12 px-6"
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                loading={form.formState.isSubmitting || loading}
-                disabled={form.formState.isSubmitting || loading}
-                className="h-12 px-6"
-              >
-                {user ? "Update User" : "Create User"}
-              </Button>
+            Close
+          </Button>
+        </motion.div>
+      ) : (
+        <>
+          {/* Progress bar */}
+          <div className="mb-6">
+            <div className="h-2 w-full bg-gray-200 rounded-full overflow-hidden">
+              <motion.div
+                className="h-full bg-primary"
+                initial={{ width: 0 }}
+                animate={{
+                  width: `${
+                    activeTab === "basic"
+                      ? formProgress.basic
+                      : activeTab === "additional"
+                      ? formProgress.additional
+                      : formProgress.verification
+                  }%`,
+                }}
+                transition={{ duration: 0.5 }}
+              />
             </div>
-          </form>
-        </FormProvider>
-      </Tabs>
+            <div className="flex justify-between mt-2 text-xs text-gray-500">
+              <span>{`Basic Info (${formProgress.basic}%)`}</span>
+              <span>{`Additional Details (${formProgress.additional}%)`}</span>
+              <span>{`Review (${formProgress.verification}%)`}</span>
+            </div>
+          </div>
+
+          <Tabs
+            defaultValue="basic"
+            className="w-full"
+            value={activeTab}
+            onValueChange={setActiveTab}
+          >
+            <TabsList className="grid grid-cols-3 mb-6 gap-5">
+              <TabsTrigger
+                value="basic"
+                className={`font-semibold text-lg md:text-xl transition-all duration-200 ${getTabStateStyle(
+                  "basic"
+                )}`}
+              >
+                <motion.span
+                  initial={{ scale: 1 }}
+                  animate={{ scale: activeTab === "basic" ? 1.05 : 1 }}
+                  className="flex items-center"
+                >
+                  <span className="mr-2">1.</span> Basic Info
+                </motion.span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="additional"
+                className={`font-semibold text-lg md:text-xl transition-all duration-200 ${getTabStateStyle(
+                  "additional"
+                )}`}
+                disabled={!user && activeTab !== "additional"}
+              >
+                <motion.span
+                  initial={{ scale: 1 }}
+                  animate={{ scale: activeTab === "additional" ? 1.05 : 1 }}
+                  className="flex items-center"
+                >
+                  <span className="mr-2">2.</span> Additional Info
+                </motion.span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="verification"
+                className={`font-semibold text-lg md:text-xl transition-all duration-200 ${getTabStateStyle(
+                  "verification"
+                )}`}
+                disabled={!user && activeTab !== "verification"}
+              >
+                <motion.span
+                  initial={{ scale: 1 }}
+                  animate={{ scale: activeTab === "verification" ? 1.05 : 1 }}
+                  className="flex items-center"
+                >
+                  <span className="mr-2">3.</span> Verification
+                </motion.span>
+              </TabsTrigger>
+            </TabsList>
+
+            <FormProvider {...form}>
+              <form
+                onSubmit={form.handleSubmit(handleSubmit)}
+                className="space-y-6"
+              >
+                <motion.div
+                  variants={tabContentVariants}
+                  initial="hidden"
+                  animate="visible"
+                  key={activeTab}
+                >
+                  <TabsContent value="basic">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                      <FormInput
+                        control={
+                          form.control as unknown as Control<FieldValues>
+                        }
+                        name="name"
+                        label="Full Name"
+                        placeholder="Enter full name"
+                        required
+                        className="transition-all duration-200 focus-within:scale-[1.01]"
+                      />
+                      <FormInput
+                        control={
+                          form.control as unknown as Control<FieldValues>
+                        }
+                        name="email"
+                        label="Email"
+                        placeholder="Enter email"
+                        type="email"
+                        required
+                        className="transition-all duration-200 focus-within:scale-[1.01]"
+                      />
+                      <FormInput
+                        control={
+                          form.control as unknown as Control<FieldValues>
+                        }
+                        name="phone"
+                        label="Phone Number"
+                        placeholder="Enter phone number"
+                        className="transition-all duration-200 focus-within:scale-[1.01]"
+                      />
+                      {!user && (
+                        <FormInput
+                          control={
+                            form.control as unknown as Control<FieldValues>
+                          }
+                          name="password"
+                          label="Password"
+                          placeholder="Enter password"
+                          type="password"
+                          required
+                          className="transition-all duration-200 focus-within:scale-[1.01]"
+                        />
+                      )}
+                      <FormField
+                        control={form.control}
+                        name="role"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel className="font-semibold text-lg">
+                              Role
+                            </FormLabel>
+                            <Select
+                              onValueChange={field.onChange}
+                              defaultValue={user?.role || field.value}
+                              value={user?.role || field.value}
+                            >
+                              <FormControl>
+                                <SelectTrigger className="h-16 transition-all duration-200 hover:border-primary">
+                                  <SelectValue placeholder="Select role" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent className="bg-white shadow-lg rounded-lg py-1 overflow-hidden">
+                                <motion.div
+                                  initial={{ opacity: 0, y: -10 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  transition={{ staggerChildren: 0.1 }}
+                                >
+                                  {Object.values(Role).map((role) => (
+                                    <SelectItem
+                                      key={role}
+                                      value={role}
+                                      defaultValue={user?.role || role}
+                                      className="py-2 px-4 hover:bg-gray-100 transition-colors duration-150"
+                                    >
+                                      {role}
+                                    </SelectItem>
+                                  ))}
+                                </motion.div>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="image"
+                        render={({ field }) => (
+                          <FormItem className="col-span-2">
+                            <FormLabel>Profile Image</FormLabel>
+                            <FormControl>
+                              <ImageUploader
+                                avatarUrl={
+                                  (user?.image || avatarUrl) ?? undefined
+                                }
+                                setAvatarUrl={setAvatarUrl}
+                                onUpload={setAvatarUrl}
+                                onChange={field.onChange}
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="interests"
+                        render={({ field }) => (
+                          <FormItem className="col-span-2">
+                            <FormLabel>Categories of Interest</FormLabel>
+                            <FormControl>
+                              <MultiSelect
+                                options={interestOptions}
+                                value={field.value}
+                                onValueChange={field.onChange}
+                                placeholder="Select categories"
+                                className="h-12 transition-all duration-200 hover:border-primary"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    <div className="flex justify-end space-x-4 pt-6 mt-6">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={onClose}
+                        className="h-12 px-6 hover:bg-gray-100 transition-colors"
+                      >
+                        Cancel
+                      </Button>
+                      <Button
+                        type="button"
+                        className="h-12 px-6 bg-primary text-primary-foreground hover:bg-primary/80 shadow shadow-black transition-all duration-200"
+                        onClick={() => setActiveTab("additional")}
+                        disabled={isSubmitting}
+                      >
+                        Continue
+                        <motion.span
+                          className="ml-2"
+                          animate={{ x: [0, 5, 0] }}
+                          transition={{ repeat: Infinity, duration: 1.5 }}
+                        >
+                          →
+                        </motion.span>
+                      </Button>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="additional">
+                    <div className="space-y-6">
+                      {form.watch("role") === Role.VENDOR && (
+                        <>
+                          <FormInput
+                            control={
+                              form.control as unknown as Control<FieldValues>
+                            }
+                            name="bio"
+                            label="Business Description"
+                            placeholder="Tell us about your business"
+                            className="transition-all duration-200 focus-within:scale-[1.01]"
+                          />
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <FormInput
+                              control={
+                                form.control as unknown as Control<FieldValues>
+                              }
+                              name="location.address"
+                              label="Business Address"
+                              placeholder="Street address"
+                              className="transition-all duration-200 focus-within:scale-[1.01]"
+                            />
+                            <FormInput
+                              control={
+                                form.control as unknown as Control<FieldValues>
+                              }
+                              name="location.city"
+                              label="City"
+                              placeholder="City"
+                              className="transition-all duration-200 focus-within:scale-[1.01]"
+                            />
+                            <FormInput
+                              control={
+                                form.control as unknown as Control<FieldValues>
+                              }
+                              name="location.state"
+                              label="State/Province"
+                              placeholder="State or province"
+                              className="transition-all duration-200 focus-within:scale-[1.01]"
+                            />
+                            <FormInput
+                              control={
+                                form.control as unknown as Control<FieldValues>
+                              }
+                              name="location.zipCode"
+                              label="Postal/Zip Code"
+                              placeholder="Postal or zip code"
+                              className="transition-all duration-200 focus-within:scale-[1.01]"
+                            />
+                            <FormInput
+                              control={
+                                form.control as unknown as Control<FieldValues>
+                              }
+                              name="location.country"
+                              label="Country"
+                              placeholder="Country"
+                              className="transition-all duration-200 focus-within:scale-[1.01]"
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      {form.watch("role") === Role.CUSTOMER && (
+                        <>
+                          <FormInput
+                            control={
+                              form.control as unknown as Control<FieldValues>
+                            }
+                            name="bio"
+                            label="About You"
+                            placeholder="Tell us about yourself"
+                            className="transition-all duration-200 focus-within:scale-[1.01]"
+                          />
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <FormInput
+                              control={
+                                form.control as unknown as Control<FieldValues>
+                              }
+                              name="location.address"
+                              label="Address"
+                              placeholder="Street address"
+                              className="transition-all duration-200 focus-within:scale-[1.01]"
+                            />
+                            <FormInput
+                              control={
+                                form.control as unknown as Control<FieldValues>
+                              }
+                              name="location.city"
+                              label="City"
+                              placeholder="City"
+                              className="transition-all duration-200 focus-within:scale-[1.01]"
+                            />
+                            <FormInput
+                              control={
+                                form.control as unknown as Control<FieldValues>
+                              }
+                              name="location.state"
+                              label="State/Province"
+                              placeholder="State or province"
+                              className="transition-all duration-200 focus-within:scale-[1.01]"
+                            />
+                            <FormInput
+                              control={
+                                form.control as unknown as Control<FieldValues>
+                              }
+                              name="location.zipCode"
+                              label="Postal/Zip Code"
+                              placeholder="Postal or zip code"
+                              className="transition-all duration-200 focus-within:scale-[1.01]"
+                            />
+                            <FormInput
+                              control={
+                                form.control as unknown as Control<FieldValues>
+                              }
+                              name="location.country"
+                              label="Country"
+                              placeholder="Country"
+                              className="transition-all duration-200 focus-within:scale-[1.01]"
+                            />
+                          </div>
+                        </>
+                      )}
+                    </div>
+                    <div className="flex justify-between space-x-4 pt-6 mt-6">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setActiveTab("basic")}
+                        className="h-12 px-6 hover:bg-gray-100 transition-colors"
+                      >
+                        <motion.span
+                          className="mr-2"
+                          animate={{ x: [0, -5, 0] }}
+                          transition={{ repeat: Infinity, duration: 1.5 }}
+                        >
+                          ←
+                        </motion.span>
+                        Back
+                      </Button>
+                      <Button
+                        type="button"
+                        className="h-12 px-6 bg-primary text-primary-foreground hover:bg-primary/80 shadow transition-all duration-200"
+                        onClick={() => setActiveTab("verification")}
+                      >
+                        Continue
+                        <motion.span
+                          className="ml-2"
+                          animate={{ x: [0, 5, 0] }}
+                          transition={{ repeat: Infinity, duration: 1.5 }}
+                        >
+                          →
+                        </motion.span>
+                      </Button>
+                    </div>
+                  </TabsContent>
+
+                  <TabsContent value="verification">
+                    <div className="space-y-6">
+                      {user && (
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <FormLabel>Email Verification Date</FormLabel>
+                            <Controller
+                              control={
+                                form.control as unknown as Control<FieldValues>
+                              }
+                              name="emailVerified"
+                              render={() => <DatePicker />}
+                            />
+                          </div>
+                          <div>
+                            <FormLabel>Phone Verification Date</FormLabel>
+                            <Controller
+                              control={
+                                form.control as unknown as Control<FieldValues>
+                              }
+                              name="phoneVerified"
+                              render={() => <DatePicker />}
+                            />
+                          </div>
+                        </div>
+                      )}
+                      {!user && (
+                        <motion.div
+                          className="p-4 bg-yellow-50 rounded-md border border-yellow-200"
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.3 }}
+                        >
+                          <div className="flex items-start">
+                            <AlertCircle className="h-6 w-6 text-yellow-500 mr-2 mt-1" />
+                            <div>
+                              <h3 className="font-medium text-yellow-700">
+                                Verification Settings
+                              </h3>
+                              <p className="text-sm text-yellow-600 mt-2">
+                                Verification settings will be available after
+                                creating the user. You&apos;ll be able to verify
+                                email and phone after user creation.
+                              </p>
+                            </div>
+                          </div>
+                        </motion.div>
+                      )}
+
+                      {/* User Summary */}
+                      <motion.div
+                        className="mt-8 border rounded-lg p-6 bg-gray-50"
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        transition={{ delay: 0.2 }}
+                      >
+                        <h3 className="text-lg font-semibold mb-4">
+                          User Summary
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <p className="text-sm text-gray-500">Name</p>
+                            <p className="font-medium">
+                              {form.watch("name") || "Not provided"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-gray-500">Email</p>
+                            <p className="font-medium">
+                              {form.watch("email") || "Not provided"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-gray-500">Phone</p>
+                            <p className="font-medium">
+                              {form.watch("phone") || "Not provided"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-gray-500">Role</p>
+                            <p className="font-medium">
+                              {form.watch("role") || "Not provided"}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-sm text-gray-500">Interests</p>
+                            <p className="font-medium">
+                              {form.watch("interests")?.length ?? 0}
+                            </p>
+                          </div>
+                        </div>
+                      </motion.div>
+                    </div>
+                    <div className="flex justify-between space-x-4 pt-6 mt-6">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        onClick={() => setActiveTab("additional")}
+                        className="h-12 px-6 hover:bg-gray-100 transition-colors"
+                      >
+                        <motion.span
+                          className="mr-2"
+                          animate={{ x: [0, -5, 0] }}
+                          transition={{ repeat: Infinity, duration: 1.5 }}
+                        >
+                          ←
+                        </motion.span>
+                        Back
+                      </Button>
+                      <div className="flex space-x-4">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={onClose}
+                          className="h-12 px-6"
+                          disabled={isSubmitting}
+                        >
+                          Cancel
+                        </Button>
+                        <motion.div
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                        >
+                          <Button
+                            type="submit"
+                            className={`h-12 px-6 ${
+                              formStatus === "error"
+                                ? "bg-red-600 hover:bg-red-700"
+                                : "bg-primary hover:bg-primary/90"
+                            } text-primary-foreground shadow shadow-black relative overflow-hidden`}
+                            disabled={isSubmitting || externalLoading}
+                          >
+                            {isSubmitting ? (
+                              <span className="flex items-center">
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                Processing...
+                              </span>
+                            ) : formStatus === "error" ? (
+                              <span className="flex items-center">
+                                <XCircle className="mr-2 h-4 w-4" />
+                                Try Again
+                              </span>
+                            ) : (
+                              <>
+                                {user ? "Update User" : "Create User"}
+                                <motion.div
+                                  className="absolute bottom-0 left-0 h-1 bg-white bg-opacity-30"
+                                  initial={{ width: 0 }}
+                                  animate={{
+                                    width: isSubmitting ? "100%" : "0%",
+                                  }}
+                                  transition={{ duration: 2 }}
+                                />
+                              </>
+                            )}
+                          </Button>
+                        </motion.div>
+                      </div>
+                    </div>
+                  </TabsContent>
+                </motion.div>
+              </form>
+            </FormProvider>
+          </Tabs>
+        </>
+      )}
     </Modal>
   );
 }

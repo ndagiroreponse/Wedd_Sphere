@@ -64,12 +64,14 @@ export function Modal({
           {/* Modal header */}
           <div className="border-b px-6 py-4">
             <div className="flex items-center justify-between">
-              <h1 className="text-xl font-semibold text-gray-900">{title}</h1>
+              <h1 className="text-xl font-semibold text-gray-900 uppercase">
+                {title}
+              </h1>
               <Button
                 variant="ghost"
                 size="sm"
                 onClick={onClose}
-                className="text-gray-400 hover:text-gray-500"
+                className="text-gray-400 hover:text-gray-500 shadow shadow-black"
               >
                 <X className="h-5 w-5" />
               </Button>

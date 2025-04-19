@@ -20,3 +20,25 @@ export interface User {
   createdAt?: Date;
   updatedAt?: Date;
 }
+
+export type UserFormData = {
+  name: string;
+  email: string;
+  role: Role;
+  phone?: string;
+  image?: string;
+  interests?: string[];
+  emailVerified?: Date;
+  phoneVerified?: Date;
+  password: string;
+  bio?: string;
+  location?: {
+    address?: string;
+    city?: string;
+    state?: string;
+    zipCode?: string;
+    country?: string;
+  };
+};
+
+export type Role = "CUSTOMER" | "VENDOR" | "ADMIN";
