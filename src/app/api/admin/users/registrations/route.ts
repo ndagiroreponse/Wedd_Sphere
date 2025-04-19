@@ -34,9 +34,10 @@ export async function GET() {
     });
 
     // Query for vendor registrations by month
-    const vendorRegistrations = await prisma.vendor.groupBy({
+    const vendorRegistrations = await prisma.user.groupBy({
       by: ["createdAt"],
       where: {
+        role: "VENDOR",
         createdAt: {
           gte: sixMonthsAgo,
         },
@@ -46,9 +47,10 @@ export async function GET() {
       },
     });
 
-    const customerRegistrations = await prisma.customer.groupBy({
+    const customerRegistrations = await prisma.user.groupBy({
       by: ["createdAt"],
       where: {
+        role: "CUSTOMER",
         createdAt: {
           gte: sixMonthsAgo,
         },

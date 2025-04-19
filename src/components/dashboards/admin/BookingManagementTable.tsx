@@ -12,8 +12,37 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { BookingWithRelations } from "@/types";
 import { DataTable } from "@/components/ui/tables/data-table";
+import { useEffect, useState } from "react";
+import { useToast } from "@/components/toast-provider";
 
 export function BookingManagementTable() {
+  const [bookings, setBookings] = useState<BookingWithRelations[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchBookings = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch("/api/admin/bookings");
+
+        if (!response.ok) throw new Error("Failed to fetch bookings");
+        const data = await response.json();
+        setBookings(data.data);
+      } catch (error) {
+        if (error instanceof Error) {
+          toast({
+            message: error.message,
+            type: "error",
+          });
+        }
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchBookings();
+  }, [toast]);
+
   const columns: ColumnDef<BookingWithRelations>[] = [
     {
       accessorKey: "id",
@@ -78,10 +107,9 @@ export function BookingManagementTable() {
     },
   ];
 
-  // Mock data - replace with real data fetching
-  const mockBookings: BookingWithRelations[] = [];
-
-  return <DataTable columns={columns} data={mockBookings} pagination />;
+  return (
+    <DataTable columns={columns} data={bookings} loading={loading} pagination />
+  );
 }
 
 //

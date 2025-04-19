@@ -8,14 +8,16 @@ generator client {
 }
 
 model Authenticator {
-  credentialID         String  @id @map("_id")
-  userId               String  @db.ObjectId
+  credentialID         String   @id @map("_id")
+  userId               String   @db.ObjectId
   providerAccountId    String
   credentialPublicKey  String
   counter              Int
   credentialDeviceType String
   credentialBackedUp   Boolean
   transports           String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -36,15 +38,54 @@ model User {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
+  // Vendor-specific fields
+  businessName  String?
+  description   String?
+  categories    Category[]
+  logo          String?
+  coverImage    String?
+  vendorProfile String?
+  policies      String?
+  testimonials  String?
+  isVerified    Boolean       @default(false)
+  isFeatured    Boolean       @default(false)
+  isApproved    Boolean       @default(false)
+  isBlocked     Boolean       @default(false)
+  isActive      Boolean       @default(true)
+  isOnline      Boolean       @default(false)
+  isAvailable   Boolean       @default(true)
+  isSubscribed  Boolean       @default(false)
+  isPremium     Boolean       @default(false)
+  status        VendorStatus?
+  rating        Float         @default(0)
+  reviewCount   Int           @default(0)
+
+  // Customer-specific fields
+  weddingDate        DateTime?
+  budget             Float?
+  customerProfile    String?
+  locationPreference String?
+  preferences        String[]
+
   // Relationships
-  vendorProfile    Vendor?
-  customerProfile  Customer?
+  services         Service[]
+  pricing          Pricing[]
+  availability     Availability[]
+  reviews          Review[]
+  bookings         Booking[]
+  location         Location?
+  socialLinks      SocialLink[]
+  favorites        Favorite[]
+  checklists       Checklist[]
+  checklistItems   ChecklistItem[]
   accounts         Account[]
   sessions         Session[]
-  Authenticator    Authenticator[]
+  authenticators   Authenticator[]
   messagesSent     Message[]       @relation("sender")
   messagesReceived Message[]       @relation("receiver")
   notifications    Notification[]  @relation("UserNotifications")
+  paymentsMade     Payment[]       @relation("customerPayments")
+  paymentsReceived Payment[]       @relation("vendorPayments")
 }
 
 enum Role {
@@ -53,187 +94,11 @@ enum Role {
   ADMIN
 }
 
-model Account {
-  id                String  @id @default(auto()) @map("_id") @db.ObjectId
-  userId            String  @db.ObjectId
-  type              String
-  provider          String
-  providerAccountId String
-  refresh_token     String? @db.String
-  access_token      String? @db.String
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String? @db.String
-  session_state     String?
-  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerAccountId])
-}
-
-model Session {
-  id           String   @id @default(auto()) @map("_id") @db.ObjectId
-  sessionToken String   @unique
-  userId       String   @db.ObjectId
-  expires      DateTime
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-}
-
-model VerificationToken {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  identifier String
-  token      String   @unique
-  expires    DateTime
-
-  @@unique([identifier, token])
-}
-
-model Payment {
-  id         String        @id @default(auto()) @map("_id") @db.ObjectId
-  vendorId   String        @db.ObjectId
-  vendor     Vendor        @relation(fields: [vendorId], references: [id])
-  customerId String        @db.ObjectId
-  customer   Customer      @relation(fields: [customerId], references: [id])
-  amount     Float
-  status     PaymentStatus
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
-}
-
-enum PaymentStatus {
-  PENDING
-  COMPLETED
-  FAILED
-  REFUNDED
-}
-
-model Vendor {
-  id                     String          @id @default(auto()) @map("_id") @db.ObjectId
-  userId                 String          @unique @db.ObjectId
-  user                   User            @relation(fields: [userId], references: [id])
-  businessName           String
-  description            String?
-  categories             Category[]
-  logo                   String?
-  coverImage             String?
-  contact                String?
-  phone                  String?
-  email                  String?
-  policies               String?
-  testimonials           String?
-  isVerified             Boolean         @default(false)
-  isFeatured             Boolean         @default(false)
-  isApproved             Boolean         @default(false)
-  isBlocked              Boolean         @default(false)
-  isDeleted              Boolean         @default(false)
-  isActive               Boolean         @default(true)
-  isOnline               Boolean         @default(false)
-  isAvailable            Boolean         @default(true)
-  isSubscribed           Boolean         @default(false)
-  isPremium              Boolean         @default(false)
-  isSubscribedToPremium  Boolean         @default(false)
-  isSubscribedToFeatured Boolean         @default(false)
-  isSubscribedToOnline   Boolean         @default(false)
-  services               Service[]
-  gallery                String[]
-  pricing                Pricing[]
-  availability           Availability[]
-  reviews                Review[]
-  bookings               Booking[]
-  rating                 Float           @default(0)
-  reviewCount            Int             @default(0)
-  location               Location?
-  socialLinks            SocialLink[]
-  favorites              Favorite[]
-  checklistItems         ChecklistItem[] @relation("ChecklistItemVendor")
-  createdAt              DateTime        @default(now())
-  updatedAt              DateTime        @updatedAt
-  Payment                Payment[]
-}
-
 enum VendorStatus {
-  ACTIVE
-  INACTIVE
-  DELETED
-  VERIFIED
-  UNVERIFIED
-  FEATURED
-  UNFEATURED
-  ONLINE
-  OFFLINE
-  UNAPPROVED
   PENDING
   APPROVED
   SUSPENDED
   REJECTED
-  BLOCKED
-}
-
-enum VendorType {
-  VENUE
-  PLANNER
-  PHOTOGRAPHER
-  VIDEOGRAPHER
-  FLORIST
-  CATERER
-  BAKERY
-  MUSIC
-  OFFICIANT
-  TRANSPORTATION
-  RENTALS
-  STATIONERY
-  HAIR_MAKEUP
-  ATTIRE
-  JEWELRY
-  FAVORS
-}
-
-enum VendorSubscription {
-  FREE
-  BASIC
-  PREMIUM
-}
-
-enum VendorPlan {
-  MONTHLY
-  QUARTERLY
-  YEARLY
-}
-
-enum VendorSubscriptionStatus {
-  ACTIVE
-  INACTIVE
-  CANCELLED
-  EXPIRED
-}
-
-enum VendorSubscriptionType {
-  FEATURED
-  ONLINE
-  PREMIUM
-}
-
-enum VendorSubscriptionPlan {
-  MONTHLY
-  QUARTERLY
-  YEARLY
-}
-
-model Customer {
-  id          String      @id @default(auto()) @map("_id") @db.ObjectId
-  userId      String      @unique @db.ObjectId
-  user        User        @relation(fields: [userId], references: [id])
-  weddingDate DateTime?
-  budget      Float?
-  location    String?
-  preferences String[]
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-  bookings    Booking[]
-  reviews     Review[]    @relation("ReviewCustomer")
-  favorites   Favorite[]
-  checklists  Checklist[]
-  Payment     Payment[]
 }
 
 enum Category {
@@ -256,10 +121,72 @@ enum Category {
   OTHER
 }
 
+model Account {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String   @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?  @db.String
+  access_token      String?  @db.String
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?  @db.String
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  sessionToken String   @unique
+  userId       String   @db.ObjectId
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([identifier, token])
+}
+
+model Payment {
+  id         String        @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId   String        @db.ObjectId
+  vendor     User          @relation(fields: [vendorId], references: [id], name: "vendorPayments")
+  customerId String        @db.ObjectId
+  customer   User          @relation(fields: [customerId], references: [id], name: "customerPayments")
+  amount     Float
+  status     PaymentStatus
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
 model Service {
   id          String    @id @default(auto()) @map("_id") @db.ObjectId
   vendorId    String    @db.ObjectId
-  vendor      Vendor    @relation(fields: [vendorId], references: [id])
+  vendor      User      @relation(fields: [vendorId], references: [id])
   name        String
   description String
   price       Float
@@ -275,7 +202,7 @@ model Service {
 model Pricing {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
   vendorId    String   @db.ObjectId
-  vendor      Vendor   @relation(fields: [vendorId], references: [id])
+  vendor      User     @relation(fields: [vendorId], references: [id])
   name        String
   description String
   price       Float
@@ -287,17 +214,19 @@ model Pricing {
 model Availability {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   vendorId  String   @db.ObjectId
-  vendor    Vendor   @relation(fields: [vendorId], references: [id])
+  vendor    User     @relation(fields: [vendorId], references: [id])
   date      DateTime
   startTime String
   endTime   String
   isBooked  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Location {
-  id        String @id @default(auto()) @map("_id") @db.ObjectId
-  vendorId  String @unique @db.ObjectId
-  vendor    Vendor @relation(fields: [vendorId], references: [id])
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId  String   @unique @db.ObjectId
+  vendor    User     @relation(fields: [vendorId], references: [id])
   address   String
   city      String
   state     String
@@ -305,22 +234,25 @@ model Location {
   country   String
   latitude  Float?
   longitude Float?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model SocialLink {
-  id       String @id @default(auto()) @map("_id") @db.ObjectId
-  vendorId String @db.ObjectId
-  vendor   Vendor @relation(fields: [vendorId], references: [id])
-  platform String
-  url      String
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId  String   @db.ObjectId
+  vendor    User     @relation(fields: [vendorId], references: [id])
+  platform  String
+  url       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Booking {
   id         String        @id @default(auto()) @map("_id") @db.ObjectId
+  user       User          @relation(fields: [id], references: [id])
   vendorId   String        @db.ObjectId
-  vendor     Vendor        @relation(fields: [vendorId], references: [id])
   customerId String        @db.ObjectId
-  customer   Customer      @relation(fields: [customerId], references: [id])
   serviceId  String        @db.ObjectId
   service    Service       @relation(fields: [serviceId], references: [id])
   date       DateTime
@@ -332,8 +264,8 @@ model Booking {
   notes      String?
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
-  review     Review?
-  messages   Message[]     @relation("BookingMessages")
+  reviews    Review[]
+  messages   Message[]
 }
 
 enum BookingStatus {
@@ -346,10 +278,9 @@ enum BookingStatus {
 
 model Review {
   id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  user       User     @relation(fields: [id], references: [id])
   vendorId   String   @db.ObjectId
-  vendor     Vendor   @relation(fields: [vendorId], references: [id])
   customerId String   @db.ObjectId
-  customer   Customer @relation(fields: [customerId], references: [id], name: "ReviewCustomer")
   bookingId  String   @unique @db.ObjectId
   booking    Booking  @relation(fields: [bookingId], references: [id])
   rating     Int
@@ -361,11 +292,11 @@ model Review {
 
 model Favorite {
   id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  user       User     @relation(fields: [id], references: [id])
   customerId String   @db.ObjectId
-  customer   Customer @relation(fields: [customerId], references: [id])
   vendorId   String   @db.ObjectId
-  vendor     Vendor   @relation(fields: [vendorId], references: [id])
   createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model Message {
@@ -375,16 +306,17 @@ model Message {
   receiverId String   @db.ObjectId
   receiver   User     @relation(fields: [receiverId], references: [id], name: "receiver")
   bookingId  String?  @db.ObjectId
-  booking    Booking? @relation("BookingMessages", fields: [bookingId], references: [id])
+  booking    Booking? @relation(fields: [bookingId], references: [id])
   content    String
   isRead     Boolean  @default(false)
   createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model Checklist {
   id          String          @id @default(auto()) @map("_id") @db.ObjectId
+  user        User            @relation(fields: [id], references: [id])
   customerId  String          @db.ObjectId
-  customer    Customer        @relation(fields: [customerId], references: [id])
   title       String
   items       ChecklistItem[]
   isCompleted Boolean         @default(false)
@@ -402,7 +334,7 @@ model ChecklistItem {
   dueDate     DateTime?
   notes       String?
   vendorId    String?   @db.ObjectId
-  vendor      Vendor?   @relation("ChecklistItemVendor", fields: [vendorId], references: [id])
+  vendor      User?     @relation(fields: [vendorId], references: [id])
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 }
@@ -417,6 +349,7 @@ model Notification {
   isRead      Boolean          @default(false)
   referenceId String?          @db.ObjectId
   createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
 }
 
 enum NotificationType {
@@ -455,6 +388,7 @@ model HealthIncident {
   status      IncidentStatus
   impact      ImpactLevel
   createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
   resolvedAt  DateTime?
 }
 

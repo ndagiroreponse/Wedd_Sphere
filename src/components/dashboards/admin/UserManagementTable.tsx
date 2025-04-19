@@ -30,7 +30,7 @@ import { Role } from "@prisma/client";
 export function UserManagementTable() {
   const [users, setUsers] = useState<User[]>([]);
   const [filteredUsers, setFilteredUsers] = useState<User[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -116,9 +116,6 @@ export function UserManagementTable() {
     try {
       const formData = new FormData();
 
-      console.log("The data is: ", userData);
-      console.log("Form data is: ", formData);
-
       formData.append("name", userData.name);
       formData.append("email", userData.email);
       formData.append("role", userData.role);
@@ -134,26 +131,20 @@ export function UserManagementTable() {
         formData.append("password", userData.password || "");
       }
 
-      console.log("The currentUser", currentUser);
-
       let response;
       if (currentUser && currentUser.id) {
         response = await fetch(`/api/admin/users/${currentUser.id}`, {
           method: "PUT",
           body: formData,
         });
-
-        console.log("The response is: ", response);
       } else {
         response = await fetch("/api/admin/users", {
           method: "POST",
           body: formData,
         });
-
-        console.log("The response is: ", response);
       }
 
-      console.log("The response is: ", response);
+      console.log("User created successfully!");
 
       if (!response.ok) {
         const errorData = await response.json();
@@ -234,7 +225,7 @@ export function UserManagementTable() {
       cell: ({ row }) => (
         <div className="flex flex-wrap gap-1 max-w-xs">
           {row.original.interests && row.original.interests.length > 0 ? (
-            row.original.interests.slice(0, 3).map((interest) => (
+            row.original.interests.slice(0, 3).map((interest: string) => (
               <Badge key={interest} variant="secondary" className="text-xs">
                 {interest}
               </Badge>
@@ -378,7 +369,7 @@ export function UserManagementTable() {
       {/* User form modal */}
       <UserFormModal
         isOpen={isModalOpen}
-        loading
+        loading={loading}
         onClose={() => setIsModalOpen(false)}
         onSubmit={handleSubmit}
         user={currentUser}

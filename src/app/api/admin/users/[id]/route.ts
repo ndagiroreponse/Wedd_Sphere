@@ -83,8 +83,6 @@ export async function PUT(
         : null,
     };
 
-    console.log("body", body);
-
     // Validate input
     if (!body.email || !body.name) {
       return NextResponse.json(
@@ -105,8 +103,6 @@ export async function PUT(
     const emailUser = await prisma.user.findUnique({
       where: { email: body.email },
     });
-
-    console.log("emailUser", emailUser);
 
     if (emailUser && emailUser.id !== id) {
       return NextResponse.json(
@@ -147,7 +143,6 @@ export async function PUT(
       data: updateData,
     });
 
-    console.log("updatedUser", updatedUser);
     return NextResponse.json({ success: true, data: updatedUser });
   } catch (error) {
     if (error instanceof Error) {

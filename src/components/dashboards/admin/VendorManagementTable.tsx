@@ -24,18 +24,36 @@ import { useToast } from "@/components/toast-provider";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { EditVendorModal } from "@/components/ui/modals/EditVendorModal";
+import { Category } from "@/types/vendor";
+import Image from "next/image";
 
-export function VendorManagementTable() {
+interface VendorManagementTableProps {
+  initialVendors?: VendorWithRelations[];
+  tab?: string;
+}
+
+export function VendorManagementTable({
+  initialVendors,
+  tab,
+}: VendorManagementTableProps) {
   const { toast } = useToast();
   const router = useRouter();
-  const [vendors, setVendors] = useState<VendorWithRelations[]>([]);
+  const [vendors, setVendors] = useState<VendorWithRelations[]>(
+    initialVendors || []
+  );
   const [loading, setLoading] = useState(true);
 
-  // Fetch vendors on component mount
+  // Fetch vendors based on tab selection
   useEffect(() => {
     const fetchVendors = async () => {
       try {
-        const response = await fetch("/api/vendors");
+        setLoading(true);
+        let url = "/api/admin/vendors";
+        if (tab && tab !== "all") {
+          url += `?status=${tab.toUpperCase()}`;
+        }
+
+        const response = await fetch(url);
         if (!response.ok) throw new Error("Failed to fetch vendors");
         const data = await response.json();
         setVendors(data.data);
@@ -51,7 +69,7 @@ export function VendorManagementTable() {
       }
     };
     fetchVendors();
-  }, [toast]);
+  }, [tab, toast]);
 
   const handleDelete = async (vendorId: string) => {
     try {
@@ -78,19 +96,64 @@ export function VendorManagementTable() {
 
   const columns: ColumnDef<VendorWithRelations>[] = [
     {
+      accessorKey: "name",
+      header: "Name",
+      cell: ({ row }) => (
+        <div className="flex items-center space-x-3">
+          {row.original.image ? (
+            <Image
+              src={row.original.image}
+              alt={row.original.name || ""}
+              className="h-10 w-10 rounded-full"
+              width={40}
+              height={40}
+            />
+          ) : (
+            <div className="h-10 w-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-600">
+              {row.original.name?.[0]?.toUpperCase() || "U"}
+            </div>
+          )}
+          <div>
+            <div className="font-semibold">{row.original.name}</div>
+            <Badge variant="outline" className="text-xs text-gray-500 py-1">
+              {row.original.email}
+            </Badge>{" "}
+          </div>
+        </div>
+      ),
+    },
+    {
       accessorKey: "businessName",
       header: "Business Name",
     },
     {
-      accessorKey: "user.email",
-      header: "Email",
+      accessorKey: "interests",
+      header: "Interests",
+      cell: ({ row }) => (
+        <div className="flex flex-wrap gap-1 max-w-xs">
+          {row.original.interests && row.original.interests.length > 0 ? (
+            row.original.interests.slice(0, 3).map((interest: string) => (
+              <Badge key={interest} variant="secondary" className="text-xs">
+                {interest}
+              </Badge>
+            ))
+          ) : (
+            <span className="text-gray-400 text-sm">No interests</span>
+          )}
+          {row.original.interests && row.original.interests.length > 3 && (
+            <Badge variant="outline" className="text-xs">
+              +{row.original.interests.length - 3} more
+            </Badge>
+          )}
+        </div>
+      ),
     },
     {
       accessorKey: "categories",
       header: "Categories",
       cell: ({ row }) => (
         <div className="flex flex-wrap gap-1">
-          {row.original.categories.slice(0, 2).map((category) => (
+          {row.original.categories.slice(0, 2).map((category: Category) => (
             <Badge key={category} variant="outline">
               {category.replace("_", " ")}
             </Badge>
@@ -119,6 +182,26 @@ export function VendorManagementTable() {
           </span>
         </div>
       ),
+    },
+
+    {
+      accessorKey: "phone",
+      header: "Phone",
+      cell: ({ row }) => (
+        <span className="text-gray-600">{row.original.phone || "—"}</span>
+      ),
+    },
+    {
+      accessorKey: "createdAt",
+      header: "Joined",
+      cell: ({ row }) =>
+        row.original.createdAt
+          ? new Date(row.original.createdAt).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })
+          : "—",
     },
     {
       accessorKey: "status",
@@ -157,7 +240,10 @@ export function VendorManagementTable() {
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent
+            align="end"
+            className="bg-white z-50 shadow shadow-black rounded-lg overflow-hidden"
+          >
             <DropdownMenuItem onClick={() => setEditOpen(true)}>
               <Pencil className="mr-2 h-4 w-4" />
               Edit

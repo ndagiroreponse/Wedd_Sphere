@@ -33,11 +33,16 @@ export async function GET() {
     const userGrowth = calculateGrowth(recentUsers, totalUsers - recentUsers);
 
     // Count all vendors
-    const totalVendors = await prisma.vendor.count();
+    const totalVendors = await prisma.user.count({
+      where: {
+        role: "VENDOR",
+      },
+    });
 
     // Count vendors from last 30 days
-    const recentVendors = await prisma.vendor.count({
+    const recentVendors = await prisma.user.count({
       where: {
+        role: "VENDOR",
         createdAt: {
           gte: thirtyDaysAgo,
         },

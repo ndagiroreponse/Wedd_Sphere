@@ -225,18 +225,10 @@ export function UserFormModal({
       setFormStatus("success");
       setFormSubmitSuccess(true);
 
-      toast({
-        message: user
-          ? "User updated successfully"
-          : "User created successfully",
-        type: "success",
-      });
-
       setTimeout(() => {
         onClose();
       }, 1000);
     } catch (error) {
-      console.error("Error:", error);
       setFormStatus("error");
       toast({
         message: error instanceof Error ? error.message : "An error occurred",

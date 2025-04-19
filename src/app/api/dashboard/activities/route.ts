@@ -42,20 +42,7 @@ export async function GET() {
         id: true,
         status: true,
         createdAt: true,
-        vendor: {
-          select: {
-            businessName: true,
-          },
-        },
-        customer: {
-          select: {
-            user: {
-              select: {
-                name: true,
-              },
-            },
-          },
-        },
+        user: true,
         service: {
           select: {
             name: true,
@@ -106,20 +93,7 @@ export async function GET() {
         id: true,
         rating: true,
         createdAt: true,
-        customer: {
-          select: {
-            user: {
-              select: {
-                name: true,
-              },
-            },
-          },
-        },
-        vendor: {
-          select: {
-            businessName: true,
-          },
-        },
+        user: true,
       },
     });
 
@@ -137,7 +111,7 @@ export async function GET() {
         id: booking.id,
         type: "booking",
         title: `New booking ${booking.status.toLowerCase()}`,
-        user: `${booking.customer.user.name} booked ${booking.service.name} with ${booking.vendor.businessName}`,
+        user: `${booking.user.name} booked ${booking.service.name} with ${booking.user.businessName}`,
         time: booking.createdAt,
         category: "booking",
       })),
@@ -153,7 +127,7 @@ export async function GET() {
         id: review.id,
         type: "review",
         title: `New ${review.rating}-star review`,
-        user: `${review.customer.user.name} reviewed ${review.vendor.businessName}`,
+        user: `${review.user.name} reviewed ${review.user.businessName}`,
         time: review.createdAt,
         category: "review",
       })),

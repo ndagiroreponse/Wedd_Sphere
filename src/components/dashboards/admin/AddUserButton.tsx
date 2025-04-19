@@ -29,6 +29,8 @@ export function AddUserButton() {
         body: formData,
       });
 
+      console.log("User created successfully!");
+
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || "Failed to create user");

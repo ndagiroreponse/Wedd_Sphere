@@ -12,6 +12,7 @@ export type VendorWithRelations = Vendor & {
   location: Location;
   services: Service[];
   reviews: Review[];
+  bookings: Booking[];
   status: "PENDING" | "ACTIVE" | "SUSPENDED";
 };
 

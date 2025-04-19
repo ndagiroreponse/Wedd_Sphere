@@ -27,16 +27,16 @@ export default function AdminVendorsPage() {
           <TabsTrigger value="suspended">Suspended</TabsTrigger>
         </TabsList>
         <TabsContent value="all">
-          <VendorManagementTable />
+          <VendorManagementTable tab={"all"} />
         </TabsContent>
         <TabsContent value="pending">
-          <VendorManagementTable />
+          <VendorManagementTable tab={"pending"} />
         </TabsContent>
         <TabsContent value="featured">
-          <VendorManagementTable />
+          <VendorManagementTable tab={"featured"} />
         </TabsContent>
         <TabsContent value="suspended">
-          <VendorManagementTable />
+          <VendorManagementTable tab={"suspended"} />
         </TabsContent>
       </Tabs>
     </div>

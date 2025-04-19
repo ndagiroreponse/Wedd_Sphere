@@ -42,16 +42,6 @@ export async function GET(req: NextRequest) {
           interests: true,
           role: true,
           createdAt: true,
-          vendorProfile: {
-            select: {
-              businessName: true,
-            },
-          },
-          customerProfile: {
-            select: {
-              weddingDate: true,
-            },
-          },
         },
         orderBy: {
           createdAt: "desc",
