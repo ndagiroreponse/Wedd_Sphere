@@ -516,8 +516,8 @@ export function UserFormModal({
                                   (user?.image || avatarUrl) ?? undefined
                                 }
                                 setAvatarUrl={setAvatarUrl}
-                                onUpload={setAvatarUrl}
                                 onChange={field.onChange}
+                                multiple={false}
                               />
                             </FormControl>
                             <FormMessage />

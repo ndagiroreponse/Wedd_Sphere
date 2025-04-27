@@ -12,17 +12,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { BookingWithRelations } from "@/types";
+import { useEffect, useState } from "react";
+import axios from "axios";
 
 interface VendorBookingTableProps {
   status?: "PENDING" | "CONFIRMED" | "COMPLETED" | "CANCELLED";
 }
 
 export function BookingTable({ status }: VendorBookingTableProps) {
+  const [bookings, setBookings] = useState<BookingWithRelations[]>([]);
+  const [loading, setLoading] = useState(true);
+
   const columns: ColumnDef<BookingWithRelations>[] = [
     {
       accessorKey: "customer",
       header: "Customer",
-      cell: ({ row }) => row.original.customer.user.name,
+      cell: ({ row }) => row.original.user.name,
     },
     {
       accessorKey: "service",
@@ -92,12 +97,28 @@ export function BookingTable({ status }: VendorBookingTableProps) {
     },
   ];
 
-  // Mock data - replace with real data fetching
-  const mockBookings: BookingWithRelations[] = [];
+  useEffect(() => {
+    const fetchBookings = async () => {
+      try {
+        const res = await axios.get(
+          `/api/vendor/bookings?status=${status || "all"}`
+        );
+        if (res.data.success) {
+          setBookings(res.data.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch bookings", error);
+      } finally {
+        setLoading(false);
+      }
+    };
 
-  const filteredBookings = status
-    ? mockBookings.filter((booking) => booking.status === status)
-    : mockBookings;
+    fetchBookings();
+  }, [status]);
 
-  return <DataTable columns={columns} data={filteredBookings} pagination />;
+  return loading ? (
+    <p>Loading bookings...</p>
+  ) : (
+    <DataTable columns={columns} data={bookings} pagination />
+  );
 }

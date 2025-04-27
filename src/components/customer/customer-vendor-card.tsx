@@ -4,11 +4,11 @@ import { motion } from "framer-motion";
 import { Star, Heart, MapPin, Calendar } from "lucide-react";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
-import { VendorWithRelations } from "@/types";
 import Image from "next/image";
+import { Vendor } from "@/types/vendor";
 
 interface VendorCardProps {
-  vendor: VendorWithRelations;
+  vendor: Vendor;
   onFavorite?: (vendorId: string) => void;
   onBook?: (vendorId: string) => void;
   isFavorite?: boolean;
@@ -66,7 +66,7 @@ export const CustomerVendorCard = ({
           <div className="flex items-center">
             <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
             <span className="ml-1 text-sm font-medium text-gray-900 dark:text-white">
-              {vendor.rating.toFixed(1)}
+              {typeof vendor.rating === "number" && vendor.rating.toFixed(1)}
             </span>
             <span className="text-xs text-gray-500 dark:text-gray-400 ml-1">
               ({vendor.reviewCount})
@@ -90,12 +90,12 @@ export const CustomerVendorCard = ({
         </div>
 
         <div className="mt-3 flex flex-wrap gap-1">
-          {vendor.categories.slice(0, 3).map((category) => (
+          {vendor?.categories?.slice(0, 3).map((category) => (
             <Badge key={category} variant="outline">
               {category.replace("_", " ")}
             </Badge>
           ))}
-          {vendor.categories.length > 3 && (
+          {vendor.categories && vendor.categories.length > 3 && (
             <Badge variant="outline">+{vendor.categories.length - 3}</Badge>
           )}
         </div>
@@ -112,7 +112,9 @@ export const CustomerVendorCard = ({
               Starting from
             </p>
             <p className="text-lg font-bold text-gray-900 dark:text-white">
-              ${vendor.services[0]?.price.toFixed(2) || "N/A"}
+              $
+              {(vendor.services && vendor.services[0]?.price.toFixed(2)) ||
+                "N/A"}
             </p>
           </div>
           <Button

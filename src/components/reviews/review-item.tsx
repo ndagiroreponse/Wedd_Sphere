@@ -15,7 +15,7 @@ interface ReviewItemProps {
   };
   response?: string;
   showResponseButton?: boolean;
-  onRespond?: () => void;
+  onRespond?: (response: string) => Promise<void>;
 }
 
 export const ReviewItem = ({
@@ -26,6 +26,15 @@ export const ReviewItem = ({
   showResponseButton = false,
   onRespond,
 }: ReviewItemProps) => {
+  const handleRespond = async () => {
+    if (onRespond) {
+      const responseText = prompt("Enter your response:");
+      if (responseText) {
+        await onRespond(responseText);
+      }
+    }
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -87,7 +96,7 @@ export const ReviewItem = ({
               <Button
                 variant="outline"
                 size="sm"
-                onClick={onRespond}
+                onClick={handleRespond}
                 className="text-sm"
               >
                 Respond to Review

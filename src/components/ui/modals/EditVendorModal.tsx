@@ -24,8 +24,8 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Category } from "@prisma/client";
 import { Loader2 } from "lucide-react";
-import { VendorWithRelations } from "@/types";
 import { MultiSelect } from "@/components/ui/multi-select";
+import { Vendor } from "@/types/vendor";
 
 const formSchema = z.object({
   businessName: z.string().min(1, "Business name is required"),
@@ -41,7 +41,7 @@ export function EditVendorModal({
   onOpenChange,
   onSuccess,
 }: {
-  vendor: VendorWithRelations;
+  vendor: Vendor;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess: () => void;
@@ -57,7 +57,7 @@ export function EditVendorModal({
       description: vendor.description || "",
       categories: vendor.categories || [],
       phone: vendor.phone || "",
-      email: vendor.user?.email || "",
+      email: vendor.email || "",
     },
   });
 

@@ -1,0 +1,34 @@
+import React from "react";
+import { Service } from "@/types/service";
+
+interface ServiceCardProps {
+  service: Service;
+}
+
+export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
+  return (
+    <div className="p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
+      <div className="flex justify-between items-start">
+        <h4 className="font-medium text-sm">{service.name}</h4>
+        <span className="font-semibold text-sm">
+          ${service.price.toFixed(2)}
+        </span>
+      </div>
+      {service.description && (
+        <p className="text-xs text-gray-500 dark:text-gray-400 mt-1 line-clamp-2">
+          {service.description}
+        </p>
+      )}
+      <div className="flex items-center mt-2 text-xs text-gray-500 dark:text-gray-400 space-x-3">
+        {service.duration && (
+          <span>
+            {service.duration} {service.duration === 1 ? "hour" : "hours"}
+          </span>
+        )}
+        {service.minGuests && service.maxGuests && (
+          <span>Up to {service.maxGuests} guests</span>
+        )}
+      </div>
+    </div>
+  );
+};

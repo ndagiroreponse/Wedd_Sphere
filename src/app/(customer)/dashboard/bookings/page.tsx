@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BookingTable } from "@/components/dashboards/shared/BookingTable";
 import { BookingStatsCards } from "@/components/dashboards/shared/BookingStatsCards";
+import { CustomerBookingTable } from "@/components/dashboards/customer/CustomerBookingTable";
 
 export const metadata: Metadata = {
   title: "My Bookings | Wedding Marketplace",
@@ -23,16 +23,16 @@ export default function CustomerBookingsPage() {
           <TabsTrigger value="cancelled">Cancelled</TabsTrigger>
         </TabsList>
         <TabsContent value="upcoming">
-          <BookingTable status="CONFIRMED" />
+          <CustomerBookingTable status="CONFIRMED" />
         </TabsContent>
         <TabsContent value="pending">
-          <BookingTable status="PENDING" />
+          <CustomerBookingTable status="PENDING" />
         </TabsContent>
         <TabsContent value="completed">
-          <BookingTable status="COMPLETED" />
+          <CustomerBookingTable status="COMPLETED" />
         </TabsContent>
         <TabsContent value="cancelled">
-          <BookingTable status="CANCELLED" />
+          <CustomerBookingTable status="CANCELLED" />
         </TabsContent>
       </Tabs>
     </div>

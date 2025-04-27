@@ -19,16 +19,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { VendorWithRelations } from "@/types";
 import { useToast } from "@/components/toast-provider";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { EditVendorModal } from "@/components/ui/modals/EditVendorModal";
-import { Category } from "@/types/vendor";
+import { Category, Vendor } from "@/types/vendor";
 import Image from "next/image";
 
 interface VendorManagementTableProps {
-  initialVendors?: VendorWithRelations[];
+  initialVendors?: Vendor[];
   tab?: string;
 }
 
@@ -38,9 +37,7 @@ export function VendorManagementTable({
 }: VendorManagementTableProps) {
   const { toast } = useToast();
   const router = useRouter();
-  const [vendors, setVendors] = useState<VendorWithRelations[]>(
-    initialVendors || []
-  );
+  const [vendors, setVendors] = useState<Vendor[]>(initialVendors || []);
   const [loading, setLoading] = useState(true);
 
   // Fetch vendors based on tab selection
@@ -94,7 +91,7 @@ export function VendorManagementTable({
     }
   };
 
-  const columns: ColumnDef<VendorWithRelations>[] = [
+  const columns: ColumnDef<Vendor>[] = [
     {
       accessorKey: "name",
       header: "Name",
@@ -153,12 +150,12 @@ export function VendorManagementTable({
       header: "Categories",
       cell: ({ row }) => (
         <div className="flex flex-wrap gap-1">
-          {row.original.categories.slice(0, 2).map((category: Category) => (
+          {row.original.categories?.slice(0, 2).map((category: Category) => (
             <Badge key={category} variant="outline">
               {category.replace("_", " ")}
             </Badge>
           ))}
-          {row.original.categories.length > 2 && (
+          {row.original.categories && row.original.categories.length > 2 && (
             <Badge variant="outline">
               +{row.original.categories.length - 2}
             </Badge>
@@ -176,7 +173,10 @@ export function VendorManagementTable({
             width={16}
             height={16}
           />
-          <span>{row.original.rating.toFixed(1)}</span>
+          <span>
+            {typeof row.original.rating === "number" &&
+              row.original.rating.toFixed(1)}
+          </span>{" "}
           <span className="text-sm text-gray-500 ml-1">
             ({row.original.reviewCount})
           </span>
@@ -229,7 +229,7 @@ export function VendorManagementTable({
     },
   ];
 
-  const ActionCell = ({ row }: { row: Row<VendorWithRelations> }) => {
+  const ActionCell = ({ row }: { row: Row<Vendor> }) => {
     const [editOpen, setEditOpen] = useState(false);
 
     return (

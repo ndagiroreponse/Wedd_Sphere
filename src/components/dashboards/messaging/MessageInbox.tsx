@@ -3,22 +3,73 @@
 import { motion } from "framer-motion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { User } from "@prisma/client";
+import { useEffect, useState } from "react";
+import { useToast } from "@/components/toast-provider";
+import { NutOff } from "lucide-react";
+
+interface Conversation {
+  id: string;
+  user: User;
+  lastMessage: string;
+  unread: number;
+  timestamp: Date;
+}
 
 export function MessageInbox() {
-  // Mock data - replace with real data fetching
-  const conversations: {
-    id: string;
-    user: User;
-    lastMessage: string;
-    unread: number;
-    timestamp: Date;
-  }[] = [];
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchConversations = async () => {
+      try {
+        const response = await fetch("/api/vendor/messages");
+        if (!response.ok) throw new Error("Failed to fetch conversations");
+        const { data } = await response.json();
+        setConversations(data);
+      } catch (error) {
+        toast({
+          message:
+            error instanceof Error
+              ? error.message
+              : "Failed to load conversations",
+          type: "error",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchConversations();
+  }, [toast]);
 
   return (
     <div className="h-full overflow-y-auto">
       <div className="p-4 border-b">
         <h3 className="font-medium">Conversations</h3>
       </div>
+
+      {loading && (
+        <div className="divide-y">
+          {[1, 2, 3].map((id) => (
+            <div key={id} className="p-4 h-20 animate-pulse"></div>
+          ))}
+        </div>
+      )}
+
+      {!loading && conversations.length === 0 && (
+        <div className="p-4 text-center text-gray-500">
+          {/* Add icon */}
+          <NutOff className="h-10 w-10 mx-auto text-gray-400" />
+          <br />
+          <span className="font-medium"> No conversations found.</span> <br />
+        </div>
+      )}
+      {!loading && conversations.length > 0 && (
+        <div className="p-1 text-center text-gray-500">
+          You have {conversations.length} conversation(s).
+        </div>
+      )}
       <div className="divide-y">
         {conversations.map((conversation, index) => (
           <motion.div

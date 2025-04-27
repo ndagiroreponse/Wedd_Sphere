@@ -1,35 +1,65 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Mail } from "lucide-react";
 import Card from "@/components/ui/cards/Card";
+import { useToast } from "@/components/toast-provider";
 
-const inquiries = [
-  {
-    id: 1,
-    name: "Sarah Johnson",
-    date: "2023-11-01",
-    message: "Interested in your wedding photography package",
-    status: "New",
-  },
-  {
-    id: 2,
-    name: "Michael Brown",
-    date: "2023-10-28",
-    message: "Looking for venue availability in December",
-    status: "Responded",
-  },
-  {
-    id: 3,
-    name: "Emily Davis",
-    date: "2023-10-25",
-    message: "Question about catering options",
-    status: "Pending",
-  },
-];
+interface Inquiry {
+  id: string;
+  name: string;
+  message: string;
+  email: string;
+  date: string;
+  status: "New" | "Responded" | "Pending";
+}
 
 const RecentInquiries = () => {
+  const [inquiries, setInquiries] = useState<Inquiry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const fetchInquiries = async () => {
+      try {
+        const response = await fetch("/api/vendor/messages?limit=3");
+        if (!response.ok) throw new Error("Failed to fetch inquiries");
+        const { data } = await response.json();
+        setInquiries(data);
+      } catch (error) {
+        toast({
+          message:
+            error instanceof Error ? error.message : "Failed to load inquiries",
+          type: "error",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInquiries();
+  }, [toast]);
+
+  if (loading) {
+    return (
+      <Card title="Recent Inquiries" icon={<Mail className="h-5 w-5" />}>
+        <div className="space-y-4">
+          {[1, 2, 3].map((id) => (
+            <div
+              key={id}
+              className="border-b border-gray-200 pb-4 last:border-0 h-20 animate-pulse"
+            ></div>
+          ))}
+        </div>
+      </Card>
+    );
+  }
+
   return (
     <Card title="Recent Inquiries" icon={<Mail className="h-5 w-5" />}>
       <div className="space-y-4">
+        {inquiries.length === 0 && (
+          <div className="text-center text-gray-500">No inquiries found.</div>
+        )}
+
         {inquiries.map((inquiry) => (
           <div
             key={inquiry.id}

@@ -1,0 +1,102 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+import prisma from "../../../../../../prisma/client";
+
+export async function GET(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const token = await getToken({ req });
+
+  if (!token || token.role !== "VENDOR") {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const service = await prisma.service.findUnique({
+      where: { id: params.id, vendorId: token.id },
+    });
+
+    if (!service) {
+      return NextResponse.json(
+        { success: false, message: "Service not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, data: service });
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
+  }
+}
+
+export async function PUT(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const token = await getToken({ req });
+
+  if (!token || token.role !== "VENDOR") {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const body = await req.json();
+
+    const service = await prisma.service.update({
+      where: { id: params.id, vendorId: token.id },
+      data: {
+        name: body.name,
+        description: body.description,
+        price: body.price,
+        duration: body.duration,
+        minGuests: body.minGuests,
+        maxGuests: body.maxGuests,
+        isPopular: body.isPopular,
+      },
+    });
+
+    return NextResponse.json({ success: true, data: service });
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: { id: string } }
+) {
+  const token = await getToken({ req });
+
+  if (!token || token.role !== "VENDOR") {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
+  try {
+    await prisma.service.delete({
+      where: { id: params.id, vendorId: token.id },
+    });
+
+    return NextResponse.json(
+      { success: true, message: "Service deleted successfully" },
+      { status: 200 }
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
+  }
+}

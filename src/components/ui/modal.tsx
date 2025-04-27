@@ -9,6 +9,7 @@ interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
   title: string;
+  description?: string;
   children: React.ReactNode;
   size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
 }
@@ -17,6 +18,7 @@ export function Modal({
   isOpen,
   onClose,
   title,
+  description,
   children,
   size = "md",
 }: ModalProps) {
@@ -76,6 +78,9 @@ export function Modal({
                 <X className="h-5 w-5" />
               </Button>
             </div>
+            {description && (
+              <p className="mt-2 text-sm text-gray-500">{description}</p>
+            )}
           </div>
 
           {/* Modal content */}

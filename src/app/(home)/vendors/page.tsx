@@ -1,6 +1,6 @@
 "use client";
 
-import VendorCard from "@/components/vendors/VendorCard";
+import { VendorCard } from "@/components/vendors/VendorCard";
 import { Vendor } from "@/types/vendor";
 import { useState } from "react";
 
@@ -20,6 +20,15 @@ const vendors: Vendor[] = [
     businessName: "Elegant Wedding Venues",
     name: "Elegant Wedding Venues",
     email: "contact@elegantvenues.com",
+    interests: [
+      "Photography",
+      "Venues",
+      "Catering",
+      "Florists",
+      "Music",
+      "Planners",
+      "Decorations",
+    ],
     status: "active",
     category: "VENUE",
     description: "Luxurious venues with stunning views for your perfect day",
@@ -68,6 +77,15 @@ const vendors: Vendor[] = [
     businessName: "Elegant Wedding Venues",
     name: "Elegant Wedding Venues",
     email: "contact@elegantvenues.com",
+    interests: [
+      "Photography",
+      "Venues",
+      "Catering",
+      "Florists",
+      "Music",
+      "Planners",
+      "Decorations",
+    ],
     status: "active",
     category: "VENUE",
     description: "Luxurious venues with stunning views for your perfect day",
@@ -116,6 +134,15 @@ const vendors: Vendor[] = [
     businessName: "Elegant Wedding Venues",
     name: "Elegant Wedding Venues",
     email: "contact@elegantvenues.com",
+    interests: [
+      "Photography",
+      "Venues",
+      "Catering",
+      "Florists",
+      "Music",
+      "Planners",
+      "Decorations",
+    ],
     status: "active",
     category: "VENUE",
     description: "Luxurious venues with stunning views for your perfect day",
@@ -164,6 +191,15 @@ const vendors: Vendor[] = [
     businessName: "Elegant Wedding Venues",
     name: "Elegant Wedding Venues",
     email: "contact@elegantvenues.com",
+    interests: [
+      "Photography",
+      "Venues",
+      "Catering",
+      "Florists",
+      "Music",
+      "Planners",
+      "Decorations",
+    ],
     status: "active",
     category: "VENUE",
     description: "Luxurious venues with stunning views for your perfect day",

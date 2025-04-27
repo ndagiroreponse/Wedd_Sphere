@@ -115,87 +115,91 @@ const LoginComponent = () => {
   };
 
   return (
-    <FormContainer title="Welcome Back" subtitle="Sign in to your account">
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <FormInput
-          label="Email"
-          type="email"
-          icon={<Mail className="h-5 w-5 text-gray-400" />}
-          error={errors.email?.message}
-          {...register("email")}
-        />
+    <div className="mt-24">
+      <FormContainer title="Welcome Back" subtitle="Sign in to your account">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <FormInput
+            label="Email"
+            type="email"
+            icon={<Mail className="h-5 w-5 text-gray-400" />}
+            error={errors.email?.message}
+            {...register("email")}
+          />
 
-        <FormInput
-          label="Password"
-          type="password"
-          icon={<Lock className="h-5 w-5 text-gray-400" />}
-          error={errors.password?.message}
-          {...register("password")}
-        />
+          <FormInput
+            label="Password"
+            type="password"
+            icon={<Lock className="h-5 w-5 text-gray-400" />}
+            error={errors.password?.message}
+            {...register("password")}
+          />
 
-        <div className="flex items-center justify-between">
-          <div className="flex items-center">
-            <input
-              id="remember-me"
-              name="remember-me"
-              type="checkbox"
-              className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 rounded"
-            />
-            <label
-              htmlFor="remember-me"
-              className="ml-2 block text-sm text-gray-700"
-            >
-              Remember me
-            </label>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center">
+              <input
+                id="remember-me"
+                name="remember-me"
+                type="checkbox"
+                className="h-4 w-4 text-purple-600 focus:ring-purple-500 border-gray-300 rounded"
+              />
+              <label
+                htmlFor="remember-me"
+                className="ml-2 block text-sm text-gray-700"
+              >
+                Remember me
+              </label>
+            </div>
+
+            <div className="text-sm">
+              <Link
+                href="/forgot-password"
+                className="font-medium text-purple-600 hover:text-purple-500"
+              >
+                Forgot password?
+              </Link>
+            </div>
           </div>
 
-          <div className="text-sm">
-            <Link
-              href="/forgot-password"
-              className="font-medium text-purple-600 hover:text-purple-500"
+          <Button
+            type="submit"
+            variant="secondary"
+            className="w-full shadow-amber-600 shadow px-6"
+            disabled={isSubmitting || loading}
+          >
+            {isSubmitting || loading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Signing in...
+              </>
+            ) : (
+              "Sign In"
+            )}
+          </Button>
+
+          <div className="space-y-3">
+            <Button
+              onClick={handleGoogleAuth}
+              variant="outline"
+              className="w-full"
+              disabled={isGoogleSign}
             >
-              Forgot password?
+              <FcGoogle className="mr-2 h-5 w-5" />
+              {isGoogleSign && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              Continue with Google
+            </Button>
+          </div>
+
+          <div className="text-center text-sm text-gray-600 mt-4">
+            Don&apos;t have an account?{" "}
+            <Link href="/register" className="text-purple-600 hover:underline">
+              Sign up
             </Link>
           </div>
-        </div>
-
-        <Button
-          type="submit"
-          variant="secondary"
-          className="w-full shadow-amber-600 shadow px-6"
-          disabled={isSubmitting || loading}
-        >
-          {isSubmitting || loading ? (
-            <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Signing in...
-            </>
-          ) : (
-            "Sign In"
-          )}
-        </Button>
-
-        <div className="space-y-3">
-          <Button
-            onClick={handleGoogleAuth}
-            variant="outline"
-            className="w-full"
-            disabled={isGoogleSign}
-          >
-            <FcGoogle className="mr-2 h-5 w-5" />
-            {isGoogleSign && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Continue with Google
-          </Button>
-        </div>
-
-        <div className="text-center text-sm text-gray-600 mt-4">
-          Don&apos;t have an account?{" "}
-          <Link href="/register" className="text-purple-600 hover:underline">
-            Sign up
-          </Link>
-        </div>
-      </form>
-    </FormContainer>
+        </form>
+      </FormContainer>
+    </div>
   );
 };
 

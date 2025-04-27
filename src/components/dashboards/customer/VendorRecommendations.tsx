@@ -3,37 +3,58 @@
 import React, { useEffect, useState } from "react";
 import Card from "@/components/ui/cards/Card";
 import { Star } from "lucide-react";
-import VendorCard from "@/components/vendors/VendorCard";
+import { VendorCard } from "@/components/vendors/VendorCard";
+import { useToast } from "@/components/toast-provider";
 import { Vendor } from "@/types/vendor";
-import { apiFetch } from "@/lib/api";
 
 const VendorRecommendations = () => {
   const [vendors, setVendors] = useState<Vendor[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     const fetchFeaturedVendors = async () => {
-      setLoading(true);
-      const response = await apiFetch<Vendor[]>("vendors/featured");
-      if (response.success && response.data) {
-        setVendors(response.data);
+      try {
+        setLoading(true);
+        const response = await fetch("/api/customer/vendors/featured");
+        if (!response.ok) throw new Error("Failed to fetch vendors");
+        const { data } = await response.json();
+        setVendors(data);
+      } catch (error) {
+        toast({
+          message:
+            error instanceof Error ? error.message : "Failed to load vendors",
+          type: "error",
+        });
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     };
 
     fetchFeaturedVendors();
-  }, []);
-
-  if (loading) {
-    return <div>Loading...</div>;
-  }
+  }, [toast]);
 
   return (
     <Card title="Vendor Recommendations" icon={<Star className="h-5 w-5" />}>
+      {loading && (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[1, 2, 3].map((id) => (
+            <div
+              key={id}
+              className="h-64 bg-gray-100 rounded-lg animate-pulse"
+            ></div>
+          ))}
+        </div>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {vendors.map((vendor) => (
           <VendorCard key={vendor.id} vendor={vendor} />
         ))}
+        {!loading && vendors.length === 0 && (
+          <p className="col-span-3 text-center text-gray-500 py-8">
+            No vendors found
+          </p>
+        )}
       </div>
     </Card>
   );

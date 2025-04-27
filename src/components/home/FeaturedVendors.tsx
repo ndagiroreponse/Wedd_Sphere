@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import VendorCard from "@/components/vendors/VendorCard";
+import { VendorCard } from "@/components/vendors/VendorCard";
 import { Vendor } from "@/types/vendor";
 import { apiFetch } from "@/lib/api";
 

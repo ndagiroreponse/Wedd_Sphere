@@ -1,13 +1,6 @@
-import {
-  User,
-  Vendor,
-  Customer,
-  Booking,
-  Service,
-  Review,
-} from "@prisma/client";
+import { User, Booking, Service, Review } from "@prisma/client";
 
-export type VendorWithRelations = Vendor & {
+export type VendorWithRelations = {
   user: User;
   location: Location;
   services: Service[];
@@ -17,14 +10,13 @@ export type VendorWithRelations = Vendor & {
 };
 
 export type BookingWithRelations = Booking & {
-  vendor: VendorWithRelations;
-  customer: Customer & { user: User };
+  user: User;
   service: Service;
   review?: Review;
+  reviews: Review[];
 };
 
 export type ReviewWithRelations = Review & {
-  vendor: VendorWithRelations;
-  customer: Customer & { user: User };
+  user: User;
   booking: Booking;
 };

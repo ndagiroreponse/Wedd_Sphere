@@ -3,114 +3,94 @@
 import { motion } from "framer-motion";
 import { CustomerVendorCard } from "@/components/customer/customer-vendor-card";
 import { Vendor } from "@/types/vendor";
-import { VendorWithRelations } from "@/types";
+import { useEffect, useState } from "react";
+import { useToast } from "@/components/toast-provider";
 
 interface FavoriteVendorsProps {
   type: "vendors" | "services" | "inspiration";
 }
 
 export function FavoriteVendors({ type }: FavoriteVendorsProps) {
-  // Mock data with 12 vendors
-  const mockVendors: Vendor[] = [
-    {
-      id: "1",
-      businessName: "Elegant Wedding Venues",
-      name: "John's Wedding Hall",
-      email: "contact@elegantvenues.com",
-      phone: "555-123-4567",
-      description: "Luxurious venues with stunning views for your perfect day",
-      categories: ["VENUE", "CATERING"],
-      city: "New York",
-      state: "NY",
-      pricing: [],
-      gallery: ["/images/venue-1.jpeg"],
-      services: [
-        {
-          id: "s1",
-          name: "Standard Wedding Package",
-          description: "Our most popular wedding package",
-          price: 5000,
-          duration: 8,
-          vendorId: "1",
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        },
-      ],
-      rating: 4.8,
-      reviewCount: 124,
-      userId: "u1",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      status: "active",
-    },
-    {
-      id: "2",
-      businessName: "Charming Floral Designs",
-      name: "Flora & Fauna",
-      email: "contact@floraldesigns.com",
-      phone: "555-987-6543",
-      description: "Elegant floral designs for your special day",
-      categories: ["FLORAL", "DECORATION"],
-      city: "San Francisco",
-      state: "CA",
-      pricing: [],
-      gallery: ["/images/venue-2.jpeg"],
-      services: [
-        {
-          id: "s2",
-          name: "Bridal Bouquet",
-          description: "Custom bridal bouquet with seasonal flowers",
-          price: 150,
-          duration: 2,
-          vendorId: "2",
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        },
-      ],
-      rating: 4.9,
-      reviewCount: 87,
-      userId: "u2",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      status: "active",
-    },
-    {
-      id: "3",
-      businessName: "Delicious Catering Co.",
-      name: "Taste Buds Catering",
-      email: "contact@tastebuds.com",
-      phone: "555-876-5432",
-      description: "Exquisite catering services for your special occasion",
-      categories: ["CATERING", "COOKING"],
-      city: "Los Angeles",
-      state: "CA",
-      pricing: [],
-      gallery: ["/images/venue-3.jpeg"],
-      services: [
-        {
-          id: "s3",
-          name: "Gourmet Wedding Dinner",
-          description: "Three-course gourmet dinner for your wedding",
-          price: 75,
-          duration: 4,
-          vendorId: "3",
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        },
-      ],
-      rating: 4.7,
-      reviewCount: 63,
-      userId: "u3",
-      createdAt: new Date(),
-      updatedAt: new Date(),
-      status: "active",
-    },
-  ];
+  const [vendors, setVendors] = useState<Vendor[]>([]);
+  const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
+  useEffect(() => {
+    const fetchFavorites = async () => {
+      try {
+        setLoading(true);
+        const response = await fetch(`/api/customer/favorites?type=${type}`);
+        if (!response.ok) throw new Error("Failed to fetch favorites");
+        const { data } = await response.json();
+        setVendors(data);
+      } catch (error) {
+        toast({
+          message:
+            error instanceof Error ? error.message : "Failed to load favorites",
+          type: "error",
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchFavorites();
+  }, [type, toast]);
+
+  const handleToggleFavorite = async (
+    vendorId: string,
+    isCurrentlyFavorite: boolean
+  ) => {
+    try {
+      const response = await fetch("/api/customer/favorites", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ vendorId }),
+      });
+
+      if (!response.ok) throw new Error("Failed to update favorite");
+
+      setVendors((prev) =>
+        isCurrentlyFavorite
+          ? prev.filter((v) => v.id !== vendorId)
+          : prev.map((v) =>
+              v.id === vendorId ? { ...v, isFavorite: true } : v
+            )
+      );
+
+      toast({
+        message: isCurrentlyFavorite
+          ? "Removed from favorites"
+          : "Added to favorites",
+        type: "success",
+      });
+    } catch (error) {
+      toast({
+        message:
+          error instanceof Error ? error.message : "Failed to update favorite",
+        type: "error",
+      });
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {[1, 2, 3].map((id) => (
+          <div
+            key={id}
+            className="h-64 bg-gray-100 rounded-lg animate-pulse"
+          ></div>
+        ))}
+      </div>
+    );
+  }
   if (type === "vendors") {
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {mockVendors.map((vendor, index) => (
+        {vendors.map((vendor, index) => (
           <motion.div
             key={vendor.id}
             initial={{ opacity: 0, y: 20 }}
@@ -118,9 +98,9 @@ export function FavoriteVendors({ type }: FavoriteVendorsProps) {
             transition={{ delay: index * 0.1 }}
           >
             <CustomerVendorCard
-              vendor={vendor as unknown as VendorWithRelations}
+              vendor={vendor as unknown as Vendor}
               isFavorite={true}
-              onFavorite={() => console.log("Unfavorite", vendor.id)}
+              onFavorite={() => handleToggleFavorite(vendor.id, true)}
             />
           </motion.div>
         ))}
@@ -130,7 +110,7 @@ export function FavoriteVendors({ type }: FavoriteVendorsProps) {
 
   if (type === "services") {
     // Create a flattened list of services from vendors
-    const allServices = mockVendors.flatMap((vendor) =>
+    const allServices = vendors.flatMap((vendor) =>
       (vendor.services || []).map((service) => ({
         ...service,
         vendorName: vendor.businessName,

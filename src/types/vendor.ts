@@ -3,7 +3,11 @@ export interface Vendor {
   userId: string;
   name: string;
   email: string;
+  image?: string;
+  coverImage?: string;
+  phoneNumber?: string;
   category?: Category;
+  interests: string[];
   createdBy?: string;
   status: string;
   phone?: string;
@@ -25,6 +29,8 @@ export interface Vendor {
   };
   verified?: boolean;
   isFeatured?: boolean;
+  isFavorite?: boolean;
+  isBlocked?: boolean;
   isPremium?: boolean;
   isSubscribed?: boolean;
   subscriptionPlan?: string;

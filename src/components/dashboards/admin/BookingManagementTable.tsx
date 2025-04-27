@@ -54,12 +54,12 @@ export function BookingManagementTable() {
     {
       accessorKey: "customer",
       header: "Customer",
-      cell: ({ row }) => row.original.customer.user.name,
+      cell: ({ row }) => row.original.user.name,
     },
     {
       accessorKey: "vendor",
       header: "Vendor",
-      cell: ({ row }) => row.original.vendor.businessName,
+      cell: ({ row }) => row.original.user.businessName,
     },
     {
       accessorKey: "service",

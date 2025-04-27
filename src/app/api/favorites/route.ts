@@ -2,46 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import prisma from "../../../../prisma/client";
 
-export async function GET(req: NextRequest) {
-  const token = await getToken({ req });
-
-  if (!token) {
-    return NextResponse.json(
-      { success: false, message: "Unauthorized" },
-      { status: 401 }
-    );
-  }
-
-  try {
-    const favorites = await prisma.favorite.findMany({
-      where: { customerId: token.id },
-      include: {
-        vendor: {
-          include: {
-            services: true,
-            location: true,
-            reviews: {
-              select: {
-                rating: true,
-              },
-            },
-          },
-        },
-      },
-    });
-
-    return NextResponse.json({ success: true, data: favorites });
-  } catch (error) {
-    if (error instanceof Error) {
-      return NextResponse.json({ message: error.message }, { status: 500 });
-    }
-  }
-}
-
 export async function POST(req: NextRequest) {
   const token = await getToken({ req });
 
-  if (!token) {
+  if (!token || token.role !== "CUSTOMER") {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
       { status: 401 }
@@ -50,18 +14,6 @@ export async function POST(req: NextRequest) {
 
   try {
     const { vendorId } = await req.json();
-
-    // Check if vendor exists
-    const vendor = await prisma.vendor.findUnique({
-      where: { id: vendorId },
-    });
-
-    if (!vendor) {
-      return NextResponse.json(
-        { success: false, message: "Vendor not found" },
-        { status: 404 }
-      );
-    }
 
     // Check if already favorited
     const existingFavorite = await prisma.favorite.findFirst({
@@ -73,7 +25,7 @@ export async function POST(req: NextRequest) {
 
     if (existingFavorite) {
       return NextResponse.json(
-        { success: false, message: "Vendor already in favorites" },
+        { success: false, message: "Already in favorites" },
         { status: 400 }
       );
     }
@@ -83,15 +35,40 @@ export async function POST(req: NextRequest) {
         customerId: token.id,
         vendorId,
       },
-      include: {
-        vendor: true,
-      },
     });
 
     return NextResponse.json(
       { success: true, data: favorite },
       { status: 201 }
     );
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
+  }
+}
+
+export async function DELETE(req: NextRequest) {
+  const token = await getToken({ req });
+
+  if (!token || token.role !== "CUSTOMER") {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const { vendorId } = await req.json();
+
+    await prisma.favorite.deleteMany({
+      where: {
+        customerId: token.id,
+        vendorId,
+      },
+    });
+
+    return NextResponse.json({ success: true }, { status: 200 });
   } catch (error) {
     if (error instanceof Error) {
       return NextResponse.json({ message: error.message }, { status: 500 });
