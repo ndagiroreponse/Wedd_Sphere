@@ -16,8 +16,10 @@ export async function GET(
   }
 
   try {
+    const { id } = await params;
+
     const incident = await prisma.healthIncident.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!incident) {
@@ -53,10 +55,12 @@ export async function PUT(
   }
 
   try {
+    const { id } = await params;
+
     const body = await req.json();
 
     const updatedIncident = await prisma.healthIncident.update({
-      where: { id: params.id },
+      where: { id: id },
       data: {
         status: body.status,
         impact: body.impact,
@@ -91,8 +95,10 @@ export async function DELETE(
   }
 
   try {
+    const { id } = await params;
+
     const incident = await prisma.healthIncident.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!incident) {
@@ -103,7 +109,7 @@ export async function DELETE(
     }
 
     await prisma.healthIncident.delete({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     return NextResponse.json(

@@ -14,25 +14,25 @@ interface ProfileDropdownProps {
   userType: "admin" | "vendor" | "customer";
 }
 
-const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ userType }) => {
-  const getInitials = () => {
-    switch (userType) {
-      case "admin":
-        return "AD";
-      case "vendor":
-        return "VE";
-      default:
-        return "CU";
-    }
-  };
+export const getInitials = (userType?: string) => {
+  switch (userType) {
+    case "admin":
+      return "AD";
+    case "vendor":
+      return "VE";
+    default:
+      return "CU";
+  }
+};
 
+const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ userType }) => {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" aria-label="User profile">
           <Avatar>
             <AvatarImage src="" />
-            <AvatarFallback>{getInitials()}</AvatarFallback>
+            <AvatarFallback>{getInitials(userType)}</AvatarFallback>
           </Avatar>
         </Button>
       </DropdownMenuTrigger>

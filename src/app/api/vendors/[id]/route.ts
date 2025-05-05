@@ -9,19 +9,17 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
-    const vendor = await prisma.vendor.findUnique({
-      where: { id: params.id },
+    const { id } = await params;
+
+    const vendor = await prisma.user.findUnique({
+      where: { id: id },
       include: {
         services: true,
         pricing: true,
         location: true,
         reviews: {
           include: {
-            customer: {
-              include: {
-                user: true,
-              },
-            },
+            vendor: true,
           },
         },
       },
@@ -56,11 +54,13 @@ export async function PUT(
   }
 
   try {
+    const { id } = await params;
+
     const body = await req.json();
     const validatedData = vendorSchema.parse(body);
 
-    const vendor = await prisma.vendor.findUnique({
-      where: { id: params.id },
+    const vendor = await prisma.user.findUnique({
+      where: { id: id },
     });
 
     if (!vendor) {
@@ -70,26 +70,26 @@ export async function PUT(
       );
     }
 
-    if (vendor.userId !== token.id && token.role !== "ADMIN") {
+    if (vendor.id !== token.id && token.role !== "ADMIN") {
       return NextResponse.json(
         { success: false, message: "Forbidden" },
         { status: 403 }
       );
     }
 
-    const updatedVendor = await prisma.vendor.update({
-      where: { id: params.id },
+    const updatedVendor = await prisma.user.update({
+      where: { id: id },
       data: {
         businessName: validatedData.businessName,
         description: validatedData.description,
         categories: validatedData.categories as Category[],
         location: {
           update: {
-            address: validatedData.location.address,
-            city: validatedData.location.city,
-            state: validatedData.location.state,
-            zipCode: validatedData.location.zipCode,
-            country: validatedData.location.country,
+            address: validatedData.location?.address,
+            city: validatedData.location?.city,
+            state: validatedData.location?.state,
+            zipCode: validatedData.location?.zipCode,
+            country: validatedData.location?.country,
           },
         },
       },
@@ -122,8 +122,10 @@ export async function DELETE(
   }
 
   try {
-    const vendor = await prisma.vendor.findUnique({
-      where: { id: params.id },
+    const { id } = await params;
+
+    const vendor = await prisma.user.findUnique({
+      where: { id: id },
     });
 
     if (!vendor) {
@@ -133,15 +135,15 @@ export async function DELETE(
       );
     }
 
-    if (vendor.userId !== token.id && token.role !== "ADMIN") {
+    if (vendor.id !== token.id && token.role !== "ADMIN") {
       return NextResponse.json(
         { success: false, message: "Forbidden" },
         { status: 403 }
       );
     }
 
-    await prisma.vendor.delete({
-      where: { id: params.id },
+    await prisma.user.delete({
+      where: { id: id },
     });
 
     return NextResponse.json(

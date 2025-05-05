@@ -1,72 +1,164 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getToken } from "next-auth/jwt";
 import prisma from "../../../../../prisma/client";
-import { Category, Prisma } from "@prisma/client";
 
 export async function GET(req: NextRequest) {
-  const token = await getToken({ req });
-
-  if (!token) {
-    return NextResponse.json(
-      { success: false, message: "Unauthorized" },
-      { status: 401 }
-    );
-  }
-
   try {
     const { searchParams } = new URL(req.url);
-    const page = parseInt(searchParams.get("page") || "1");
-    const limit = parseInt(searchParams.get("limit") || "10");
-    const category = searchParams.get("category");
-    const minRating = parseFloat(searchParams.get("minRating") || "0");
-    const maxPrice = parseFloat(searchParams.get("maxPrice") || "0");
-    const search = searchParams.get("search");
-    const skip = (page - 1) * limit;
+    const limit = parseInt(searchParams.get("limit") || "6");
 
-    const where: Prisma.UserWhereInput = { role: "VENDOR", isActive: true };
-
-    if (category) where.categories = { has: category as Category };
-    if (minRating > 0) where.rating = { gte: minRating };
-    if (maxPrice > 0) {
-      where.services = { some: { price: { lte: maxPrice } } };
-    }
-    if (search) {
-      where.OR = [
-        { businessName: { contains: search, mode: "insensitive" } },
-        { description: { contains: search, mode: "insensitive" } },
-      ];
-    }
-
-    const [vendors, total] = await Promise.all([
-      prisma.user.findMany({
-        where,
-        skip,
-        take: limit,
-        include: {
-          services: true,
-          reviews: true,
-          location: true,
+    // Initial query for featured vendors
+    const featuredVendors = await prisma.user.findMany({
+      where: {
+        role: "VENDOR",
+      },
+      take: limit,
+      select: {
+        id: true,
+        name: true,
+        businessName: true,
+        email: true,
+        image: true,
+        rating: true,
+        reviewCount: true,
+        description: true,
+        categories: true,
+        interests: true,
+        services: {
+          where: { isPopular: true },
+          take: 10,
+          select: {
+            id: true,
+            name: true,
+            price: true,
+            description: true,
+          },
         },
-        orderBy: { rating: "desc" },
-      }),
-      prisma.user.count({ where }),
-    ]);
+        location: {
+          select: {
+            city: true,
+            state: true,
+          },
+        },
+      },
+      orderBy: [{ rating: "desc" }, { reviewCount: "desc" }],
+    });
 
-    const totalPages = Math.ceil(total / limit);
+    // If we don't have enough featured vendors, supplement with highest rated vendors
+    let vendors = [...featuredVendors];
+    if (vendors.length < limit) {
+      const additionalCount = limit - vendors.length;
+      const existingIds = vendors.map((v) => v.id);
+
+      const additionalVendors = await prisma.user.findMany({
+        where: {
+          role: "VENDOR",
+          isActive: true,
+          id: { notIn: existingIds },
+        },
+        take: additionalCount,
+        select: {
+          id: true,
+          name: true,
+          businessName: true,
+          email: true,
+          image: true,
+          rating: true,
+          reviewCount: true,
+          description: true,
+          categories: true,
+          interests: true,
+          services: {
+            take: 10,
+            select: {
+              id: true,
+              name: true,
+              price: true,
+              description: true,
+            },
+          },
+          location: {
+            select: {
+              city: true,
+              state: true,
+            },
+          },
+        },
+        orderBy: [{ rating: "desc" }, { reviewCount: "desc" }],
+      });
+
+      vendors = [...vendors, ...additionalVendors];
+    }
+
+    // Get reviews for all vendors with proper relation fields
+    const vendorIds = vendors.map((v) => v.id);
+    const reviews = await prisma.review.findMany({
+      where: {
+        vendorId: { in: vendorIds },
+      },
+      select: {
+        id: true,
+        vendorId: true,
+        rating: true,
+        comment: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    // Calculate actual ratings from reviews
+    const vendorRatings = new Map();
+
+    // Initialize rating data for each vendor
+    vendorIds.forEach((id) => {
+      vendorRatings.set(id, { totalRating: 0, count: 0 });
+    });
+
+    // Calculate ratings from actual reviews
+    reviews.forEach((review) => {
+      const data = vendorRatings.get(review.vendorId);
+      if (data) {
+        data.totalRating += review.rating;
+        data.count += 1;
+        vendorRatings.set(review.vendorId, data);
+      }
+    });
+
+    // Enhance vendor data with reviews and calculated ratings
+    const enhancedVendors = vendors.map((vendor) => {
+      const vendorReviews = reviews
+        .filter((review) => review.vendorId === vendor.id)
+        .slice(0, 3);
+
+      // Calculate and update rating info
+      const ratingData = vendorRatings.get(vendor.id) || {
+        totalRating: 0,
+        count: 0,
+      };
+      const calculatedRating =
+        ratingData.count > 0
+          ? parseFloat((ratingData.totalRating / ratingData.count).toFixed(1))
+          : 0;
+
+      return {
+        ...vendor,
+        rating: calculatedRating, // Use calculated rating instead of stored value
+        reviewCount: ratingData.count, // Use actual count of reviews
+        reviews: vendorReviews,
+      };
+    });
 
     return NextResponse.json({
       success: true,
-      data: vendors,
-      pagination: {
-        page,
-        limit,
-        total,
-        totalPages,
-      },
+      data: enhancedVendors,
     });
   } catch (error) {
-    if (error instanceof Error) {
-      return NextResponse.json({ message: error.message }, { status: 500 });
-    }
+    return NextResponse.json(
+      {
+        success: false,
+        message:
+          error instanceof Error ? error.message : "An unknown error occurred",
+      },
+      { status: 500 }
+    );
   }
 }

@@ -18,10 +18,12 @@ export async function PUT(
 
   try {
     const body = await req.json();
+    const { id } = await params;
+
     const validatedData = availabilitySchema.parse(body);
 
     const availability = await prisma.availability.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!availability) {
@@ -32,8 +34,8 @@ export async function PUT(
     }
 
     // Check if vendor owns this availability
-    const vendor = await prisma.vendor.findUnique({
-      where: { userId: token.id },
+    const vendor = await prisma.user.findUnique({
+      where: { id: token.id, role: "VENDOR" },
     });
 
     if (!vendor || availability.vendorId !== vendor.id) {
@@ -56,7 +58,7 @@ export async function PUT(
       where: {
         vendorId: vendor.id,
         date: validatedData.date,
-        NOT: { id: params.id },
+        NOT: { id: id },
         OR: [
           {
             startTime: { lt: validatedData.endTime },
@@ -74,7 +76,7 @@ export async function PUT(
     }
 
     const updatedAvailability = await prisma.availability.update({
-      where: { id: params.id },
+      where: { id: id },
       data: {
         date: validatedData.date,
         startTime: validatedData.startTime,
@@ -104,8 +106,10 @@ export async function DELETE(
   }
 
   try {
+    const { id } = await params;
+
     const availability = await prisma.availability.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!availability) {
@@ -116,8 +120,8 @@ export async function DELETE(
     }
 
     // Check if vendor owns this availability
-    const vendor = await prisma.vendor.findUnique({
-      where: { userId: token.id },
+    const vendor = await prisma.user.findUnique({
+      where: { id: token.id },
     });
 
     if (!vendor || availability.vendorId !== vendor.id) {
@@ -136,7 +140,7 @@ export async function DELETE(
     }
 
     await prisma.availability.delete({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     return NextResponse.json(

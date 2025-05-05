@@ -99,7 +99,7 @@ export function EditUserModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="bg-white shadow shadow-black">
         <DialogHeader>
           <DialogTitle>Edit User</DialogTitle>
         </DialogHeader>
@@ -160,7 +160,7 @@ export function EditUserModal({
                         <SelectValue placeholder="Select role" />
                       </SelectTrigger>
                     </FormControl>
-                    <SelectContent>
+                    <SelectContent className="bg-white shadow shadow-black">
                       {Object.values(Role).map((role) => (
                         <SelectItem key={role} value={role}>
                           {role}

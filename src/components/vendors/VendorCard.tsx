@@ -50,10 +50,6 @@ export const VendorCard: React.FC<VendorCardProps> = ({
     ? [...vendor.services].sort((a, b) => a.price - b.price)
     : [];
 
-  // Handle cover image display
-  const hasCoverImage = vendor.coverImage || vendor.gallery?.[0];
-  const imageHeight = hasCoverImage ? "h-64" : "h-48";
-
   const handleFavorite = async () => {
     setLoading({ ...loading, favorite: true });
     try {
@@ -166,30 +162,13 @@ export const VendorCard: React.FC<VendorCardProps> = ({
   return (
     <div className="bg-white rounded-lg shadow-md overflow-hidden dark:bg-gray-800 transition-all hover:shadow-lg">
       {/* Cover Image Section */}
-      {hasCoverImage && (
-        <div className={`relative w-full ${imageHeight}`}>
-          <Image
-            src={vendor.coverImage || vendor.gallery?.[0]}
-            alt={`Cover for ${vendor.businessName || vendor.name}`}
-            fill
-            className="object-cover"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          />
-        </div>
-      )}
       <div className="relative h-48 w-full group">
         <Image
-          src={vendor.image || "/placeholder.jpg"}
+          src={vendor.image || "/images/placeholder.jpeg"}
           alt={vendor.businessName || vendor.name || "Vendor"}
           fill
-          className={
-            hasCoverImage ? "rounded-full object-cover" : "object-cover"
-          }
-          sizes={
-            hasCoverImage
-              ? "96px"
-              : "(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          }
+          className="object-cover"
+          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
         />
         {showActions && (
           <div className="absolute top-2 right-2 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
@@ -262,7 +241,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
           <div>
             {sortedServices.length > 0 && (
               <span className="text-sm font-semibold text-green-500 dark:text-white mr-2 lg:mr-6">
-                From ${sortedServices[0].price.toFixed(2)}
+                From RWF{sortedServices[0].price.toFixed(2)}
               </span>
             )}
             {vendor.location && (
@@ -278,7 +257,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
                   variant="outline"
                   size="xs"
                   onClick={() => setIsRatingModalOpen(true)}
-                  className="bg-gray-100 dark:bg-gray-700 p-1 lg:p-6"
+                  className="bg-gray-100 dark:bg-gray-700 p-1 lg:p-3"
                 >
                   Rate
                 </Button>
@@ -286,14 +265,14 @@ export const VendorCard: React.FC<VendorCardProps> = ({
                   size="xs"
                   onClick={() => setIsBookModalOpen(true)}
                   loading={loading.book}
-                  className="bg-amber-500 p-1 lg:p-6"
+                  className="bg-amber-500 p-1 lg:p-3"
                 >
                   <Calendar className="h-4 w-4 mr-2" />
                   Book
                 </Button>
               </>
             )}
-            <Button size="xs" className="text-white p-1 lg:p-6">
+            <Button size="xs" className="text-white p-1 lg:p-3">
               View Details <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
           </div>

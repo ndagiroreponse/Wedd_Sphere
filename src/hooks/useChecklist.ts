@@ -1,63 +1,270 @@
 "use client";
 
-import { useState } from "react";
-
-interface ChecklistItem {
-  id: string;
-  title: string;
-  isCompleted: boolean;
-  dueDate?: Date;
-  notes?: string;
-}
+import { useState, useEffect } from "react";
+import { useSession } from "next-auth/react";
+import {
+  Checklist,
+  ChecklistItemType,
+  ChecklistFilters,
+  AddParentChecklist,
+  AddChecklistItemType,
+} from "@/types/checklist";
+import { useToast } from "@/components/toast-provider";
 
 export function useChecklist() {
-  const [checklist, setChecklist] = useState<ChecklistItem[]>([
-    {
-      id: "1",
-      title: "Book Venue",
-      isCompleted: true,
-      dueDate: new Date("2024-03-01"),
-    },
-    {
-      id: "2",
-      title: "Hire Photographer",
-      isCompleted: false,
-      dueDate: new Date("2024-04-15"),
-    },
-    {
-      id: "3",
-      title: "Choose Caterer",
-      isCompleted: false,
-      dueDate: new Date("2024-05-01"),
-    },
-  ]);
+  const { data: session } = useSession();
+  const [checklists, setChecklists] = useState<Checklist[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [filters, setFilters] = useState<ChecklistFilters>({
+    search: "",
+    status: "all",
+    priority: "all",
+    category: "all",
+  });
+  const { toast } = useToast();
 
-  const progress = Math.round(
-    (checklist.filter((item) => item.isCompleted).length / checklist.length) *
-      100
-  );
-
-  const toggleComplete = (id: string) => {
-    setChecklist(
-      checklist.map((item) =>
-        item.id === id ? { ...item, isCompleted: !item.isCompleted } : item
+  // Calculate overall progress
+  const progress = checklists.length
+    ? Math.round(
+        (checklists
+          .flatMap((c) => c.items)
+          .filter((item) => (item?.isCompleted ? item?.isCompleted : false))
+          .length /
+          checklists.flatMap((c) => c.items).length) *
+          100
       )
-    );
+    : 0;
+
+  // Fetch checklists from API
+  useEffect(() => {
+    if (!session?.user?.id) return;
+
+    const fetchChecklists = async () => {
+      try {
+        setIsLoading(true);
+        const res = await fetch(`/api/customer/checklist`);
+
+        if (!res.ok) throw new Error("Failed to fetch checklist data");
+
+        const data = await res.json();
+        setChecklists(data.data || []);
+      } catch (error) {
+        console.error("Failed to fetch checklists:", error);
+        toast({
+          message:
+            error instanceof Error
+              ? error.message
+              : "Failed to fetch checklists",
+          type: "error",
+        });
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchChecklists();
+  }, [session, toast]);
+
+  // Filter checklist items
+  const filteredChecklists = checklists.map((checklist) => ({
+    ...checklist,
+    items: checklist.items.filter((item) => {
+      // Search filter
+      if (
+        filters.search &&
+        !item.title.toLowerCase().includes(filters.search.toLowerCase()) &&
+        !item.notes?.toLowerCase().includes(filters.search.toLowerCase())
+      ) {
+        return false;
+      }
+
+      // Status filter
+      if (filters.status === "completed" && !item.isCompleted) return false;
+      if (filters.status === "pending" && item.isCompleted) return false;
+
+      // Priority filter
+      if (filters.priority !== "all" && item.priority !== filters.priority) {
+        return false;
+      }
+
+      // Category filter
+      if (filters.category !== "all" && item.category !== filters.category) {
+        return false;
+      }
+
+      return true;
+    }),
+  }));
+
+  // Toggle completion status
+  const toggleComplete = async (checklistId: string, itemId: string) => {
+    try {
+      const checklist = checklists.find((c) => c.id === checklistId);
+      const item = checklist?.items.find((i) => i.id === itemId);
+      if (!item) return;
+
+      const updatedItem = { ...item, isCompleted: !item.isCompleted };
+
+      const res = await fetch(`/api/customer/checklist/items/${itemId}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updatedItem),
+      });
+
+      if (!res.ok) throw new Error("Failed to update item");
+
+      setChecklists(
+        checklists.map((c) => ({
+          ...c,
+          items: c.items.map((i) => (i.id === itemId ? updatedItem : i)),
+        }))
+      );
+    } catch (error) {
+      console.error("Failed to update item:", error);
+      toast({
+        message:
+          error instanceof Error ? error.message : "Failed to update task",
+        type: "error",
+      });
+    }
   };
 
-  const addItem = (item: Omit<ChecklistItem, "id">) => {
-    setChecklist([
-      ...checklist,
-      {
-        ...item,
-        id: Math.random().toString(36).substring(2, 9),
-      },
-    ]);
+  // Update checklist item
+  const updateItem = async (
+    checklistId: string,
+    updatedItem: ChecklistItemType
+  ) => {
+    try {
+      const res = await fetch(
+        `/api/customer/checklist/items/${updatedItem.id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updatedItem),
+        }
+      );
+
+      if (!res.ok) throw new Error("Failed to update item");
+
+      setChecklists(
+        checklists.map((c) => ({
+          ...c,
+          items: c.items.map((i) =>
+            i.id === updatedItem.id ? updatedItem : i
+          ),
+        }))
+      );
+    } catch (error) {
+      console.error("Failed to update item:", error);
+      throw error;
+    }
   };
 
-  const deleteItem = (id: string) => {
-    setChecklist(checklist.filter((item) => item.id !== id));
+  // Delete checklist item
+  const deleteItem = async (checklistId: string, itemId: string) => {
+    try {
+      const res = await fetch(`/api/customer/checklist/items/${itemId}`, {
+        method: "DELETE",
+      });
+
+      if (!res.ok) throw new Error("Failed to delete item");
+
+      setChecklists(
+        checklists.map((c) => ({
+          ...c,
+          items: c.items.filter((i) => i.id !== itemId),
+        }))
+      );
+    } catch (error) {
+      console.error("Failed to delete item:", error);
+      throw error;
+    }
   };
 
-  return { checklist, progress, toggleComplete, addItem, deleteItem };
+  // Add new checklist item
+  const addItem = async (
+    checklistId: string,
+    item: Omit<AddChecklistItemType, "id">
+  ) => {
+    try {
+      const res = await fetch("/api/customer/checklist/items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...item, checklistId }),
+      });
+
+      if (!res.ok) throw new Error("Failed to add item");
+
+      const newItem = await res.json();
+
+      setChecklists(
+        checklists.map((c) =>
+          c.id === checklistId ? { ...c, items: [...c.items, newItem] } : c
+        )
+      );
+
+      return newItem;
+    } catch (error) {
+      console.error("Failed to add item:", error);
+      throw error;
+    }
+  };
+
+  // Add new checklist
+  const addChecklist = async (
+    checklist: Omit<AddParentChecklist, "id" | "items"> & {
+      items?: Omit<AddChecklistItemType, "id">[];
+    }
+  ) => {
+    try {
+      const res = await fetch("/api/customer/checklist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(checklist),
+      });
+
+      if (!res.ok) throw new Error("Failed to create checklist");
+
+      const newChecklist = await res.json();
+      setChecklists([...checklists, newChecklist]);
+      return newChecklist;
+    } catch (error) {
+      console.error("Failed to create checklist:", error);
+      throw error;
+    }
+  };
+
+  // Add a parent checklist
+  const addParentChecklist = async (checklist: AddParentChecklist) => {
+    try {
+      const res = await fetch("/api/customer/checklist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(checklist),
+      });
+
+      if (!res.ok) throw new Error("Failed to create checklist");
+
+      const newChecklist = await res.json();
+      setChecklists([...checklists, newChecklist]);
+      return newChecklist;
+    } catch (error) {
+      console.error("Failed to create checklist:", error);
+      throw error;
+    }
+  };
+
+  return {
+    checklists: filteredChecklists,
+    progress,
+    filters,
+    setFilters,
+    isLoading,
+    toggleComplete,
+    updateItem,
+    deleteItem,
+    addItem,
+    addChecklist,
+    addParentChecklist,
+  };
 }

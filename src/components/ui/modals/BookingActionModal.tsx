@@ -39,7 +39,6 @@ export function BookingActionModal({
       }
 
       toast({
-        title: "Success",
         message: "Booking status updated successfully",
         type: "success",
       });
@@ -48,7 +47,6 @@ export function BookingActionModal({
       onClose();
     } catch (error) {
       toast({
-        title: "Error",
         message: error instanceof Error ? error.message : "An error occurred",
         type: "error",
       });

@@ -259,7 +259,7 @@ export default function VendorDiscovery() {
   });
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 px-2">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <h1 className="text-2xl font-bold">Find Wedding Vendors</h1>
         <div className="relative w-full md:w-64">
@@ -305,7 +305,7 @@ export default function VendorDiscovery() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
         {filteredVendors.map((vendor) => (
           <VendorCard key={vendor.id} vendor={vendor} />
         ))}

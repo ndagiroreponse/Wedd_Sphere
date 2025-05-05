@@ -41,8 +41,10 @@ export async function POST(
         status = "PENDING";
     }
 
+    const { id } = await params;
+
     const booking = await prisma.booking.update({
-      where: { id: params.id, vendorId: token.id },
+      where: { id: id, vendorId: token.id },
       data: { status },
       include: { user: true, service: true },
     });

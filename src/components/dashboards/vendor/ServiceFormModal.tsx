@@ -76,6 +76,20 @@ export function ServiceFormModal({
   const [serviceImageUrls, setServiceImageUrls] = useState<string[]>([]);
   const { toast } = useToast();
 
+  const form = useForm<ServiceFormData>({
+    resolver: zodResolver(serviceSchema),
+    defaultValues: {
+      name: "",
+      description: "",
+      price: 0,
+      duration: 1,
+      minGuests: undefined,
+      maxGuests: undefined,
+      isPopular: false,
+      images: [],
+    },
+  });
+
   // Initialize form with proper default values
   useEffect(() => {
     if (service) {
@@ -113,21 +127,7 @@ export function ServiceFormModal({
       });
       setServiceImageUrls([]);
     }
-  }, [service, isOpen]);
-
-  const form = useForm<ServiceFormData>({
-    resolver: zodResolver(serviceSchema),
-    defaultValues: {
-      name: "",
-      description: "",
-      price: 0,
-      duration: 1,
-      minGuests: undefined,
-      maxGuests: undefined,
-      isPopular: false,
-      images: [],
-    },
-  });
+  }, [service, isOpen, form]);
 
   const [formStatus, setFormStatus] = useState<
     "idle" | "submitting" | "success" | "error"

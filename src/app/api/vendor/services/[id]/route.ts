@@ -16,8 +16,10 @@ export async function GET(
   }
 
   try {
+    const { id } = await params;
+
     const service = await prisma.service.findUnique({
-      where: { id: params.id, vendorId: token.id },
+      where: { id: id, vendorId: token.id },
     });
 
     if (!service) {
@@ -49,10 +51,12 @@ export async function PUT(
   }
 
   try {
+    const { id } = await params;
+
     const body = await req.json();
 
     const service = await prisma.service.update({
-      where: { id: params.id, vendorId: token.id },
+      where: { id: id, vendorId: token.id },
       data: {
         name: body.name,
         description: body.description,
@@ -86,8 +90,10 @@ export async function DELETE(
   }
 
   try {
+    const { id } = await params;
+
     await prisma.service.delete({
-      where: { id: params.id, vendorId: token.id },
+      where: { id: id, vendorId: token.id },
     });
 
     return NextResponse.json(

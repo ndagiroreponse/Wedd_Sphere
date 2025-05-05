@@ -1,10 +1,10 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { CustomerVendorCard } from "@/components/customer/customer-vendor-card";
 import { Vendor } from "@/types/vendor";
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/toast-provider";
+import { VendorCard } from "@/components/vendors/VendorCard";
 
 interface FavoriteVendorsProps {
   type: "vendors" | "services" | "inspiration";
@@ -37,43 +37,43 @@ export function FavoriteVendors({ type }: FavoriteVendorsProps) {
     fetchFavorites();
   }, [type, toast]);
 
-  const handleToggleFavorite = async (
-    vendorId: string,
-    isCurrentlyFavorite: boolean
-  ) => {
-    try {
-      const response = await fetch("/api/customer/favorites", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ vendorId }),
-      });
+  // const handleToggleFavorite = async (
+  //   vendorId: string,
+  //   isCurrentlyFavorite: boolean
+  // ) => {
+  //   try {
+  //     const response = await fetch("/api/customer/favorites", {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify({ vendorId }),
+  //     });
 
-      if (!response.ok) throw new Error("Failed to update favorite");
+  //     if (!response.ok) throw new Error("Failed to update favorite");
 
-      setVendors((prev) =>
-        isCurrentlyFavorite
-          ? prev.filter((v) => v.id !== vendorId)
-          : prev.map((v) =>
-              v.id === vendorId ? { ...v, isFavorite: true } : v
-            )
-      );
+  //     setVendors((prev) =>
+  //       isCurrentlyFavorite
+  //         ? prev.filter((v) => v.id !== vendorId)
+  //         : prev.map((v) =>
+  //             v.id === vendorId ? { ...v, isFavorite: true } : v
+  //           )
+  //     );
 
-      toast({
-        message: isCurrentlyFavorite
-          ? "Removed from favorites"
-          : "Added to favorites",
-        type: "success",
-      });
-    } catch (error) {
-      toast({
-        message:
-          error instanceof Error ? error.message : "Failed to update favorite",
-        type: "error",
-      });
-    }
-  };
+  //     toast({
+  //       message: isCurrentlyFavorite
+  //         ? "Removed from favorites"
+  //         : "Added to favorites",
+  //       type: "success",
+  //     });
+  //   } catch (error) {
+  //     toast({
+  //       message:
+  //         error instanceof Error ? error.message : "Failed to update favorite",
+  //       type: "error",
+  //     });
+  //   }
+  // };
 
   if (loading) {
     return (
@@ -97,11 +97,7 @@ export function FavoriteVendors({ type }: FavoriteVendorsProps) {
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: index * 0.1 }}
           >
-            <CustomerVendorCard
-              vendor={vendor as unknown as Vendor}
-              isFavorite={true}
-              onFavorite={() => handleToggleFavorite(vendor.id, true)}
-            />
+            <VendorCard key={vendor.id} vendor={vendor} />
           </motion.div>
         ))}
       </div>

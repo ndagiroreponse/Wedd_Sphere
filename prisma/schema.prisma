@@ -76,7 +76,8 @@ model User {
   location         Location?
   socialLinks      SocialLink[]
   favorites        Favorite[]
-  checklists       Checklist[]
+  checklists       Checklist[]     @relation("customerOfChecklist")
+  vendorChecklists Checklist[]     @relation("vendorOfChecklist")
   checklistItems   ChecklistItem[]
   accounts         Account[]
   sessions         Session[]
@@ -88,6 +89,7 @@ model User {
   paymentsReceived Payment[]       @relation("vendorPayments")
   referral         referral[]
   Budget           Budget[]
+  Wedding          Wedding?
 }
 
 enum Role {
@@ -177,6 +179,23 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
+model Wedding {
+  id         String      @id @default(auto()) @map("_id") @db.ObjectId
+  customer   User        @relation(fields: [customerId], references: [id])
+  customerId String      @db.ObjectId
+  date       DateTime
+  location   String?
+  budget     Float?
+  theme      String?
+  guestCount Int?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  bookings   Booking[]
+  checklists Checklist[]
+
+  @@unique([customerId])
+}
+
 model Payment {
   id         String        @id @default(auto()) @map("_id") @db.ObjectId
   vendorId   String        @db.ObjectId
@@ -221,6 +240,9 @@ model Service {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   bookings    Booking[]
+  category    Category
+  location    Location? @relation(fields: [locationId], references: [id])
+  locationId  String?   @db.ObjectId
 }
 
 model Pricing {
@@ -248,9 +270,9 @@ model Availability {
 }
 
 model Location {
-  id        String   @id @default(auto()) @map("_id") @db.ObjectId
-  vendorId  String   @unique @db.ObjectId
-  vendor    User     @relation(fields: [vendorId], references: [id])
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId  String    @unique @db.ObjectId
+  vendor    User      @relation(fields: [vendorId], references: [id])
   address   String
   city      String
   state     String
@@ -258,8 +280,9 @@ model Location {
   country   String
   latitude  Float?
   longitude Float?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  Service   Service[]
 }
 
 model SocialLink {
@@ -292,6 +315,8 @@ model Booking {
   updatedAt  DateTime      @updatedAt
   reviews    Review[]
   messages   Message[]
+  Wedding    Wedding?      @relation(fields: [weddingId], references: [id])
+  weddingId  String?       @db.ObjectId
 }
 
 enum BookingStatus {
@@ -341,26 +366,41 @@ model Message {
 
 model Checklist {
   id          String          @id @default(auto()) @map("_id") @db.ObjectId
-  user        User            @relation(fields: [id], references: [id])
+  customer    User            @relation("customerOfChecklist", fields: [customerId], references: [id])
   customerId  String          @db.ObjectId
   title       String
+  description String?
   items       ChecklistItem[]
   isCompleted Boolean         @default(false)
   dueDate     DateTime?
+  category    String?
+  vendorId    String?         @db.ObjectId
+  vendor      User?           @relation("vendorOfChecklist", fields: [vendorId], references: [id])
+  priority    PriorityLevel?
+  isImportant Boolean         @default(false)
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
+  wedding     Wedding?        @relation(fields: [weddingId], references: [id])
+  weddingId   String?         @db.ObjectId
+}
+
+enum PriorityLevel {
+  LOW
+  MEDIUM
+  HIGH
 }
 
 model ChecklistItem {
   id          String    @id @default(auto()) @map("_id") @db.ObjectId
-  checklistId String    @db.ObjectId
   checklist   Checklist @relation(fields: [checklistId], references: [id])
+  checklistId String    @db.ObjectId
   title       String
+  notes       String?
   isCompleted Boolean   @default(false)
   dueDate     DateTime?
-  notes       String?
-  vendorId    String?   @db.ObjectId
+  category    String?
   vendor      User?     @relation(fields: [vendorId], references: [id])
+  vendorId    String?   @db.ObjectId
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
 }

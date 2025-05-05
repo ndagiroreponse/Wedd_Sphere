@@ -17,15 +17,17 @@ export async function PUT(
   }
 
   try {
+    const { id } = await params;
+
     const body = await req.json();
     const validatedData = reviewSchema.parse(body);
 
     const review = await prisma.review.findUnique({
-      where: { id: params.id },
+      where: { id: id },
       include: {
         booking: {
           include: {
-            customer: true,
+            user: true,
           },
         },
       },
@@ -39,7 +41,7 @@ export async function PUT(
     }
 
     // Only the original reviewer or admin can update the review
-    if (review.booking.customerId !== token.id && token.role !== "ADMIN") {
+    if (review.booking?.customerId !== token.id && token.role !== "ADMIN") {
       return NextResponse.json(
         { success: false, message: "Forbidden" },
         { status: 403 }
@@ -47,7 +49,7 @@ export async function PUT(
     }
 
     const updatedReview = await prisma.review.update({
-      where: { id: params.id },
+      where: { id: id },
       data: {
         rating: validatedData.rating,
         comment: validatedData.comment,
@@ -79,12 +81,14 @@ export async function DELETE(
   }
 
   try {
+    const { id } = await params;
+
     const review = await prisma.review.findUnique({
-      where: { id: params.id },
+      where: { id: id },
       include: {
         booking: {
           include: {
-            customer: true,
+            user: true,
           },
         },
       },
@@ -98,7 +102,7 @@ export async function DELETE(
     }
 
     // Only the original reviewer or admin can delete the review
-    if (review.booking.customerId !== token.id && token.role !== "ADMIN") {
+    if (review.booking?.customerId !== token.id && token.role !== "ADMIN") {
       return NextResponse.json(
         { success: false, message: "Forbidden" },
         { status: 403 }
@@ -107,7 +111,7 @@ export async function DELETE(
 
     const vendorId = review.vendorId;
     await prisma.review.delete({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     // Update vendor's rating
@@ -130,7 +134,7 @@ async function updateVendorRating(vendorId: string) {
   });
 
   if (reviews.length === 0) {
-    await prisma.vendor.update({
+    await prisma.user.update({
       where: { id: vendorId },
       data: {
         rating: 0,
@@ -143,7 +147,7 @@ async function updateVendorRating(vendorId: string) {
   const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0);
   const averageRating = totalRating / reviews.length;
 
-  await prisma.vendor.update({
+  await prisma.user.update({
     where: { id: vendorId },
     data: {
       rating: averageRating,

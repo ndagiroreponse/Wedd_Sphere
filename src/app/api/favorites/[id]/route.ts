@@ -16,8 +16,10 @@ export async function DELETE(
   }
 
   try {
+    const { id } = await params;
+
     const favorite = await prisma.favorite.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!favorite) {
@@ -35,7 +37,7 @@ export async function DELETE(
     }
 
     await prisma.favorite.delete({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     return NextResponse.json(

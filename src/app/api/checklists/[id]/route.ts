@@ -17,8 +17,10 @@ export async function GET(
   }
 
   try {
+    const { id } = await params;
+
     const checklist = await prisma.checklist.findUnique({
-      where: { id: params.id },
+      where: { id: id },
       include: {
         items: {
           include: {
@@ -64,11 +66,13 @@ export async function PUT(
   }
 
   try {
+    const { id } = await params;
+
     const body = await req.json();
     const validatedData = checklistSchema.parse(body);
 
     const checklist = await prisma.checklist.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!checklist) {
@@ -86,7 +90,7 @@ export async function PUT(
     }
 
     const updatedChecklist = await prisma.checklist.update({
-      where: { id: params.id },
+      where: { id: id },
       data: {
         title: validatedData.title,
         dueDate: validatedData.dueDate,
@@ -119,8 +123,10 @@ export async function DELETE(
   }
 
   try {
+    const { id } = await params;
+
     const checklist = await prisma.checklist.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!checklist) {
@@ -138,7 +144,7 @@ export async function DELETE(
     }
 
     await prisma.checklist.delete({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     return NextResponse.json(

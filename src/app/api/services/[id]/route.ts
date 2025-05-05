@@ -8,8 +8,10 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   try {
+    const { id } = await params;
+
     const service = await prisma.service.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!service) {
@@ -41,11 +43,13 @@ export async function PUT(
   }
 
   try {
+    const { id } = await params;
+
     const body = await req.json();
     const validatedData = serviceSchema.parse(body);
 
     const service = await prisma.service.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!service) {
@@ -56,8 +60,8 @@ export async function PUT(
     }
 
     // Check if vendor owns this service
-    const vendor = await prisma.vendor.findUnique({
-      where: { userId: token.id },
+    const vendor = await prisma.user.findUnique({
+      where: { id: token.id },
     });
 
     if (!vendor || service.vendorId !== vendor.id) {
@@ -68,7 +72,7 @@ export async function PUT(
     }
 
     const updatedService = await prisma.service.update({
-      where: { id: params.id },
+      where: { id: id },
       data: {
         name: validatedData.name,
         description: validatedData.description,
@@ -102,8 +106,10 @@ export async function DELETE(
   }
 
   try {
+    const { id } = await params;
+
     const service = await prisma.service.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!service) {
@@ -114,8 +120,8 @@ export async function DELETE(
     }
 
     // Check if vendor owns this service
-    const vendor = await prisma.vendor.findUnique({
-      where: { userId: token.id },
+    const vendor = await prisma.user.findUnique({
+      where: { id: token.id },
     });
 
     if (!vendor || service.vendorId !== vendor.id) {
@@ -127,7 +133,7 @@ export async function DELETE(
 
     // Check if service has bookings
     const hasBookings = await prisma.booking.findFirst({
-      where: { serviceId: params.id },
+      where: { serviceId: id },
     });
 
     if (hasBookings) {
@@ -141,7 +147,7 @@ export async function DELETE(
     }
 
     await prisma.service.delete({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     return NextResponse.json(

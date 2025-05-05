@@ -1,7 +1,16 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import prisma from "../../../../../../prisma/client";
+import { getToken } from "next-auth/jwt";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const token = await getToken({ req });
+
+  if (!token || token.role !== "CUSTOMER") {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
   try {
     const now = new Date();
     const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
@@ -34,6 +43,7 @@ export async function GET() {
       prisma.booking.count(),
       prisma.booking.count({
         where: {
+          vendorId: token.id,
           createdAt: {
             gte: startOfMonth,
           },

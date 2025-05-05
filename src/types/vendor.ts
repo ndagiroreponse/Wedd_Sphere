@@ -83,6 +83,8 @@ interface Service {
   description?: string;
   duration: number;
   price: number;
+  isFavorite?: boolean;
+  isBooked?: boolean;
   vendorId: string;
   createdAt: Date;
   updatedAt: Date;

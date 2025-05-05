@@ -15,6 +15,8 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
 
+    console.log("Request body:", body);
+
     // Get the customer's checklist
     const checklist = await prisma.checklist.findFirst({
       where: { customerId: token.id },
@@ -27,17 +29,17 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    console.log("Checklist found:", checklist);
+
     const item = await prisma.checklistItem.create({
-      data: {
-        checklistId: checklist.id,
-        title: body.title,
-        dueDate: body.dueDate ? new Date(body.dueDate) : null,
-        notes: body.notes,
-      },
+      data: { ...body, checklistId: checklist.id, vendorId: body.vendor.id },
     });
+
+    console.log("Created checklist item:", item);
 
     return NextResponse.json({ success: true, data: item }, { status: 201 });
   } catch (error) {
+    console.log("Error creating checklist item:", error);
     if (error instanceof Error) {
       return NextResponse.json({ message: error.message }, { status: 500 });
     }

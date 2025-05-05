@@ -16,8 +16,10 @@ export async function GET(
   }
 
   try {
+    const { id } = await params;
+
     const booking = await prisma.booking.findUnique({
-      where: { id: params.id, customerId: token.id },
+      where: { id: id, customerId: token.id },
       include: {
         service: true,
         user: true,
@@ -55,10 +57,12 @@ export async function PUT(
   }
 
   try {
+    const { id } = await params;
+
     const body = await req.json();
 
     const booking = await prisma.booking.update({
-      where: { id: params.id, customerId: token.id },
+      where: { id: id, customerId: token.id },
       data: {
         status: body.status,
       },

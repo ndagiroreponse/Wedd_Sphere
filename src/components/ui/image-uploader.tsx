@@ -40,7 +40,7 @@ export function ImageUploader({
     } else if (!multiple && typeof value === "string" && setAvatarUrl) {
       setAvatarUrl(value as string);
     }
-  }, []);
+  }, [value, multiple, setMultipleUrls, setAvatarUrl]);
 
   const handleRemoveSingle = () => {
     if (setAvatarUrl) {

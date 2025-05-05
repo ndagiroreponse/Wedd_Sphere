@@ -8,8 +8,6 @@ export async function PUT(
 ) {
   const token = await getToken({ req });
 
-  console.log("Token:", token);
-
   if (!token) {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
@@ -19,15 +17,12 @@ export async function PUT(
 
   try {
     const body = await req.json();
-
-    console.log("Request Body:", body);
+    const { id } = await params;
 
     // Verify the item belongs to the customer's checklist
     const checklist = await prisma.checklist.findFirst({
       where: { customerId: token.id },
     });
-
-    console.log("Checklist:", checklist);
 
     if (!checklist) {
       return NextResponse.json(
@@ -37,7 +32,7 @@ export async function PUT(
     }
 
     const item = await prisma.checklistItem.update({
-      where: { id: params.id, checklistId: checklist.id },
+      where: { id: id, checklistId: checklist.id },
       data: {
         title: body.title,
         isCompleted: body.isCompleted,
@@ -46,8 +41,6 @@ export async function PUT(
         vendorId: body.vendorId,
       },
     });
-
-    console.log("Updated Item:", item);
 
     return NextResponse.json({ success: true, data: item });
   } catch (error) {
@@ -75,6 +68,7 @@ export async function DELETE(
     const checklist = await prisma.checklist.findFirst({
       where: { customerId: token.id },
     });
+    const { id } = await params;
 
     if (!checklist) {
       return NextResponse.json(
@@ -84,7 +78,7 @@ export async function DELETE(
     }
 
     await prisma.checklistItem.delete({
-      where: { id: params.id, checklistId: checklist.id },
+      where: { id: id, checklistId: checklist.id },
     });
 
     return NextResponse.json(

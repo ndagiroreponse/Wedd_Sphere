@@ -16,8 +16,10 @@ export async function GET(
   }
 
   try {
+    const { id } = await params;
+
     const service = await prisma.platformHealth.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!service) {
@@ -53,6 +55,8 @@ export async function PUT(
   }
 
   try {
+    const { id } = await params;
+
     const body = await req.json();
 
     // Basic validation
@@ -64,7 +68,7 @@ export async function PUT(
     }
 
     const updatedService = await prisma.platformHealth.update({
-      where: { id: params.id },
+      where: { id: id },
       data: {
         uptime: parseFloat(body.uptime),
         response: parseFloat(body.response),
@@ -99,8 +103,10 @@ export async function DELETE(
   }
 
   try {
+    const { id } = await params;
+
     const service = await prisma.platformHealth.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!service) {
@@ -111,7 +117,7 @@ export async function DELETE(
     }
 
     await prisma.platformHealth.delete({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     return NextResponse.json(

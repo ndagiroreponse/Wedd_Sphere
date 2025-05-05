@@ -80,7 +80,7 @@ export function VendorManagementTable({
         message: "Success",
         type: "success",
       });
-      router.refresh();
+      router.push("/admin/vendors");
     } catch (error) {
       if (error instanceof Error) {
         toast({
@@ -311,7 +311,7 @@ export function VendorManagementTable({
         message: "Success",
         type: "success",
       });
-      router.refresh();
+      router.push("/admin/vendors");
     } catch (error) {
       if (error instanceof Error) {
         toast({
@@ -334,7 +334,7 @@ export function VendorManagementTable({
         message: "Success",
         type: "success",
       });
-      router.refresh();
+      router.push("/admin/vendors");
     } catch (error) {
       if (error instanceof Error) {
         toast({
@@ -357,7 +357,7 @@ export function VendorManagementTable({
         message: "Success",
         type: "success",
       });
-      router.refresh();
+      router.push("/admin/vendors");
     } catch (error) {
       if (error instanceof Error) {
         toast({
@@ -380,7 +380,7 @@ export function VendorManagementTable({
         message: "Success",
         type: "success",
       });
-      router.refresh();
+      router.push("/admin/vendors");
     } catch (error) {
       if (error instanceof Error) {
         toast({

@@ -8,7 +8,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const id = params.id;
+  const { id } = await params;
   const token = await getToken({ req });
 
   if (!token || token.role !== "ADMIN") {
@@ -62,7 +62,7 @@ export async function PUT(
   }
 
   try {
-    const { id } = params;
+    const { id } = await params;
     const formData = await req.formData();
 
     const body = {
@@ -155,7 +155,7 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  const id = params.id;
+  const { id } = await params;
   const token = await getToken({ req });
 
   if (!token || token.role !== "ADMIN") {

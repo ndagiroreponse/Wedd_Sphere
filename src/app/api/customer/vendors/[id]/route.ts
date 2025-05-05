@@ -16,8 +16,10 @@ export async function GET(
   }
 
   try {
+    const { id } = await params;
+
     const vendor = await prisma.user.findUnique({
-      where: { id: params.id, role: "VENDOR" },
+      where: { id: id, role: "VENDOR" },
       include: {
         services: true,
         reviews: {
@@ -40,7 +42,7 @@ export async function GET(
     const isFavorite = await prisma.favorite.findFirst({
       where: {
         customerId: token.id,
-        vendorId: params.id,
+        vendorId: id,
       },
     });
 

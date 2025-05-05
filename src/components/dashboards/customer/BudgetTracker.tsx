@@ -91,9 +91,9 @@ const BudgetTracker = () => {
     setBudgetData(chartData);
   };
 
-  if (loading) {
-    return (
-      <Card title="Budget Tracker" icon={<DollarSign className="h-5 w-5" />}>
+  return (
+    <Card title="Budget Tracker" icon={<DollarSign className="h-5 w-5" />}>
+      {loading && (
         <div className="space-y-4 pb-32 lg:pb-0">
           <div className="flex justify-between">
             {[1, 2, 3].map((item) => (
@@ -107,12 +107,8 @@ const BudgetTracker = () => {
             <div className="h-48 w-48 bg-gray-200 rounded-full animate-pulse"></div>
           </div>
         </div>
-      </Card>
-    );
-  }
+      )}
 
-  return (
-    <Card title="Budget Tracker" icon={<DollarSign className="h-5 w-5" />}>
       <div className="space-y-4 pb-32 lg:pb-0">
         <div className="flex justify-between">
           <div>

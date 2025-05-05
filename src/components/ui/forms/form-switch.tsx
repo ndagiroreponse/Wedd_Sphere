@@ -1,6 +1,6 @@
 "use client";
 
-import { Controller } from "react-hook-form";
+import { Control, Controller } from "react-hook-form";
 import { Switch } from "@/components/ui/switch";
 import {
   FormControl,
@@ -11,7 +11,7 @@ import {
 
 interface FormSwitchProps {
   name: string;
-  control: any;
+  control: Control;
   label?: string;
   description?: string;
 }

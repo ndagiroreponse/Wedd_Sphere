@@ -16,9 +16,11 @@ export async function DELETE(
   }
 
   try {
+    const { id } = await params;
+
     // Verify the item belongs to the customer's checklist
     const checklist = await prisma.checklist.findFirst({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!checklist) {
@@ -29,7 +31,7 @@ export async function DELETE(
     }
 
     await prisma.checklistItem.delete({
-      where: { id: params.id, checklistId: checklist.id },
+      where: { id: id, checklistId: checklist.id },
     });
 
     return NextResponse.json(
@@ -57,11 +59,13 @@ export async function PUT(
   }
 
   try {
+    const { id } = await params;
+
     const body = await req.json();
 
     // Get the customer's checklist
     const checklist = await prisma.checklist.findFirst({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!checklist) {

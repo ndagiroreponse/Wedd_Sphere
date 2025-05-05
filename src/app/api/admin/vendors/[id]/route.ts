@@ -8,6 +8,7 @@ export async function GET(
   { params }: { params: { id: string } }
 ) {
   const token = await getToken({ req });
+  const { id } = await params;
 
   if (!token || token.role !== "ADMIN") {
     return NextResponse.json(
@@ -19,7 +20,7 @@ export async function GET(
   try {
     const vendor = await prisma.user.findUnique({
       where: {
-        id: params.id,
+        id: id,
         role: "VENDOR",
       },
       include: {
@@ -51,6 +52,7 @@ export async function PATCH(
   { params }: { params: { id: string } }
 ) {
   const token = await getToken({ req });
+  const { id } = await params;
 
   if (!token || token.role !== "ADMIN") {
     return NextResponse.json(
@@ -76,7 +78,7 @@ export async function PATCH(
 
     const updatedVendor = await prisma.user.update({
       where: {
-        id: params.id,
+        id: id,
         role: "VENDOR",
       },
       data: updateData,
@@ -95,6 +97,7 @@ export async function DELETE(
   { params }: { params: { id: string } }
 ) {
   const token = await getToken({ req });
+  const { id } = await params;
 
   if (!token || token.role !== "ADMIN") {
     return NextResponse.json(
@@ -106,16 +109,16 @@ export async function DELETE(
   try {
     // First delete related vendor data
     await prisma.$transaction([
-      prisma.service.deleteMany({ where: { vendorId: params.id } }),
-      prisma.pricing.deleteMany({ where: { vendorId: params.id } }),
-      prisma.availability.deleteMany({ where: { vendorId: params.id } }),
-      prisma.socialLink.deleteMany({ where: { vendorId: params.id } }),
-      prisma.location.deleteMany({ where: { vendorId: params.id } }),
+      prisma.service.deleteMany({ where: { vendorId: id } }),
+      prisma.pricing.deleteMany({ where: { vendorId: id } }),
+      prisma.availability.deleteMany({ where: { vendorId: id } }),
+      prisma.socialLink.deleteMany({ where: { vendorId: id } }),
+      prisma.location.deleteMany({ where: { vendorId: id } }),
     ]);
 
     // Then delete the user (vendor)
     await prisma.user.delete({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     return NextResponse.json(

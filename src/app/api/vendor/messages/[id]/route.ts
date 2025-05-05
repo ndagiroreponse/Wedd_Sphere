@@ -16,15 +16,17 @@ export async function GET(
   }
 
   try {
+    const { id } = await params;
+
     const messages = await prisma.message.findMany({
       where: {
         OR: [
           {
             senderId: token.id,
-            receiverId: params.id,
+            receiverId: id,
           },
           {
-            senderId: params.id,
+            senderId: id,
             receiverId: token.id,
           },
         ],
@@ -39,7 +41,7 @@ export async function GET(
     // Mark messages as read
     await prisma.message.updateMany({
       where: {
-        senderId: params.id,
+        senderId: id,
         receiverId: token.id,
         isRead: false,
       },

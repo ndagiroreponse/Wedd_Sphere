@@ -20,9 +20,11 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
           <WeddingCountdown />
-          <PlanningProgress />
+          <div className="shadow shadow-black rounded-md">
+            <PlanningProgress />
+          </div>
         </div>
-        <div>
+        <div className="shadow shadow-black rounded-md">
           <BudgetTracker />
         </div>
       </div>

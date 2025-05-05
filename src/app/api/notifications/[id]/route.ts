@@ -16,8 +16,10 @@ export async function PATCH(
   }
 
   try {
+    const { id } = await params;
+
     const notification = await prisma.notification.findUnique({
-      where: { id: params.id },
+      where: { id: id },
     });
 
     if (!notification) {
@@ -35,7 +37,7 @@ export async function PATCH(
     }
 
     const updatedNotification = await prisma.notification.update({
-      where: { id: params.id },
+      where: { id: id },
       data: { isRead: true },
     });
 
