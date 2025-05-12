@@ -27,10 +27,6 @@ const HeroSection = () => {
           <h1 className="text-4xl md:text-6xl font-bold text-white mb-6">
             Find Your Perfect Wedding Vendors
           </h1>
-          <p className="text-xl text-white mb-8">
-            Discover the best wedding professionals to make your special day
-            unforgettable
-          </p>
         </motion.div>
 
         <motion.div
@@ -48,8 +44,15 @@ const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="mt-8 flex gap-4"
         >
-          <Button>Browse Vendors</Button>
-          <Button variant="secondary">Get Inspired</Button>
+          <Button className="shadow shadow-black bg-white">
+            Browse Vendors
+          </Button>
+          <Button
+            variant="secondary"
+            className="shadow shadow-black bg-pink-600"
+          >
+            Get Inspired
+          </Button>
         </motion.div>
       </div>
     </section>

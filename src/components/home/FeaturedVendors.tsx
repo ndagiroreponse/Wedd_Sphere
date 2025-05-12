@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { VendorCard } from "@/components/vendors/VendorCard";
 import { Vendor } from "@/types/vendor";
-import { apiFetch } from "@/lib/api";
 
 export default function FeaturedVendors() {
   const [vendors, setVendors] = useState<Vendor[]>([]);
@@ -12,10 +11,10 @@ export default function FeaturedVendors() {
   useEffect(() => {
     const fetchFeaturedVendors = async () => {
       setLoading(true);
-      const response = await apiFetch<Vendor[]>("vendors/featured");
-      if (response.success && response.data) {
-        setVendors(response.data);
-      }
+      const response = await fetch("/api/customer/vendors/featured");
+      if (!response.ok) throw new Error("Failed to fetch vendors");
+      const { data } = await response.json();
+      setVendors(Array.isArray(data) ? data : []);
       setLoading(false);
     };
 

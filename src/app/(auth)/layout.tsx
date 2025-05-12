@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./auth.css";
 import { ToastProvider } from "@/components/toast-provider";
+import HydrationFix from "@/components/HydrationFix";
 
 export const metadata: Metadata = {
   title: "Wedding Vendor Marketplace | Authentication",
@@ -16,7 +17,9 @@ export default function AuthLayout({
     <html lang="en">
       <body>
         <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50  overflow-hidden">
-          <ToastProvider>{children}</ToastProvider>
+          <ToastProvider>
+            <HydrationFix>{children}</HydrationFix>
+          </ToastProvider>
         </div>
       </body>
     </html>

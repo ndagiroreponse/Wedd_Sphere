@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { SearchIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
 
 interface SearchBarProps {
   placeholder?: string;
@@ -15,6 +16,20 @@ export default function SearchBar({
   className,
   onSearch,
 }: SearchBarProps) {
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
+
+  if (!isMounted) {
+    return (
+      <div className={cn("relative w-full", className)}>
+        <div className="w-full pl-12 pr-4 py-3 rounded-full border border-gray-300 bg-gray-100 h-[48px]" />
+      </div>
+    );
+  }
+
   return (
     <motion.div
       initial={{ opacity: 0 }}

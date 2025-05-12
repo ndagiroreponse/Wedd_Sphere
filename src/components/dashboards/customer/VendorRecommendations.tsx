@@ -19,13 +19,14 @@ const VendorRecommendations = () => {
         const response = await fetch("/api/customer/vendors/featured");
         if (!response.ok) throw new Error("Failed to fetch vendors");
         const { data } = await response.json();
-        setVendors(data);
+        setVendors(Array.isArray(data) ? data : []);
       } catch (error) {
         toast({
           message:
             error instanceof Error ? error.message : "Failed to load vendors",
           type: "error",
         });
+        setVendors([]);
       } finally {
         setLoading(false);
       }
@@ -33,6 +34,21 @@ const VendorRecommendations = () => {
 
     fetchFeaturedVendors();
   }, [toast]);
+
+  if (loading) {
+    return (
+      <Card title="Vendor Recommendations" icon={<Star className="h-5 w-5" />}>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[1, 2, 3].map((id) => (
+            <div
+              key={id}
+              className="h-64 bg-gray-100 rounded-lg animate-pulse"
+            ></div>
+          ))}
+        </div>
+      </Card>
+    );
+  }
 
   return (
     <Card title="Vendor Recommendations" icon={<Star className="h-5 w-5" />}>

@@ -1,4 +1,3 @@
-// src/app/api/customer/messages/realtime/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import { pusherServer } from "@/lib/pusher";
