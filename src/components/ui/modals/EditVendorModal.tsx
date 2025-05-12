@@ -147,7 +147,6 @@ export function EditVendorModal({
                     <MultiSelect
                       options={categoryOptions}
                       value={field.value}
-                      onChange={field.onChange}
                       onValueChange={field.onChange}
                       placeholder="Select categories"
                     />

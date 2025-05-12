@@ -6,9 +6,9 @@ import { Prisma, Role } from "@prisma/client";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
+  const id = (await params).id;
   const token = await getToken({ req });
 
   if (!token || token.role !== "ADMIN") {
@@ -21,16 +21,6 @@ export async function GET(
   try {
     const user = await prisma.user.findUnique({
       where: { id },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        phone: true,
-        role: true,
-        createdAt: true,
-        vendorProfile: true,
-        customerProfile: true,
-      },
     });
 
     if (!user) {
@@ -50,7 +40,7 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -62,7 +52,7 @@ export async function PUT(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
     const formData = await req.formData();
 
     const body = {
@@ -153,9 +143,9 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
+  const id = (await params).id;
   const token = await getToken({ req });
 
   if (!token || token.role !== "ADMIN") {

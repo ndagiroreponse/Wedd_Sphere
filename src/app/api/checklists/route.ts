@@ -16,13 +16,6 @@ export async function GET(req: NextRequest) {
   try {
     const checklists = await prisma.checklist.findMany({
       where: { customerId: token.id },
-      include: {
-        items: {
-          include: {
-            vendor: true,
-          },
-        },
-      },
       orderBy: {
         createdAt: "desc",
       },
@@ -58,9 +51,6 @@ export async function POST(req: NextRequest) {
         items: {
           create: validatedData.items,
         },
-      },
-      include: {
-        items: true,
       },
     });
 

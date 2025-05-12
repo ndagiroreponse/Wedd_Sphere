@@ -19,16 +19,6 @@ export async function GET(req: NextRequest) {
         OR: [{ senderId: token.id }, { receiverId: token.id }],
       },
       distinct: ["bookingId"],
-      include: {
-        sender: true,
-        receiver: true,
-        booking: {
-          include: {
-            service: true,
-            user: true,
-          },
-        },
-      },
       orderBy: { createdAt: "desc" },
     });
 
@@ -59,10 +49,6 @@ export async function POST(req: NextRequest) {
         receiverId,
         bookingId,
         content,
-      },
-      include: {
-        sender: true,
-        receiver: true,
       },
     });
 

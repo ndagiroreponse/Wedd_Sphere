@@ -4,7 +4,7 @@ import prisma from "../../../../../prisma/client";
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -16,7 +16,7 @@ export async function DELETE(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const favorite = await prisma.favorite.findUnique({
       where: { id: id },

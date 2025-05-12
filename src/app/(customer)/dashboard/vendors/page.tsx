@@ -1,5 +1,6 @@
 import { VendorSearchComponent } from "@/components/dashboards/customer/VendorSearchComponent";
 import { Metadata } from "next";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Find Vendors | Wedding Marketplace",
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function FindVendorsPage() {
-  return <VendorSearchComponent />;
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <VendorSearchComponent />
+    </Suspense>
+  );
 }

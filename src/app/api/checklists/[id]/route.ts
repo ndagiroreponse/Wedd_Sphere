@@ -5,7 +5,7 @@ import { checklistSchema } from "../../../../../validations/checklist.schema";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -17,17 +17,10 @@ export async function GET(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const checklist = await prisma.checklist.findUnique({
       where: { id: id },
-      include: {
-        items: {
-          include: {
-            vendor: true,
-          },
-        },
-      },
     });
 
     if (!checklist) {
@@ -54,7 +47,7 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -66,7 +59,7 @@ export async function PUT(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const body = await req.json();
     const validatedData = checklistSchema.parse(body);
@@ -96,9 +89,6 @@ export async function PUT(
         dueDate: validatedData.dueDate,
         isCompleted: validatedData.isCompleted,
       },
-      include: {
-        items: true,
-      },
     });
 
     return NextResponse.json({ success: true, data: updatedChecklist });
@@ -111,7 +101,7 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -123,7 +113,7 @@ export async function DELETE(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const checklist = await prisma.checklist.findUnique({
       where: { id: id },

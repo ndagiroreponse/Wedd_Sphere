@@ -152,16 +152,6 @@ export async function GET() {
       orderBy: {
         rating: "desc",
       },
-      select: {
-        businessName: true,
-        rating: true,
-        reviewCount: true,
-        bookings: {
-          select: {
-            id: true,
-          },
-        },
-      },
     });
 
     return NextResponse.json({

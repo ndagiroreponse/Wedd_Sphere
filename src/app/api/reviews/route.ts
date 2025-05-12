@@ -20,13 +20,6 @@ export async function POST(req: NextRequest) {
     // Check if booking exists and is completed
     const booking = await prisma.booking.findUnique({
       where: { id: validatedData.bookingId },
-      include: {
-        customer: {
-          include: {
-            user: true,
-          },
-        },
-      },
     });
 
     if (!booking) {
@@ -53,17 +46,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    // Check if review already exists for this booking
-    const existingReview = await prisma.review.findUnique({
-      where: { bookingId: validatedData.bookingId },
-    });
-
-    if (existingReview) {
-      return NextResponse.json(
-        { success: false, message: "Review already exists for this booking" },
-        { status: 400 }
-      );
-    }
+    // TODO: Check if review already exists for this booking
 
     const review = await prisma.review.create({
       data: {
@@ -84,7 +67,7 @@ export async function POST(req: NextRequest) {
         userId: booking.vendorId,
         type: "REVIEW_RECEIVED",
         title: "New Review Received",
-        message: `You have received a new review from ${booking.customer.user.name}`,
+        message: `You have received a new review from your customer`,
         referenceId: review.id,
       },
     });
@@ -105,7 +88,7 @@ async function updateVendorRating(vendorId: string) {
   const totalRating = reviews.reduce((sum, review) => sum + review.rating, 0);
   const averageRating = totalRating / reviews.length;
 
-  await prisma.vendor.update({
+  await prisma.user.update({
     where: { id: vendorId },
     data: {
       rating: averageRating,

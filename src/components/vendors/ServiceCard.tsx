@@ -1,5 +1,19 @@
 import React from "react";
-import { Service } from "@/types/service";
+
+interface Service {
+  id: string;
+  name: string;
+  description?: string;
+  duration: number;
+  price: number;
+  isFavorite?: boolean;
+  isBooked?: boolean;
+  vendorId: string;
+  minGuests?: number;
+  maxGuests?: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
 
 interface ServiceCardProps {
   service: Service;

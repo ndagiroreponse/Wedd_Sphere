@@ -4,7 +4,7 @@ import prisma from "../../../../../prisma/client";
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -16,7 +16,7 @@ export async function PATCH(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const notification = await prisma.notification.findUnique({
       where: { id: id },

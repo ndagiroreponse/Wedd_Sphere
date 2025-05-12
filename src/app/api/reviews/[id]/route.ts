@@ -5,7 +5,7 @@ import { reviewSchema } from "../../../../../validations/review.schema";
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -17,20 +17,13 @@ export async function PUT(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const body = await req.json();
     const validatedData = reviewSchema.parse(body);
 
     const review = await prisma.review.findUnique({
       where: { id: id },
-      include: {
-        booking: {
-          include: {
-            user: true,
-          },
-        },
-      },
     });
 
     if (!review) {
@@ -41,7 +34,7 @@ export async function PUT(
     }
 
     // Only the original reviewer or admin can update the review
-    if (review.booking?.customerId !== token.id && token.role !== "ADMIN") {
+    if (review.customerId !== token.id && token.role !== "ADMIN") {
       return NextResponse.json(
         { success: false, message: "Forbidden" },
         { status: 403 }
@@ -69,7 +62,7 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -81,17 +74,10 @@ export async function DELETE(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const review = await prisma.review.findUnique({
       where: { id: id },
-      include: {
-        booking: {
-          include: {
-            user: true,
-          },
-        },
-      },
     });
 
     if (!review) {
@@ -102,7 +88,7 @@ export async function DELETE(
     }
 
     // Only the original reviewer or admin can delete the review
-    if (review.booking?.customerId !== token.id && token.role !== "ADMIN") {
+    if (review.customerId !== token.id && token.role !== "ADMIN") {
       return NextResponse.json(
         { success: false, message: "Forbidden" },
         { status: 403 }

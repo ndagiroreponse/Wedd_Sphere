@@ -27,23 +27,17 @@ export async function POST(req: NextRequest) {
     // Update the vendor's average rating
     const vendor = await prisma.user.findUnique({
       where: { id: vendorId },
-      include: {
-        reviews: true,
-      },
     });
 
     if (vendor) {
-      const totalRating = vendor.reviews.reduce(
-        (acc, review) => acc + review.rating,
-        0
-      );
-      const averageRating = totalRating / vendor.reviews.length;
+      const totalRating = vendor.rating;
+      const averageRating = totalRating / vendor.reviewCount;
 
       await prisma.user.update({
         where: { id: vendorId },
         data: {
           rating: averageRating,
-          reviewCount: vendor.reviews.length,
+          reviewCount: vendor.reviewCount,
           reviews: { connect: { id: review.id } },
         },
       });

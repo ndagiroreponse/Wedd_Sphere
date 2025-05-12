@@ -42,13 +42,6 @@ export async function GET(req: NextRequest) {
         where,
         skip,
         take: limit,
-        include: {
-          services: true,
-          reviews: true,
-          location: true,
-          bookings: true,
-          socialLinks: true,
-        },
         orderBy: {
           createdAt: "desc",
         },

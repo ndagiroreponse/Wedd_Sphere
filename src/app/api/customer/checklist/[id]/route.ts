@@ -4,7 +4,7 @@ import prisma from "../../../../../../prisma/client";
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -16,7 +16,7 @@ export async function DELETE(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     // Verify the item belongs to the customer's checklist
     const checklist = await prisma.checklist.findFirst({
@@ -47,7 +47,7 @@ export async function DELETE(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -59,7 +59,7 @@ export async function PUT(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const body = await req.json();
 
@@ -85,9 +85,6 @@ export async function PUT(
             ? body.isCompleted
             : checklist.isCompleted,
         dueDate: body.dueDate ? new Date(body.dueDate) : checklist.dueDate,
-      },
-      include: {
-        items: true,
       },
     });
 

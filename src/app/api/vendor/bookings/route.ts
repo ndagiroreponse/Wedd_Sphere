@@ -30,10 +30,6 @@ export async function GET(req: NextRequest) {
         where,
         skip,
         take: limit,
-        include: {
-          service: true,
-          user: true,
-        },
         orderBy: { date: "asc" },
       }),
       prisma.booking.count({ where }),

@@ -5,10 +5,10 @@ import { Prisma } from "@prisma/client";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
-  const { id } = await params;
+  const id = (await params).id;
 
   if (!token || token.role !== "ADMIN") {
     return NextResponse.json(
@@ -22,13 +22,6 @@ export async function GET(
       where: {
         id: id,
         role: "VENDOR",
-      },
-      include: {
-        services: true,
-        reviews: true,
-        location: true,
-        bookings: true,
-        socialLinks: true,
       },
     });
 
@@ -49,10 +42,10 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
-  const { id } = await params;
+  const id = (await params).id;
 
   if (!token || token.role !== "ADMIN") {
     return NextResponse.json(
@@ -94,10 +87,10 @@ export async function PATCH(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
-  const { id } = await params;
+  const id = (await params).id;
 
   if (!token || token.role !== "ADMIN") {
     return NextResponse.json(

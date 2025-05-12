@@ -45,8 +45,8 @@ export async function POST(req: NextRequest) {
     const validatedData = serviceSchema.parse(body);
 
     // Check if vendor exists
-    const vendor = await prisma.vendor.findUnique({
-      where: { userId: token.id },
+    const vendor = await prisma.user.findUnique({
+      where: { id: token.id },
     });
 
     if (!vendor) {
@@ -66,6 +66,7 @@ export async function POST(req: NextRequest) {
         minGuests: validatedData.minGuests,
         maxGuests: validatedData.maxGuests,
         isPopular: validatedData.isPopular,
+        category: "OTHER",
       },
     });
 

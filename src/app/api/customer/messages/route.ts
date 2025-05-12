@@ -38,15 +38,6 @@ export async function GET(req: NextRequest) {
         where,
         skip,
         take: limit,
-        include: {
-          sender: true,
-          receiver: true,
-          booking: {
-            include: {
-              service: true,
-            },
-          },
-        },
         orderBy: { createdAt: "desc" },
       }),
       prisma.message.count({ where }),
@@ -99,10 +90,6 @@ export async function POST(req: NextRequest) {
         receiverId,
         bookingId,
         content,
-      },
-      include: {
-        sender: true,
-        receiver: true,
       },
     });
 

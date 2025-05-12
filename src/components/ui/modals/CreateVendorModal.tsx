@@ -144,7 +144,6 @@ export function CreateVendorModal({ onSuccess }: { onSuccess: () => void }) {
                     <MultiSelect
                       options={categoryOptions}
                       value={field.value}
-                      onChange={field.onChange}
                       onValueChange={field.onChange}
                       placeholder="Select categories"
                     />

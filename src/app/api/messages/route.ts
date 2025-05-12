@@ -50,10 +50,6 @@ export async function GET(req: NextRequest) {
       orderBy: {
         createdAt: "asc",
       },
-      include: {
-        sender: true,
-        receiver: true,
-      },
     });
 
     // Mark messages as read
@@ -97,10 +93,6 @@ export async function POST(req: NextRequest) {
         bookingId: validatedData.bookingId,
         content: validatedData.content,
       },
-      include: {
-        sender: true,
-        receiver: true,
-      },
     });
 
     // Create notification for receiver
@@ -109,7 +101,7 @@ export async function POST(req: NextRequest) {
         userId: validatedData.receiverId,
         type: "NEW_MESSAGE",
         title: "New Message",
-        message: `You have a new message from ${message.sender.name}`,
+        message: `You have a new message from ${token.name}`,
         referenceId: message.id,
       },
     });

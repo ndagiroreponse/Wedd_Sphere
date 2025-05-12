@@ -5,7 +5,7 @@ import prisma from "../../../../../../../prisma/client";
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -41,12 +41,11 @@ export async function POST(
         status = "PENDING";
     }
 
-    const { id } = await params;
+    const id = (await params).id;
 
     const booking = await prisma.booking.update({
       where: { id: id, vendorId: token.id },
       data: { status },
-      include: { user: true, service: true },
     });
 
     // TODO: Send notification to customer

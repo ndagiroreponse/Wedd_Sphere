@@ -38,9 +38,6 @@ export async function GET(req: NextRequest) {
         where,
         skip,
         take: limit,
-        include: {
-          vendor: true,
-        },
         orderBy: { createdAt: "desc" },
       }),
       prisma.review.count({ where }),
@@ -81,7 +78,6 @@ export async function POST(req: NextRequest) {
     const review = await prisma.review.update({
       where: { id: reviewId, vendorId: token.id },
       data: { response },
-      include: { vendor: true },
     });
 
     // TODO: Send notification to customer

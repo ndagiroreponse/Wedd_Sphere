@@ -6,23 +6,13 @@ import { Category } from "@prisma/client";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const vendor = await prisma.user.findUnique({
       where: { id: id },
-      include: {
-        services: true,
-        pricing: true,
-        location: true,
-        reviews: {
-          include: {
-            vendor: true,
-          },
-        },
-      },
     });
 
     if (!vendor) {
@@ -42,7 +32,7 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -54,7 +44,7 @@ export async function PUT(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const body = await req.json();
     const validatedData = vendorSchema.parse(body);
@@ -93,11 +83,6 @@ export async function PUT(
           },
         },
       },
-      include: {
-        services: true,
-        pricing: true,
-        location: true,
-      },
     });
 
     return NextResponse.json({ success: true, data: updatedVendor });
@@ -110,7 +95,7 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -122,7 +107,7 @@ export async function DELETE(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const vendor = await prisma.user.findUnique({
       where: { id: id },

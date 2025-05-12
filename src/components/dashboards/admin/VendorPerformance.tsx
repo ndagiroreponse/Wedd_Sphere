@@ -11,7 +11,7 @@ import {
 } from "recharts";
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/toast-provider";
-import { VendorWithRelations } from "@/types";
+import { Vendor } from "@/types/vendor";
 
 export function VendorPerformance() {
   const [data, setData] = useState<{ category: string; value: number }[]>([]);
@@ -28,22 +28,20 @@ export function VendorPerformance() {
         // Calculate average metrics for the radar chart
         const avgRating =
           data.vendorPerformance.reduce(
-            (sum: number, vendor: VendorWithRelations) =>
-              sum + (vendor.rating || 0),
+            (sum: number, vendor: Vendor) => sum + (vendor.rating || 0),
             0
           ) / data.vendorPerformance.length;
 
         const avgReviews =
           data.vendorPerformance.reduce(
-            (sum: number, vendor: VendorWithRelations) =>
-              sum + (vendor.reviewCount || 0),
+            (sum: number, vendor: Vendor) => sum + (vendor.reviewCount || 0),
             0
           ) / data.vendorPerformance.length;
 
         const avgBookings =
           data.vendorPerformance.reduce(
-            (sum: number, vendor: VendorWithRelations) =>
-              sum + (vendor.bookings?.length || 0),
+            (sum: number, vendor: Vendor) =>
+              sum + (vendor.services?.length || 0),
             0
           ) / data.vendorPerformance.length;
 

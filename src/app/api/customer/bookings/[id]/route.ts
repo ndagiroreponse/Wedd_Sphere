@@ -4,7 +4,7 @@ import prisma from "../../../../../../prisma/client";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -16,16 +16,10 @@ export async function GET(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const booking = await prisma.booking.findUnique({
       where: { id: id, customerId: token.id },
-      include: {
-        service: true,
-        user: true,
-        messages: true,
-        reviews: true,
-      },
     });
 
     if (!booking) {
@@ -45,7 +39,7 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -57,7 +51,7 @@ export async function PUT(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const body = await req.json();
 

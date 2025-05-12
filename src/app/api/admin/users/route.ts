@@ -32,17 +32,6 @@ export async function GET(req: NextRequest) {
         where,
         skip,
         take: limit,
-        select: {
-          id: true,
-          name: true,
-          email: true,
-          image: true,
-          phone: true,
-
-          interests: true,
-          role: true,
-          createdAt: true,
-        },
         orderBy: {
           createdAt: "desc",
         },

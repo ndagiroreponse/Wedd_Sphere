@@ -57,7 +57,7 @@ export async function PATCH(req: NextRequest) {
   try {
     // Mark all notifications as read
     await prisma.notification.updateMany({
-      where: { userId: token.id, isRead: false },
+      where: { id: token.id, isRead: false },
       data: { isRead: true },
     });
 

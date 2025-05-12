@@ -48,10 +48,6 @@ export async function GET(req: NextRequest) {
         where,
         skip,
         take: limit,
-        include: {
-          user: true,
-          service: true,
-        },
         orderBy: {
           date: "desc",
         },

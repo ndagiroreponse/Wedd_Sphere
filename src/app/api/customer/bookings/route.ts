@@ -30,18 +30,13 @@ export async function GET(req: NextRequest) {
         where,
         skip,
         take: limit,
-        include: {
-          service: true,
-          user: true,
-          reviews: true,
-        },
         orderBy: { date: "asc" },
       }),
       prisma.booking.count({ where }),
     ]);
 
     const budgets = await prisma.budget.findMany({
-      where: { userId: token.id },
+      where: { id: token.id },
     });
 
     const totalBudget = budgets.reduce((acc, budget) => acc + budget.amount, 0);
@@ -133,10 +128,6 @@ export async function POST(req: NextRequest) {
         notes,
         amount: service.price,
         status: "PENDING",
-      },
-      include: {
-        service: true,
-        user: true,
       },
     });
 

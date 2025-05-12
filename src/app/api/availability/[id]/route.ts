@@ -5,7 +5,7 @@ import { availabilitySchema } from "../../../../../validations/availability.sche
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -18,7 +18,7 @@ export async function PUT(
 
   try {
     const body = await req.json();
-    const { id } = await params;
+    const id = (await params).id;
 
     const validatedData = availabilitySchema.parse(body);
 
@@ -94,7 +94,7 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -106,7 +106,7 @@ export async function DELETE(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const availability = await prisma.availability.findUnique({
       where: { id: id },

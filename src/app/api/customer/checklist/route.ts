@@ -16,11 +16,6 @@ export async function GET(req: NextRequest) {
   try {
     const checklists = await prisma.checklist.findMany({
       where: { customerId: token.id },
-      include: {
-        items: {
-          orderBy: { createdAt: "asc" },
-        },
-      },
       orderBy: { createdAt: "desc" },
     });
 
@@ -82,7 +77,7 @@ export async function POST(req: NextRequest) {
             notes: item.notes || undefined,
             dueDate: item.dueDate ? new Date(item.dueDate) : undefined,
             category: item.category || undefined,
-            vendorId: item.vendor?.id || undefined,
+            vendorId: item.vendorId || undefined,
           })) || [],
       },
     };
@@ -92,10 +87,6 @@ export async function POST(req: NextRequest) {
     // Create checklist with nested items in one transaction
     const newChecklist = await prisma.checklist.create({
       data: checklistData,
-      include: {
-        items: true,
-        vendor: true,
-      },
     });
 
     console.log("Created checklist:", newChecklist);

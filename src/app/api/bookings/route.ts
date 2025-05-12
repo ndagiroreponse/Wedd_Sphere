@@ -50,19 +50,6 @@ export async function GET(req: NextRequest) {
         orderBy: {
           date: "asc",
         },
-        include: {
-          vendor: {
-            include: {
-              location: true,
-            },
-          },
-          service: true,
-          customer: {
-            include: {
-              user: true,
-            },
-          },
-        },
       }),
       prisma.booking.count({ where }),
     ]);
@@ -120,7 +107,7 @@ export async function POST(req: NextRequest) {
       const newBooking = await tx.booking.create({
         data: {
           vendorId: validatedData.vendorId,
-          customerId: validatedData.customerId,
+          customerId: validatedData.customerId || token.id,
           serviceId: validatedData.serviceId,
           date: validatedData.date,
           startTime: validatedData.startTime,
@@ -128,19 +115,6 @@ export async function POST(req: NextRequest) {
           guests: validatedData.guests,
           amount: validatedData.amount,
           notes: validatedData.notes,
-        },
-        include: {
-          vendor: {
-            include: {
-              user: true,
-            },
-          },
-          service: true,
-          customer: {
-            include: {
-              user: true,
-            },
-          },
         },
       });
 
@@ -153,10 +127,12 @@ export async function POST(req: NextRequest) {
       // Create notification for vendor
       await tx.notification.create({
         data: {
-          userId: newBooking.vendor.userId,
+          userId: token.id,
           type: "BOOKING_REQUEST",
           title: "New Booking Request",
-          message: `You have a new booking request from ${newBooking.customer.user.name}`,
+          message: `You have a new booking request from ${
+            token.name || "your customer"
+          }`,
           referenceId: newBooking.id,
         },
       });

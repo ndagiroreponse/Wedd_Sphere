@@ -4,7 +4,7 @@ import prisma from "../../../../../../prisma/client";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -16,7 +16,7 @@ export async function GET(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const messages = await prisma.message.findMany({
       where: {
@@ -32,10 +32,6 @@ export async function GET(
         ],
       },
       orderBy: { createdAt: "asc" },
-      include: {
-        sender: true,
-        receiver: true,
-      },
     });
 
     // Mark messages as read

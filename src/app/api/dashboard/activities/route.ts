@@ -1,7 +1,16 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import prisma from "../../../../../prisma/client";
+import { getToken } from "next-auth/jwt";
 
-export async function GET() {
+export async function GET(req: NextRequest) {
+  const token = await getToken({ req });
+
+  if (!token) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
   try {
     // Get activities from the last 7 days
     const thirtyDaysAgo = new Date();
@@ -93,12 +102,11 @@ export async function GET() {
         id: true,
         rating: true,
         createdAt: true,
-        user: true,
       },
     });
 
     // Format activities for frontend display
-    const formatActivities = [
+    let formatActivities = await Promise.all([
       ...recentUsers.map((user) => ({
         id: user.id,
         type: "registration",
@@ -123,18 +131,39 @@ export async function GET() {
         time: message.createdAt,
         category: "message",
       })),
-      ...recentReviews.map((review) => ({
-        id: review.id,
-        type: "review",
-        title: `New ${review.rating}-star review`,
-        user: `${review.user.name} reviewed ${review.user.businessName}`,
-        time: review.createdAt,
-        category: "review",
-      })),
-    ]
-      .sort((a, b) => new Date(b.time).getTime() - new Date(a.time).getTime())
-      .slice(0, 10); // Return only the 10 most recent activities
+      ...recentReviews.map(async (review) => {
+        const user = await prisma.user.findUnique({
+          where: { id: token.id },
+          select: { name: true, businessName: true },
+        });
 
+        if (!user) {
+          return null;
+        }
+
+        return {
+          id: review.id,
+          type: "review",
+          title: `New ${review.rating}-star review`,
+          user: `${user.name || "One User"} reviewed ${
+            user.businessName || "One Business"
+          }`,
+          time: review.createdAt,
+          category: "review",
+        };
+      }),
+    ]);
+
+    formatActivities = formatActivities.filter(Boolean); // remove null values
+
+    formatActivities.sort((a, b) => {
+      if (b === null || b === undefined || a === null || a === undefined) {
+        return -1; // or some other default value
+      }
+      return new Date(b.time).getTime() - new Date(a.time).getTime();
+    });
+
+    formatActivities = formatActivities.slice(0, 10); // Return only the 10 most recent activities
     return NextResponse.json({
       activities: formatActivities,
     });

@@ -5,7 +5,7 @@ import { NotificationType } from "@prisma/client";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -17,15 +17,10 @@ export async function GET(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const booking = await prisma.booking.findUnique({
       where: { id: id },
-      include: {
-        user: true,
-        service: true,
-        reviews: true,
-      },
     });
 
     if (!booking) {
@@ -36,11 +31,7 @@ export async function GET(
     }
 
     // Check if user is authorized to view this booking
-    if (
-      booking.customerId !== token.id &&
-      booking.user.id !== token.id &&
-      token.role !== "ADMIN"
-    ) {
+    if (booking.customerId !== token.id && token.role !== "ADMIN") {
       return NextResponse.json(
         { success: false, message: "Forbidden" },
         { status: 403 }
@@ -57,7 +48,7 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -69,16 +60,13 @@ export async function PUT(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const body = await req.json();
     const { status } = body;
 
     const booking = await prisma.booking.findUnique({
       where: { id: id },
-      include: {
-        user: true,
-      },
     });
 
     if (!booking) {
@@ -90,7 +78,7 @@ export async function PUT(
 
     // Check if user is authorized to update this booking
     if (
-      booking.user.id !== token.id &&
+      booking.customerId !== token.id &&
       token.role !== "ADMIN" &&
       !(booking.customerId === token.id && status === "CANCELLED")
     ) {
@@ -103,20 +91,17 @@ export async function PUT(
     const updatedBooking = await prisma.booking.update({
       where: { id: id },
       data: { status },
-      include: {
-        user: true,
-      },
     });
 
     // Create notification for the other party
     if (token.role === "VENDOR" || token.role === "ADMIN") {
       await prisma.notification.create({
         data: {
-          userId: updatedBooking.user.id,
+          userId: updatedBooking.customerId,
           type: `BOOKING_${status}` as unknown as NotificationType,
           title: `Booking ${status.toLowerCase()}`,
           message: `Your booking with ${
-            updatedBooking.user.businessName
+            updatedBooking.guests || "customer(s)"
           } has been ${status.toLowerCase()}`,
           referenceId: updatedBooking.id,
         },
@@ -124,11 +109,11 @@ export async function PUT(
     } else {
       await prisma.notification.create({
         data: {
-          userId: updatedBooking.user.id,
+          userId: updatedBooking.customerId,
           type: `BOOKING_${status}` as unknown as NotificationType,
           title: `Booking ${status.toLowerCase()}`,
           message: `Booking with ${
-            updatedBooking.user.name
+            updatedBooking.guests || "customer(s)"
           } has been ${status.toLowerCase()}`,
           referenceId: updatedBooking.id,
         },

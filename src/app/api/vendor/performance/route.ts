@@ -15,10 +15,6 @@ export async function GET(req: NextRequest) {
   try {
     const bookings = await prisma.booking.findMany({
       where: { vendorId: token.id },
-      select: {
-        date: true,
-        amount: true,
-      },
     });
 
     const grouped = bookings.reduce((acc, booking) => {

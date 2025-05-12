@@ -4,7 +4,7 @@ import prisma from "../../../../../../../prisma/client";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -16,7 +16,7 @@ export async function GET(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const incident = await prisma.healthIncident.findUnique({
       where: { id: id },
@@ -43,7 +43,7 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -55,7 +55,7 @@ export async function PUT(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const body = await req.json();
 
@@ -83,7 +83,7 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -95,7 +95,7 @@ export async function DELETE(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const incident = await prisma.healthIncident.findUnique({
       where: { id: id },

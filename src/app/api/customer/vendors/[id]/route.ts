@@ -4,7 +4,7 @@ import prisma from "../../../../../../prisma/client";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
 
@@ -16,19 +16,10 @@ export async function GET(
   }
 
   try {
-    const { id } = await params;
+    const id = (await params).id;
 
     const vendor = await prisma.user.findUnique({
       where: { id: id, role: "VENDOR" },
-      include: {
-        services: true,
-        reviews: {
-          include: { vendor: true },
-          orderBy: { createdAt: "desc" },
-        },
-        location: true,
-        socialLinks: true,
-      },
     });
 
     if (!vendor) {

@@ -5,21 +5,6 @@ export async function GET() {
   try {
     const vendors = await prisma.user.findMany({
       where: { role: "VENDOR" },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        image: true,
-        businessName: true,
-        description: true,
-        categories: true,
-        rating: true,
-        reviewCount: true,
-        isVerified: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-      take: 50, // Limit for dropdown
       orderBy: { createdAt: "desc" },
     });
 

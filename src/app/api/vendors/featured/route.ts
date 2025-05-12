@@ -4,7 +4,7 @@ import prisma from "../../../../../prisma/client";
 export async function GET() {
   try {
     // Get all featured vendors only
-    const vendors = await prisma.vendor.findMany({
+    const vendors = await prisma.user.findMany({
       where: {
         isFeatured: true,
       },

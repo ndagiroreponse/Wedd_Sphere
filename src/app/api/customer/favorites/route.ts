@@ -25,9 +25,6 @@ export async function GET(req: NextRequest) {
           where: { customerId: token.id },
           skip,
           take: limit,
-          include: {
-            user: true,
-          },
           orderBy: { createdAt: "desc" },
         }),
         prisma.favorite.count({ where: { customerId: token.id } }),
@@ -37,7 +34,7 @@ export async function GET(req: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        data: favorites.map((f) => f.user),
+        data: favorites.map((f) => f.customerId),
         pagination: {
           page,
           limit,

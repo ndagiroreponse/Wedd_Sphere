@@ -12,14 +12,6 @@ export const checkBookingEligibility = async (vendorId: string) => {
 
   const vendor = await prisma.user.findUnique({
     where: { id: vendorId, role: "VENDOR", isActive: true },
-    include: {
-      availability: {
-        where: {
-          isBooked: false,
-          date: { gte: new Date() },
-        },
-      },
-    },
   });
 
   if (!vendor) {
@@ -27,5 +19,5 @@ export const checkBookingEligibility = async (vendorId: string) => {
   }
 
   // Check if vendor has availability
-  return vendor.availability.length > 0;
+  return vendor.isActive;
 };

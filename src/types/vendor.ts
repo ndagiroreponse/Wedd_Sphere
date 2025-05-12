@@ -55,8 +55,8 @@ export interface Vendor {
     updatedAt: Date;
   };
   pricing: Pricing[];
-  rating?: number | string | null;
-  reviewCount?: number;
+  rating: number;
+  reviewCount: number;
   reviews?: Review[];
   createdAt: Date;
   updatedAt: Date;

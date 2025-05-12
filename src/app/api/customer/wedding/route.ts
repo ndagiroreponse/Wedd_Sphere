@@ -16,16 +16,6 @@ export async function GET(req: NextRequest) {
     // Get the customer's wedding details
     const wedding = await prisma.wedding.findUnique({
       where: { customerId: token.id },
-      include: {
-        bookings: {
-          where: {
-            status: { in: ["PENDING", "CONFIRMED"] },
-          },
-          include: {
-            service: true,
-          },
-        },
-      },
     });
 
     if (!wedding) {
@@ -35,22 +25,9 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    // Calculate vendor completion status
-    const vendorStatus = {
-      venue: wedding.bookings.some((b) => b.service.category === "VENUE"),
-      catering: wedding.bookings.some((b) => b.service.category === "CATERER"),
-      photographer: wedding.bookings.some(
-        (b) => b.service.category === "PHOTOGRAPHER"
-      ),
-      attire: wedding.bookings.some((b) => b.service.category === "ATTIRE"),
-    };
-
     return NextResponse.json({
       success: true,
-      data: {
-        weddingDate: wedding.date,
-        vendorStatus,
-      },
+      data: wedding,
     });
   } catch (error) {
     if (error instanceof Error) {

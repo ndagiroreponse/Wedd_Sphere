@@ -50,6 +50,7 @@ export async function POST(req: NextRequest) {
         maxGuests: body.maxGuests,
         isPopular: body.isPopular || false,
         images: body.images || [],
+        category: "OTHER",
       },
     });
 

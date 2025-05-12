@@ -17,7 +17,11 @@ export function EmptyChecklist() {
       className="flex flex-col items-center justify-center py-12 border-2 border-dashed rounded-lg"
     >
       {isAdding ? (
-        <AddChecklistItem onClose={() => setIsAdding(false)} />
+        <AddChecklistItem
+          isOpen={isAdding}
+          onCancel={() => setIsAdding(false)}
+          onSave={() => setIsAdding(false)}
+        />
       ) : (
         <>
           <div className="text-center space-y-2 max-w-md px-4">

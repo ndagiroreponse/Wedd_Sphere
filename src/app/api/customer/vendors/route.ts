@@ -12,34 +12,6 @@ export async function GET(req: NextRequest) {
         role: "VENDOR",
       },
       take: limit,
-      select: {
-        id: true,
-        name: true,
-        businessName: true,
-        email: true,
-        image: true,
-        rating: true,
-        reviewCount: true,
-        description: true,
-        categories: true,
-        interests: true,
-        services: {
-          where: { isPopular: true },
-          take: 10,
-          select: {
-            id: true,
-            name: true,
-            price: true,
-            description: true,
-          },
-        },
-        location: {
-          select: {
-            city: true,
-            state: true,
-          },
-        },
-      },
       orderBy: [{ rating: "desc" }, { reviewCount: "desc" }],
     });
 
@@ -56,33 +28,6 @@ export async function GET(req: NextRequest) {
           id: { notIn: existingIds },
         },
         take: additionalCount,
-        select: {
-          id: true,
-          name: true,
-          businessName: true,
-          email: true,
-          image: true,
-          rating: true,
-          reviewCount: true,
-          description: true,
-          categories: true,
-          interests: true,
-          services: {
-            take: 10,
-            select: {
-              id: true,
-              name: true,
-              price: true,
-              description: true,
-            },
-          },
-          location: {
-            select: {
-              city: true,
-              state: true,
-            },
-          },
-        },
         orderBy: [{ rating: "desc" }, { reviewCount: "desc" }],
       });
 
@@ -94,13 +39,6 @@ export async function GET(req: NextRequest) {
     const reviews = await prisma.review.findMany({
       where: {
         vendorId: { in: vendorIds },
-      },
-      select: {
-        id: true,
-        vendorId: true,
-        rating: true,
-        comment: true,
-        createdAt: true,
       },
       orderBy: { createdAt: "desc" },
     });
