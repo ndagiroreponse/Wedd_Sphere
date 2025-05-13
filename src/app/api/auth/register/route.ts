@@ -9,7 +9,7 @@ export async function POST(request: Request) {
     const body = await request.json();
 
     // Validate input
-    if (!body.email || !body.password || !body.name) {
+    if (!body.email) {
       return NextResponse.json(
         { error: "Missing required fields" },
         { status: 400 }
@@ -34,10 +34,9 @@ export async function POST(request: Request) {
     // Create user
     const user = await prisma.user.create({
       data: {
-        name: body.name,
-        email: body.email,
+        ...body,
         password: hashedPassword,
-        role: body.role || "CUSTOMER",
+        role: body.role || "USER",
       },
     });
 
@@ -56,9 +55,13 @@ export async function POST(request: Request) {
     // Send verification email
     const transporter = nodemailer.createTransport({
       service: "gmail",
+      secure: true,
       auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASSWORD,
+        user: process.env.GOOGLE_EMAIL,
+        pass: process.env.GOOGLE_PASSWORD,
+      },
+      tls: {
+        rejectUnauthorized: false,
       },
     });
 
@@ -80,6 +83,7 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    console.log("Error creating user:", error);
     if (error instanceof Error) {
       return NextResponse.json({ message: error.message }, { status: 500 });
     }

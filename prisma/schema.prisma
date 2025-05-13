@@ -25,18 +25,19 @@ model Authenticator {
 }
 
 model User {
-  id            String    @id @default(auto()) @map("_id") @db.ObjectId
-  name          String?
-  email         String?   @unique
-  emailVerified DateTime?
-  image         String?
-  phone         String?   @unique
-  phoneVerified DateTime?
-  interests     String[]
-  password      String?
-  role          Role      @default(CUSTOMER)
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+  id                      String    @id @default(auto()) @map("_id") @db.ObjectId
+  name                    String?
+  email                   String?   @unique
+  emailVerified           DateTime?
+  image                   String?
+  phone                   String?
+  phoneVerified           DateTime?
+  interests               String[]
+  password                String?
+  notificationPreferences Json? // e.g., { "email": true, "sms": false }
+  role                    Role      @default(USER)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
 
   // Vendor-specific fields
   businessName  String?
@@ -47,18 +48,18 @@ model User {
   vendorProfile String?
   policies      String?
   testimonials  String?
-  isVerified    Boolean       @default(false)
-  isFeatured    Boolean       @default(false)
-  isApproved    Boolean       @default(false)
-  isBlocked     Boolean       @default(false)
-  isActive      Boolean       @default(true)
-  isOnline      Boolean       @default(false)
-  isAvailable   Boolean       @default(true)
-  isSubscribed  Boolean       @default(false)
-  isPremium     Boolean       @default(false)
+  isVerified    Boolean?      @default(false)
+  isFeatured    Boolean?      @default(false)
+  isApproved    Boolean?      @default(false)
+  isBlocked     Boolean?      @default(false)
+  isActive      Boolean?      @default(true)
+  isOnline      Boolean?      @default(false)
+  isAvailable   Boolean?      @default(true)
+  isSubscribed  Boolean?      @default(false)
+  isPremium     Boolean?      @default(false)
   status        VendorStatus?
-  rating        Float         @default(0)
-  reviewCount   Int           @default(0)
+  rating        Float?        @default(0)
+  reviewCount   Int?          @default(0)
 
   // Customer-specific fields
   weddingDate        DateTime?
@@ -93,6 +94,7 @@ model User {
 }
 
 enum Role {
+  USER
   CUSTOMER
   VENDOR
   ADMIN

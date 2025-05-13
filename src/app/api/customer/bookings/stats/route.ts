@@ -90,7 +90,6 @@ export async function GET() {
       }),
       prisma.user.count({
         where: {
-          role: "CUSTOMER",
           bookings: {
             some: {
               createdAt: {

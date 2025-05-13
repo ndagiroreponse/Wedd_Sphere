@@ -5,7 +5,7 @@ import { getToken } from "next-auth/jwt";
 export async function GET(req: NextRequest) {
   const token = await getToken({ req });
 
-  if (!token || token.role !== "CUSTOMER") {
+  if (!token) {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
       { status: 401 }
@@ -100,7 +100,6 @@ export async function GET(req: NextRequest) {
       }),
       prisma.user.count({
         where: {
-          role: "CUSTOMER",
           bookings: {
             some: {
               createdAt: {

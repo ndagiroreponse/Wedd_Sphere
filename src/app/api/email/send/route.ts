@@ -18,18 +18,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Email is required" }, { status: 400 });
     }
 
-    // Check if user already exists
-    const existingUser = await prisma.user.findUnique({
-      where: { email },
-    });
-
-    if (existingUser) {
-      return NextResponse.json(
-        { error: "Email already registered" },
-        { status: 409 }
-      );
-    }
-
     // Generate verification token
     const token = crypto.randomInt(100000, 999999).toString();
     const expiryTime = new Date();
@@ -38,6 +26,7 @@ export async function POST(req: NextRequest) {
     // Create email transporter
     const transporter = nodemailer.createTransport({
       service: "gmail",
+      secure: true,
       auth: {
         user: process.env.GOOGLE_EMAIL,
         pass: process.env.GOOGLE_PASSWORD,
@@ -46,6 +35,9 @@ export async function POST(req: NextRequest) {
         rejectUnauthorized: false,
       },
     });
+
+    // Verify connection configuration
+    await transporter.verify();
 
     // Wedding-themed email template
     const message = {
@@ -71,7 +63,9 @@ export async function POST(req: NextRequest) {
               <h1 style="color: #d4a373;">Wedding Marketplace</h1>
             </div>
             <div class="content">
-              <h2>Hello ${name || "Valued User"},</h2>
+              <h2>Welcome to Wedding Marketplace, ${
+                name?.split(" ")[0] || "Valued User"
+              },</h2>
               <p>Thank you for joining Wedding Marketplace! To complete your registration, please use the following verification code:</p>
               
               <div class="code">${token}</div>

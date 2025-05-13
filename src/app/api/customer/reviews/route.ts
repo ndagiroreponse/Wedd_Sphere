@@ -30,8 +30,10 @@ export async function POST(req: NextRequest) {
     });
 
     if (vendor) {
-      const totalRating = vendor.rating;
-      const averageRating = totalRating / vendor.reviewCount;
+      const totalRating = vendor.rating || 0;
+      const reviewCount = vendor.reviewCount ?? 0;
+
+      const averageRating = totalRating / reviewCount;
 
       await prisma.user.update({
         where: { id: vendorId },

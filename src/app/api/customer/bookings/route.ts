@@ -6,7 +6,7 @@ import { BookingStatus, Prisma } from "@prisma/client";
 export async function GET(req: NextRequest) {
   const token = await getToken({ req });
 
-  if (!token || token.role !== "CUSTOMER") {
+  if (!token) {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
       { status: 401 }
@@ -68,7 +68,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const token = await getToken({ req });
 
-  if (!token || token.role !== "CUSTOMER") {
+  if (!token) {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
       { status: 401 }

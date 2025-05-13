@@ -50,7 +50,6 @@ export async function GET() {
     const customerRegistrations = await prisma.user.groupBy({
       by: ["createdAt"],
       where: {
-        role: "CUSTOMER",
         createdAt: {
           gte: sixMonthsAgo,
         },

@@ -5,6 +5,7 @@ import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import { ToastProvider } from "@/components/toast-provider";
 import ClientOnly from "@/components/ClientOnly";
+import ClientRootLayout from "../ClientRootLayout";
 
 export const metadata: Metadata = {
   title: "Wedding Vendor Marketplace",
@@ -19,13 +20,15 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body suppressHydrationWarning>
-        <ClientOnly>
-          <Header />
-          <main>
-            <ToastProvider>{children}</ToastProvider>
-          </main>
-          <Footer />
-        </ClientOnly>
+        <ClientRootLayout>
+          <ClientOnly>
+            <Header />
+            <main>
+              <ToastProvider>{children}</ToastProvider>
+            </main>
+            <Footer />
+          </ClientOnly>
+        </ClientRootLayout>
       </body>
     </html>
   );

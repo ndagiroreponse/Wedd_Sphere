@@ -68,32 +68,34 @@ export function useChecklist() {
   // Filter checklist items
   const filteredChecklists = checklists.map((checklist) => ({
     ...checklist,
-    items: checklist.items.filter((item) => {
-      // Search filter
-      if (
-        filters.search &&
-        !item.title.toLowerCase().includes(filters.search.toLowerCase()) &&
-        !item.notes?.toLowerCase().includes(filters.search.toLowerCase())
-      ) {
-        return false;
-      }
+    items:
+      checklist.items &&
+      checklist.items.filter((item) => {
+        // Search filter
+        if (
+          filters.search &&
+          !item.title.toLowerCase().includes(filters.search.toLowerCase()) &&
+          !item.notes?.toLowerCase().includes(filters.search.toLowerCase())
+        ) {
+          return false;
+        }
 
-      // Status filter
-      if (filters.status === "completed" && !item.isCompleted) return false;
-      if (filters.status === "pending" && item.isCompleted) return false;
+        // Status filter
+        if (filters.status === "completed" && !item.isCompleted) return false;
+        if (filters.status === "pending" && item.isCompleted) return false;
 
-      // Priority filter
-      if (filters.priority !== "all" && item.priority !== filters.priority) {
-        return false;
-      }
+        // Priority filter
+        if (filters.priority !== "all" && item.priority !== filters.priority) {
+          return false;
+        }
 
-      // Category filter
-      if (filters.category !== "all" && item.category !== filters.category) {
-        return false;
-      }
+        // Category filter
+        if (filters.category !== "all" && item.category !== filters.category) {
+          return false;
+        }
 
-      return true;
-    }),
+        return true;
+      }),
   }));
 
   // Toggle completion status

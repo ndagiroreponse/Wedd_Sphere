@@ -15,8 +15,6 @@ export async function POST(req: NextRequest) {
   try {
     const body = await req.json();
 
-    console.log("Request body:", body);
-
     // Get the customer's checklist
     const checklist = await prisma.checklist.findFirst({
       where: { customerId: token.id },

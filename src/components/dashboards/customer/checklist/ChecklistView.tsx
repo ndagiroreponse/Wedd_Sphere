@@ -193,31 +193,34 @@ export function ChecklistView() {
 
                   <div className="flex items-center gap-2">
                     <span className="text-sm text-muted-foreground">
-                      {checklist.items.filter((i) => i.isCompleted).length} /{" "}
-                      {checklist.items.length} completed
+                      {checklist.items &&
+                        checklist.items.filter((i) => i.isCompleted)
+                          .length}{" "}
+                      / {checklist.items && checklist.items.length} completed
                     </span>
                   </div>
                 </div>
 
                 <div className="space-y-3">
-                  {checklist.items.length === 0 ? (
+                  {checklist.items && checklist.items.length === 0 ? (
                     <div className="text-center py-4 text-muted-foreground">
                       No tasks in this checklist
                     </div>
                   ) : (
                     <AnimatePresence>
-                      {checklist.items.map((item, index) => (
-                        <ChecklistItem
-                          key={item.id}
-                          checklist={checklist}
-                          item={item}
-                          index={index}
-                          onToggleComplete={toggleComplete}
-                          onUpdate={updateItem}
-                          onDelete={deleteItem}
-                          onAddItem={addItem}
-                        />
-                      ))}
+                      {checklist.items &&
+                        checklist.items.map((item, index) => (
+                          <ChecklistItem
+                            key={item.id}
+                            checklist={checklist}
+                            item={item}
+                            index={index}
+                            onToggleComplete={toggleComplete}
+                            onUpdate={updateItem}
+                            onDelete={deleteItem}
+                            onAddItem={addItem}
+                          />
+                        ))}
                     </AnimatePresence>
                   )}
                 </div>

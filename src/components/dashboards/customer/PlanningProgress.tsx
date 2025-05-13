@@ -41,11 +41,12 @@ const PlanningProgress = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Calculate progress
-  const progress = checklist?.items.length
-    ? (checklist.items.filter((item) => item.isCompleted).length /
-        checklist.items.length) *
-      100
-    : 0;
+  const progress =
+    checklist?.items && checklist?.items.length > 0
+      ? (checklist.items.filter((item) => item.isCompleted).length /
+          checklist.items.length) *
+        100
+      : 0;
 
   // Fetch checklist data
   const fetchChecklist = async () => {
@@ -263,14 +264,14 @@ const PlanningProgress = () => {
   return (
     <Card
       title={
-        <div className="flex items-center shadow rounded-lg p-4">
+        <div className="flex justify-between items-center shadow rounded-lg">
           <input
             type="text"
             value={checklist?.title || "Planning Progress"}
             onChange={(e) =>
               updateChecklistTitle(e.target.value, checklist!.id)
             }
-            className="bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded px-2 py-1"
+            className="bg-transparent border-none focus:ring-2 focus:ring-blue-500 rounded p-1"
           />
           <Edit className="h-4 w-4 ml-2 text-pink-600" />
         </div>
@@ -292,8 +293,11 @@ const PlanningProgress = () => {
       <div className="space-y-4">
         <div className="flex justify-between items-center">
           <p className="text-sm text-pink-600 font-semibold">
-            {checklist?.items.filter((item) => item.isCompleted).length || 0}/
-            {checklist?.items.length || 0} tasks completed
+            {(checklist?.items &&
+              checklist?.items.filter((item) => item.isCompleted).length) ||
+              0}
+            /{(checklist?.items && checklist?.items.length) || 0} tasks
+            completed
           </p>
           <p className="text-sm  font-semibold text-pink-600">
             {Math.round(progress)}%
@@ -304,47 +308,48 @@ const PlanningProgress = () => {
           className="h-2 bg-gray-100 dark:bg-gray-800"
         />
         <div className="space-y-2">
-          {checklist?.items.map((item) => (
-            <div
-              key={item.id}
-              className="flex items-center justify-between group"
-            >
-              <div className="flex items-center">
-                <input
-                  type="checkbox"
-                  checked={item.isCompleted}
-                  onChange={() => toggleTaskStatus(item.id, item.isCompleted)}
-                  className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
-                  disabled={updatingItemId === item.id}
-                />
-                <span
-                  className={`ml-2 text-sm ${
-                    item.isCompleted
-                      ? "text-gray-500 line-through"
-                      : "text-gray-900 dark:text-white"
-                  }`}
-                >
-                  {item.title}
-                </span>
+          {checklist?.items &&
+            checklist?.items.map((item) => (
+              <div
+                key={item.id}
+                className="flex items-center justify-between group"
+              >
+                <div className="flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={item.isCompleted}
+                    onChange={() => toggleTaskStatus(item.id, item.isCompleted)}
+                    className="h-4 w-4 rounded border-gray-300 text-indigo-600 focus:ring-indigo-500"
+                    disabled={updatingItemId === item.id}
+                  />
+                  <span
+                    className={`ml-2 text-sm ${
+                      item.isCompleted
+                        ? "text-gray-500 line-through"
+                        : "text-gray-900 dark:text-white"
+                    }`}
+                  >
+                    {item.title}
+                  </span>
+                </div>
+                <div className="flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                  <button
+                    onClick={() => openEditModal(item)}
+                    className="text-gray-400 hover:text-blue-500"
+                    disabled={updatingItemId === item.id}
+                  >
+                    <Edit className="h-4 w-4" />
+                  </button>
+                  <button
+                    onClick={() => handleDeleteTask(item.id)}
+                    className="text-gray-400 hover:text-red-500"
+                    disabled={updatingItemId === item.id}
+                  >
+                    <Trash className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
-              <div className="flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button
-                  onClick={() => openEditModal(item)}
-                  className="text-gray-400 hover:text-blue-500"
-                  disabled={updatingItemId === item.id}
-                >
-                  <Edit className="h-4 w-4" />
-                </button>
-                <button
-                  onClick={() => handleDeleteTask(item.id)}
-                  className="text-gray-400 hover:text-red-500"
-                  disabled={updatingItemId === item.id}
-                >
-                  <Trash className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-          ))}
+            ))}
         </div>
 
         {showAddForm ? (

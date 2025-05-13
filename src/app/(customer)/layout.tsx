@@ -19,20 +19,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="h-screen w-screen overflow-hidden">
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className="h-screen w-screen overflow-hidden"
+        suppressHydrationWarning
+      >
         <ClientRootLayout>
-          <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
-            <Sidebar role="customer" />
-            <div className="flex-1 flex flex-col overflow-hidden">
-              <CustomerHeader />
-              <main className="flex-1 overflow-y-auto p-4">
-                <ToastProvider>
-                  <HydrationFix>{children}</HydrationFix>
-                </ToastProvider>
-              </main>
+          <HydrationFix>
+            <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
+              <Sidebar role="customer" />
+              <div className="flex-1 flex flex-col overflow-hidden">
+                <CustomerHeader />
+                <main className="flex-1 overflow-y-auto p-4">
+                  <ToastProvider>{children}</ToastProvider>
+                </main>
+              </div>
             </div>
-          </div>
+          </HydrationFix>
         </ClientRootLayout>
       </body>
     </html>

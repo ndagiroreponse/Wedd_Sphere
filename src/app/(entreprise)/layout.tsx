@@ -18,8 +18,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="h-screen w-screen overflow-hidden">
+    <html lang="en" suppressHydrationWarning>
+      <body
+        className="h-screen w-screen overflow-hidden"
+        suppressHydrationWarning
+      >
         <ClientRootLayout>
           <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
             <Sidebar role="vendor" />

@@ -15,6 +15,7 @@ import { addToFavorites, removeFromFavorites } from "@/actions/favorites";
 import { referFriend } from "@/actions/referrals";
 import { checkBookingEligibility } from "@/actions/bookings";
 import { AnimatedBadges } from "../ui/AnimatedBadges";
+import { useSession } from "next-auth/react";
 
 interface VendorCardProps {
   vendor: Vendor;
@@ -27,6 +28,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
   showServices = false,
   showActions = true,
 }) => {
+  const { status } = useSession();
   const router = useRouter();
   const { toast } = useToast();
   const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
@@ -251,7 +253,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
             )}
           </div>
           <div className="grid lg:flex space-x-2 gap-1">
-            {showActions && (
+            {status === "authenticated" && showActions && (
               <>
                 <Button
                   variant="outline"

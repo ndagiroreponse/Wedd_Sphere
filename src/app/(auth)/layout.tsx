@@ -14,8 +14,8 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>
+    <html lang="en" suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <div className="min-h-screen bg-gradient-to-br from-purple-50 to-pink-50  overflow-hidden">
           <ToastProvider>
             <HydrationFix>{children}</HydrationFix>
