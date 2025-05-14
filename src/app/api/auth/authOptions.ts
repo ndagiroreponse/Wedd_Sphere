@@ -5,6 +5,8 @@ import bcrypt from "bcrypt";
 import { AuthOptions, Session } from "next-auth";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 
+
+
 const prisma = new PrismaClient();
 
 // Extend the Session type to include the 'id' and 'role' properties
