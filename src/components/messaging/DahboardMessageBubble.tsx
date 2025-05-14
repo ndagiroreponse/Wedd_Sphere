@@ -15,7 +15,7 @@ interface MessageBubbleProps {
   isRead: boolean;
 }
 
-export const MessageBubble = ({
+export const DahboardMessageBubble = ({
   content,
   isCurrentUser,
   timestamp,

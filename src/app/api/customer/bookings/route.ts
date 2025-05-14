@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import prisma from "../../../../../prisma/client";
 import { BookingStatus, Prisma } from "@prisma/client";
+import { createNotification } from "@/actions/notifications";
 
 export async function GET(req: NextRequest) {
   const token = await getToken({ req });
@@ -131,8 +132,13 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // TODO: Send notification to vendor
-
+    await createNotification(
+      vendorId,
+      "BOOKING_REQUEST",
+      "New Booking Request",
+      `You have a new booking request from ${token.name}.`,
+      booking.id
+    );
     return NextResponse.json({ success: true, data: booking }, { status: 201 });
   } catch (error) {
     if (error instanceof Error) {

@@ -83,8 +83,10 @@ model User {
   accounts         Account[]
   sessions         Session[]
   authenticators   Authenticator[]
-  messagesSent     Message[]       @relation("sender")
-  messagesReceived Message[]       @relation("receiver")
+  sentMessages     Message[]       @relation("sentMessages")
+  receivedMessages Message[]       @relation("receivedMessages")
+  conversations1   Conversation[]  @relation("conversations1")
+  conversations2   Conversation[]  @relation("conversations2")
   notifications    Notification[]  @relation("UserNotifications")
   paymentsMade     Payment[]       @relation("customerPayments")
   paymentsReceived Payment[]       @relation("vendorPayments")
@@ -353,17 +355,52 @@ model Favorite {
 }
 
 model Message {
-  id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  senderId   String   @db.ObjectId
-  sender     User     @relation(fields: [senderId], references: [id], name: "sender")
-  receiverId String   @db.ObjectId
-  receiver   User     @relation(fields: [receiverId], references: [id], name: "receiver")
-  bookingId  String?  @db.ObjectId
-  booking    Booking? @relation(fields: [bookingId], references: [id])
-  content    String
-  isRead     Boolean  @default(false)
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  id             String         @id @default(auto()) @map("_id") @db.ObjectId
+  sender         User           @relation("sentMessages", fields: [senderId], references: [id])
+  senderId       String         @db.ObjectId
+  receiver       User           @relation("receivedMessages", fields: [receiverId], references: [id])
+  receiverId     String         @db.ObjectId
+  content        String
+  conversationId String?        @db.ObjectId
+  Conversation   Conversation[]
+  booking        Booking?       @relation(fields: [bookingId], references: [id])
+  bookingId      String?        @db.ObjectId
+  attachments    String[]
+  emoji          String?
+  isRead         Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([bookingId])
+}
+
+model Conversation {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  user1         User     @relation("conversations1", fields: [user1Id], references: [id])
+  user1Id       String   @db.ObjectId
+  user2         User     @relation("conversations2", fields: [user2Id], references: [id])
+  user2Id       String   @db.ObjectId
+  lastMessage   Message? @relation(fields: [lastMessageId], references: [id])
+  lastMessageId String?  @db.ObjectId
+  unreadCount   Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([user1Id, user2Id])
+}
+
+enum NotificationType {
+  NEW_MESSAGE
+  BOOKING_REQUEST
+  BOOKING_UPDATE
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+  REVIEW_RECEIVED
+  PAYMENT_RECEIVED
+  REVIEW
+  SYSTEM
 }
 
 model Checklist {
@@ -414,20 +451,11 @@ model Notification {
   type        NotificationType
   title       String
   message     String
+  image       String?
   isRead      Boolean          @default(false)
   referenceId String?          @db.ObjectId
   createdAt   DateTime         @default(now())
   updatedAt   DateTime         @updatedAt
-}
-
-enum NotificationType {
-  BOOKING_REQUEST
-  BOOKING_CONFIRMED
-  BOOKING_CANCELLED
-  NEW_MESSAGE
-  REVIEW_RECEIVED
-  PAYMENT_RECEIVED
-  SYSTEM
 }
 
 model PlatformHealth {

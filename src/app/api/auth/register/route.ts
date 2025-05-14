@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import crypto from "crypto";
-import nodemailer from "nodemailer";
 import prisma from "../../../../../prisma/client";
+import { createNotification } from "@/actions/notifications";
 
 export async function POST(request: Request) {
   try {
@@ -40,43 +39,20 @@ export async function POST(request: Request) {
       },
     });
 
-    // Generate OTP
-    const otp = crypto.randomInt(100000, 999999).toString();
-    const expires = new Date(Date.now() + 15 * 60 * 1000); // 15 minutes
+    if (!user) {
+      return NextResponse.json(
+        { message: "User not created" },
+        { status: 500 }
+      );
+    }
 
-    await prisma.verificationToken.create({
-      data: {
-        identifier: user.email!,
-        token: otp,
-        expires,
-      },
-    });
-
-    // Send verification email
-    const transporter = nodemailer.createTransport({
-      service: "gmail",
-      secure: true,
-      auth: {
-        user: process.env.GOOGLE_EMAIL,
-        pass: process.env.GOOGLE_PASSWORD,
-      },
-      tls: {
-        rejectUnauthorized: false,
-      },
-    });
-
-    await transporter.sendMail({
-      from: process.env.EMAIL_FROM,
-      to: user.email!,
-      subject: "Verify your Wedding Vendor Marketplace account",
-      html: `
-        <div>
-          <h1>Welcome to Wedding Vendor Marketplace!</h1>
-          <p>Your verification code is: <strong>${otp}</strong></p>
-          <p>This code will expire in 15 minutes.</p>
-        </div>
-      `,
-    });
+    await createNotification(
+      user.id,
+      "NEW_MESSAGE",
+      "Welcome to Wedding Vendor Marketplace!",
+      `Welcome to Wedding Vendor Marketplace!`,
+      user.id
+    );
 
     return NextResponse.json(
       { message: "User created. Verification email sent.", userId: user.id },

@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import prisma from "../../../../prisma/client";
-import { Prisma } from "@prisma/client";
 import { messageSchema } from "../../../../validations/message.schema";
 
 export async function GET(req: NextRequest) {
@@ -16,55 +15,27 @@ export async function GET(req: NextRequest) {
 
   try {
     const { searchParams } = new URL(req.url);
-    const userId = searchParams.get("userId");
     const bookingId = searchParams.get("bookingId");
 
-    if (!userId && !bookingId) {
-      return NextResponse.json(
-        { success: false, message: "Either userId or bookingId is required" },
-        { status: 400 }
-      );
-    }
-
-    const where: Prisma.MessageWhereInput = {
-      OR: [{ senderId: token.id }, { receiverId: token.id }],
-    };
-
-    if (userId) {
-      where.AND = [
-        {
-          OR: [
-            { senderId: userId, receiverId: token.id },
-            { senderId: token.id, receiverId: userId },
-          ],
-        },
-      ];
-    }
-
-    if (bookingId) {
-      where.bookingId = bookingId;
-    }
-
     const messages = await prisma.message.findMany({
-      where,
-      orderBy: {
-        createdAt: "asc",
-      },
-    });
-
-    // Mark messages as read
-    await prisma.message.updateMany({
       where: {
-        ...where,
-        receiverId: token.id,
-        isRead: false,
+        OR: [{ senderId: token.id }, { receiverId: token.id }],
+        bookingId: bookingId || undefined,
       },
-      data: {
-        isRead: true,
+      include: {
+        sender: {
+          select: {
+            id: true,
+            name: true,
+            image: true,
+            role: true,
+          },
+        },
       },
+      orderBy: { createdAt: "asc" },
     });
 
-    return NextResponse.json({ success: true, data: messages });
+    return NextResponse.json({ data: messages });
   } catch (error) {
     if (error instanceof Error) {
       return NextResponse.json({ message: error.message }, { status: 500 });

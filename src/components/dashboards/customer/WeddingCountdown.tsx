@@ -105,7 +105,7 @@ const WeddingCountdown = () => {
               </div>
             )}
             {(!weddingData || error) && !loading && (
-              <div className="bg-white shadow shadow-amber-400 px-18 mt-2 rounded-lg overflow-hidden dark:bg-gray-800 p-6">
+              <div className="bg-white shadow shadow-amber-400 rounded-lg overflow-hidden dark:bg-gray-800 p-6">
                 <div className="text-center">
                   {error || "No wedding data found"}
                 </div>

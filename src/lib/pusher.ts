@@ -6,11 +6,16 @@ export const pusherServer = new PusherServer({
   key: process.env.NEXT_PUBLIC_PUSHER_PUBLISHABLE_KEY!,
   secret: process.env.PUSHER_SECRET_KEY!,
   cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+  useTLS: true,
 });
 
 export const pusherClient = new Pusher(
   process.env.NEXT_PUBLIC_PUSHER_PUBLISHABLE_KEY!,
   {
     cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
+    channelAuthorization: {
+      endpoint: "/api/pusher/auth",
+      transport: "ajax",
+    },
   }
 );

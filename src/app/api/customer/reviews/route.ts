@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import prisma from "../../../../../prisma/client";
+import { createNotification } from "@/actions/notifications";
 
 export async function POST(req: NextRequest) {
   const token = await getToken({ req });
@@ -44,6 +45,14 @@ export async function POST(req: NextRequest) {
         },
       });
     }
+
+    await createNotification(
+      vendorId,
+      "REVIEW",
+      "New Review",
+      `You received a new review from ${token.name}.`,
+      review.id
+    );
 
     return NextResponse.json({ success: true, data: review }, { status: 201 });
   } catch (error) {

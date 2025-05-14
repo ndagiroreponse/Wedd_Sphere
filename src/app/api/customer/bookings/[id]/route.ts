@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import prisma from "../../../../../../prisma/client";
+import { createNotification } from "@/actions/notifications";
 
 export async function GET(
   req: NextRequest,
@@ -60,7 +61,18 @@ export async function PUT(
       data: {
         status: body.status,
       },
+      select: {
+        user: true,
+      },
     });
+
+    await createNotification(
+      token.id,
+      "BOOKING_UPDATE",
+      "Booking Status Updated",
+      `Your booking with ${booking.user.name} has been ${body.status}.`,
+      id
+    );
 
     return NextResponse.json({ success: true, data: booking });
   } catch (error) {

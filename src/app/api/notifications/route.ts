@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import prisma from "../../../../prisma/client";
-import { NotificationType, Prisma } from "@prisma/client";
 
 export async function GET(req: NextRequest) {
   const token = await getToken({ req });
 
-  if (!token) {
+  if (!token?.id) {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
       { status: 401 }
@@ -14,40 +13,43 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    const { searchParams } = new URL(req.url);
-    const isRead = searchParams.get("isRead");
-    const type = searchParams.get("type");
-
-    const where: Prisma.NotificationWhereInput = { userId: token.id };
-
-    if (isRead) {
-      where.isRead = isRead === "true";
-    }
-
-    if (type) {
-      where.type = type as NotificationType;
-    }
-
     const notifications = await prisma.notification.findMany({
-      where,
+      where: {
+        userId: token.id,
+      },
       orderBy: {
         createdAt: "desc",
       },
-      take: 20,
+      take: 50, // Limit to 50 most recent notifications
     });
 
-    return NextResponse.json({ success: true, data: notifications });
+    const unreadCount = await prisma.notification.count({
+      where: {
+        userId: token.id,
+        isRead: false,
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        notifications,
+        unreadCount,
+      },
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      return NextResponse.json({ message: error.message }, { status: 500 });
-    }
+    console.error("Error fetching notifications:", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 }
+    );
   }
 }
 
 export async function PATCH(req: NextRequest) {
   const token = await getToken({ req });
 
-  if (!token) {
+  if (!token?.id) {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
       { status: 401 }
@@ -55,19 +57,24 @@ export async function PATCH(req: NextRequest) {
   }
 
   try {
-    // Mark all notifications as read
     await prisma.notification.updateMany({
-      where: { id: token.id, isRead: false },
+      where: {
+        userId: token.id,
+        isRead: false,
+      },
       data: { isRead: true },
     });
 
-    return NextResponse.json(
-      { success: true, message: "All notifications marked as read" },
-      { status: 200 }
-    );
+    return NextResponse.json({
+      success: true,
+      message: "All notifications marked as read",
+      data: { unreadCount: 0 },
+    });
   } catch (error) {
-    if (error instanceof Error) {
-      return NextResponse.json({ message: error.message }, { status: 500 });
-    }
+    console.error("Error marking notifications as read:", error);
+    return NextResponse.json(
+      { success: false, message: "Internal server error" },
+      { status: 500 }
+    );
   }
 }

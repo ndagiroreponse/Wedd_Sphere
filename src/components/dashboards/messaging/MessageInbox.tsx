@@ -2,21 +2,19 @@
 
 import { motion } from "framer-motion";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User } from "@prisma/client";
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/toast-provider";
 import { NutOff } from "lucide-react";
+import { Conversation } from "@/types/messaging";
 
-interface Conversation {
-  id: string;
-  user: User;
-  lastMessage: string;
-  unread: number;
-  timestamp: Date;
-}
-
-export function MessageInbox() {
-  const [conversations, setConversations] = useState<Conversation[]>([]);
+export function MessageInbox({
+  initialConversations,
+}: {
+  initialConversations: Conversation[];
+}) {
+  const [conversations, setConversations] = useState<Conversation[]>(
+    initialConversations || []
+  );
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
 

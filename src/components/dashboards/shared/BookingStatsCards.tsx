@@ -36,7 +36,7 @@ export function BookingStatsCards() {
           response = await fetch("/api/admin/bookings/stats");
         } else if (role === "VENDOR") {
           response = await fetch("/api/vendor/bookings/stats");
-        } else if (role === "CUSTOMER") {
+        } else if (role === "USER" || role === "CUSTOMER") {
           response = await fetch("/api/customer/bookings/stats");
         } else {
           throw new Error("Invalid role");

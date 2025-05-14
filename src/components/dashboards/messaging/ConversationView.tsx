@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageBubble } from "@/components/messaging/message-bubble";
+import { DahboardMessageBubble } from "@/components/messaging/DahboardMessageBubble";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Paperclip, Send } from "lucide-react";
@@ -130,7 +130,7 @@ export function ConversationView() {
           </div>
         )}
         {messages.map((message) => (
-          <MessageBubble
+          <DahboardMessageBubble
             key={message.id}
             content={message.content}
             isCurrentUser={message.sender.id === "current-user-id"} // You'll need to set this properly

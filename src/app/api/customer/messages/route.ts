@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import prisma from "../../../../../prisma/client";
 import { Prisma } from "@prisma/client";
+import { createNotification } from "@/actions/notifications";
 
 export async function GET(req: NextRequest) {
   const token = await getToken({ req });
@@ -93,8 +94,13 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // TODO: Send real-time notification to receiver
-
+    await createNotification(
+      receiverId,
+      "NEW_MESSAGE",
+      "New Message",
+      `You have a new message from ${token.name}`,
+      message.id
+    );
     return NextResponse.json({ success: true, data: message }, { status: 201 });
   } catch (error) {
     if (error instanceof Error) {

@@ -1,9 +1,16 @@
-import { FiBell, FiSearch, FiUser } from "react-icons/fi";
+"use client";
+
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { NotificationCenter } from "@/components/notifications/NotificationCenter";
+import { UserDropdown } from "./UserDropdown";
+import { FiSearch } from "react-icons/fi";
+import { useSession } from "next-auth/react";
 
 export function AdminHeader() {
+  const { data: session, status } = useSession();
+
   return (
-    <header className="bg-white dark:bg-gray-800 shadow-sm">
+    <header className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-10">
       <div className="flex items-center justify-between p-4">
         <div className="flex items-center space-x-4">
           <div className="relative">
@@ -11,21 +18,17 @@ export function AdminHeader() {
             <input
               type="text"
               placeholder="Search..."
-              className="pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 w-64"
             />
           </div>
         </div>
         <div className="flex items-center space-x-4">
-          <button className="p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700">
-            <FiBell className="w-5 h-5 text-gray-600 dark:text-gray-300" />
-          </button>
+          <NotificationCenter />
           <ThemeToggle />
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 rounded-full bg-blue-500 flex items-center justify-center text-white">
-              <FiUser className="w-4 h-4" />
-            </div>
-            <span className="font-medium">Admin</span>
-          </div>
+          <UserDropdown
+            userType="admin"
+            userImage={status === "authenticated" ? session.user.image : ""}
+          />
         </div>
       </div>
     </header>
