@@ -1,0 +1,143 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+import prisma from "../../../../../prisma/client";
+import { vendorSchema } from "../../../../../validations/vendor.schema";
+import { Category } from "@prisma/client";
+
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const id = (await params).id;
+
+    const vendor = await prisma.user.findUnique({
+      where: { id: id },
+    });
+
+    if (!vendor) {
+      return NextResponse.json(
+        { success: false, message: "Vendor not found" },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, data: vendor });
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
+  }
+}
+
+export async function PUT(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const token = await getToken({ req });
+
+  if (!token) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const id = (await params).id;
+
+    const body = await req.json();
+    const validatedData = vendorSchema.parse(body);
+
+    const vendor = await prisma.user.findUnique({
+      where: { id: id },
+    });
+
+    if (!vendor) {
+      return NextResponse.json(
+        { success: false, message: "Vendor not found" },
+        { status: 404 }
+      );
+    }
+
+    if (vendor.id !== token.id && token.role !== "ADMIN") {
+      return NextResponse.json(
+        { success: false, message: "Forbidden" },
+        { status: 403 }
+      );
+    }
+
+    const updatedVendor = await prisma.user.update({
+      where: { id: id },
+      data: {
+        businessName: validatedData.businessName,
+        description: validatedData.description,
+        categories: validatedData.categories as Category[],
+        location: {
+          update: {
+            address: validatedData.location?.address,
+            city: validatedData.location?.city,
+            state: validatedData.location?.state,
+            zipCode: validatedData.location?.zipCode,
+            country: validatedData.location?.country,
+          },
+        },
+      },
+    });
+
+    return NextResponse.json({ success: true, data: updatedVendor });
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
+  }
+}
+
+export async function DELETE(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  const token = await getToken({ req });
+
+  if (!token) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const id = (await params).id;
+
+    const vendor = await prisma.user.findUnique({
+      where: { id: id },
+    });
+
+    if (!vendor) {
+      return NextResponse.json(
+        { success: false, message: "Vendor not found" },
+        { status: 404 }
+      );
+    }
+
+    if (vendor.id !== token.id && token.role !== "ADMIN") {
+      return NextResponse.json(
+        { success: false, message: "Forbidden" },
+        { status: 403 }
+      );
+    }
+
+    await prisma.user.delete({
+      where: { id: id },
+    });
+
+    return NextResponse.json(
+      { success: true, message: "Vendor deleted successfully" },
+      { status: 200 }
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
+  }
+}

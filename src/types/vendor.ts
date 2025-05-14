@@ -1,13 +1,63 @@
 export interface Vendor {
   id: string;
   userId: string;
+  name: string;
+  email: string;
+  image?: string;
+  coverImage?: string;
+  phoneNumber?: string;
+  category?: Category;
+  interests: string[];
+  createdBy?: string;
+  status: string;
+  phone?: string;
+  website?: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  zip?: string;
+  latitude?: number;
+  longitude?: number;
+  profilePicture?: string;
+  coverPicture?: string;
+  socialLinks?: {
+    facebook?: string;
+    instagram?: string;
+    twitter?: string;
+    linkedin?: string;
+  };
+  verified?: boolean;
+  isFeatured?: boolean;
+  isFavorite?: boolean;
+  isBlocked?: boolean;
+  isPremium?: boolean;
+  isSubscribed?: boolean;
+  subscriptionPlan?: string;
+  subscriptionStartDate?: Date;
+  subscriptionEndDate?: Date;
   businessName: string;
-  category: Category;
-  description: string;
-  services: Service[];
+  categories?: Category[];
+  description?: string;
+  services?: Service[];
   gallery: string[];
+  location?: {
+    id: string;
+    address: string;
+    city: string;
+    state: string;
+    zipCode: string;
+    country: string;
+    latitude: number;
+    longitude: number;
+    locationType: string;
+    createdAt: Date;
+    updatedAt: Date;
+  };
   pricing: Pricing[];
-  reviews: Review[];
+  rating: number;
+  reviewCount: number;
+  reviews?: Review[];
   createdAt: Date;
   updatedAt: Date;
 }
@@ -22,14 +72,22 @@ export type Category =
   | "ENTERTAINMENT"
   | "DECOR"
   | "STATIONERY"
-  | "TRANSPORTATION";
+  | "TRANSPORTATION"
+  | "FLORAL"
+  | "COOKING"
+  | "DECORATION";
 
 interface Service {
   id: string;
   name: string;
-  description: string;
+  description?: string;
   duration: number;
   price: number;
+  isFavorite?: boolean;
+  isBooked?: boolean;
+  vendorId: string;
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 interface Pricing {
@@ -42,6 +100,7 @@ interface Pricing {
 interface Review {
   id: string;
   userId: string;
+  vendorId: string;
   rating: number;
   comment: string;
   createdAt: Date;

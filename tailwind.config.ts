@@ -1,9 +1,13 @@
+import {heroui} from '@heroui/theme';
 import type { Config } from "tailwindcss";
 import forms from "@tailwindcss/forms";
 import typography from "@tailwindcss/typography";
 
 export default {
-  content: ["./src/**/*.{js,ts,jsx,tsx}"],
+  content: [
+    "./src/**/*.{js,ts,jsx,tsx}",
+    "./node_modules/@heroui/theme/dist/components/spinner.js"
+  ],
   theme: {
     extend: {
       colors: {
@@ -33,5 +37,5 @@ export default {
       },
     },
   },
-  plugins: [forms, typography],
+  plugins: [forms,typography,heroui()],
 } satisfies Config;

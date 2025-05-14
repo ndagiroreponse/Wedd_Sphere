@@ -34,7 +34,7 @@ const Footer = () => {
     },
   ];
   return (
-    <footer className="bg-gray-900 text-white py-16">
+    <footer className="bg-gray-900 text-white py-16 px-2 md:px-5">
       <div className="container mx-auto grid grid-cols-4 gap-8">
         <div>
           <h3 className="text-xl font-bold mb-4">WeddingConnect</h3>
@@ -90,8 +90,8 @@ const Footer = () => {
               >
                 <Image
                   src={social.iconUrl}
-                  width={32}
-                  height={32}
+                  width={16}
+                  height={16}
                   alt={social.title}
                 />
               </a>

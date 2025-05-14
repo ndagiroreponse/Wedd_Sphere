@@ -1,0 +1,172 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import { IconType } from "react-icons";
+import {
+  FiHome,
+  FiUsers,
+  FiCalendar,
+  FiPieChart,
+  FiMessageSquare,
+  FiHeart,
+  FiCheckCircle,
+  FiStar,
+  FiSettings,
+} from "react-icons/fi";
+import { Expand, ListCollapseIcon } from "lucide-react";
+
+// Define link types
+interface SidebarLink {
+  href: string;
+  icon: IconType;
+  label: string;
+}
+
+// Icon mapping for different roles
+const iconMap: Record<string, IconType> = {
+  dashboard: FiHome,
+  users: FiUsers,
+  vendors: FiUsers,
+  bookings: FiCalendar,
+  reports: FiPieChart,
+  services: FiSettings,
+  messages: FiMessageSquare,
+  reviews: FiStar,
+  "find-vendors": FiUsers,
+  checklist: FiCheckCircle,
+  favorites: FiHeart,
+};
+
+// Sidebar component
+const Sidebar = ({
+  role = "customer",
+}: {
+  role?: "admin" | "vendor" | "customer";
+}) => {
+  const [isCollapsed, setIsCollapsed] = useState(false);
+  const pathname = usePathname();
+
+  // Define links based on role
+  const getLinks = (): SidebarLink[] => {
+    const baseLinks = {
+      admin: [
+        {
+          href: "/admin/dashboard",
+          icon: iconMap.dashboard,
+          label: "Dashboard",
+        },
+        { href: "/admin/users", icon: iconMap.users, label: "Users" },
+        { href: "/admin/vendors", icon: iconMap.vendors, label: "Vendors" },
+        { href: "/admin/bookings", icon: iconMap.bookings, label: "Bookings" },
+        { href: "/admin/reports", icon: iconMap.reports, label: "Reports" },
+      ],
+      vendor: [
+        {
+          href: "/vendor/dashboard",
+          icon: iconMap.dashboard,
+          label: "Dashboard",
+        },
+        { href: "/vendor/bookings", icon: iconMap.bookings, label: "Bookings" },
+        { href: "/vendor/services", icon: iconMap.services, label: "Services" },
+        { href: "/vendor/messages", icon: iconMap.messages, label: "Messages" },
+        { href: "/vendor/reviews", icon: iconMap.reviews, label: "Reviews" },
+      ],
+      customer: [
+        { href: "/dashboard", icon: iconMap.dashboard, label: "Dashboard" },
+        {
+          href: "/dashboard/vendors",
+          icon: iconMap["find-vendors"],
+          label: "Find Vendors",
+        },
+        {
+          href: "/dashboard/bookings",
+          icon: iconMap.bookings,
+          label: "My Bookings",
+        },
+        {
+          href: "/dashboard/checklist",
+          icon: iconMap.checklist,
+          label: "Checklist",
+        },
+        {
+          href: "/dashboard/favorites",
+          icon: iconMap.favorites,
+          label: "Favorites",
+        },
+      ],
+    };
+
+    return baseLinks[role] || baseLinks.customer;
+  };
+
+  const links = getLinks();
+
+  return (
+    <aside
+      className={`h-screen bg-white dark:bg-gray-800 shadow-md transition-all duration-300 ease-in-out ${
+        isCollapsed ? "w-20" : "w-64"
+      }`}
+    >
+      <div className="flex flex-col h-full">
+        {/* Toggle button */}
+        <button
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          className="p-4 text-gray-600 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+        >
+          {isCollapsed ? (
+            <Expand className="w-6 h-6 mx-auto" />
+          ) : (
+            <span className="flex items-center justify-between">
+              <span className="font-semibold">WeddingVendor</span>
+              <ListCollapseIcon className="w-6 h-6" />
+            </span>
+          )}
+        </button>
+
+        {/* Navigation links */}
+        <nav className="flex-1 overflow-y-auto">
+          <ul className="space-y-1 p-2">
+            {links.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href}>
+                  <motion.div
+                    whileHover={{ scale: isCollapsed ? 1.1 : 1.05 }}
+                    className={`flex items-center p-3 rounded-lg transition-colors ${
+                      pathname === link.href
+                        ? "bg-blue-100 dark:bg-blue-900 text-blue-600 dark:text-blue-300"
+                        : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    }`}
+                  >
+                    <link.icon
+                      className={`flex-shrink-0 ${
+                        isCollapsed ? "w-6 h-6 mx-auto" : "w-5 h-5"
+                      }`}
+                    />
+                    <AnimatePresence>
+                      {!isCollapsed && (
+                        <motion.span
+                          initial={{ opacity: 0, x: -20 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          exit={{ opacity: 0, x: -20 }}
+                          transition={{ duration: 0.2 }}
+                          className="ml-3"
+                        >
+                          {link.label}
+                        </motion.span>
+                      )}
+                    </AnimatePresence>
+                  </motion.div>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
+    </aside>
+  );
+};
+
+export default Sidebar;

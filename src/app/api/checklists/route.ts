@@ -1,0 +1,66 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+import prisma from "../../../../prisma/client";
+import { checklistSchema } from "../../../../validations/checklist.schema";
+
+export async function GET(req: NextRequest) {
+  const token = await getToken({ req });
+
+  if (!token) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const checklists = await prisma.checklist.findMany({
+      where: { customerId: token.id },
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    return NextResponse.json({ success: true, data: checklists });
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
+  }
+}
+
+export async function POST(req: NextRequest) {
+  const token = await getToken({ req });
+
+  if (!token) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
+
+  try {
+    const body = await req.json();
+    const validatedData = checklistSchema.parse(body);
+
+    const checklist = await prisma.checklist.create({
+      data: {
+        customerId: token.id,
+        title: validatedData.title,
+        dueDate: validatedData.dueDate,
+        items: {
+          create: validatedData.items,
+        },
+      },
+    });
+
+    return NextResponse.json(
+      { success: true, data: checklist },
+      { status: 201 }
+    );
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
+  }
+}
