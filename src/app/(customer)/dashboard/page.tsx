@@ -26,9 +26,9 @@ export default function DashboardPage() {
         </div>
         <div className="shadow shadow-black rounded-md">
           <PlanningProgress />
+          <BudgetTracker />
         </div>
       </div>
-      <BudgetTracker />
 
       <UpcomingBookings />
     </div>
