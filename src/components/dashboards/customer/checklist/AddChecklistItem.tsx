@@ -54,10 +54,12 @@ export function AddChecklistItem({
     onSave(
       {
         title: title.trim(),
+        notes: notes.trim() || undefined,
         dueDate: dueDate?.toISOString(),
         category: category || undefined,
+        vendorId: selectedVendor?.id || undefined,
       },
-      defaultChecklistId
+      defaultChecklistId || undefined
     );
 
     // Reset form

@@ -6,7 +6,7 @@ export async function GET() {
     // Get all featured vendors only
     const vendors = await prisma.user.findMany({
       where: {
-        isFeatured: true,
+        role: "VENDOR",
       },
     });
 

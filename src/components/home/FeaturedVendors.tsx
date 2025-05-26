@@ -11,9 +11,10 @@ export default function FeaturedVendors() {
   useEffect(() => {
     const fetchFeaturedVendors = async () => {
       setLoading(true);
-      const response = await fetch("/api/customer/vendors/featured");
+      const response = await fetch("/api/vendors/featured");
       if (!response.ok) throw new Error("Failed to fetch vendors");
       const { data } = await response.json();
+
       setVendors(Array.isArray(data) ? data : []);
       setLoading(false);
     };

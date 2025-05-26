@@ -251,6 +251,23 @@ const PlanningProgress = () => {
       const { data } = await response.json();
 
       console.log("New checklist item added:", data);
+
+      // Add new item to the checklist state
+      setChecklists((prev) =>
+        prev.map((checklist) => {
+          if (checklist.id === data.checklistId) {
+            return {
+              ...checklist,
+              items: [...checklist.items, data.item],
+            };
+          }
+          return checklist;
+        })
+      );
+      toast({
+        message: "Task item added successfully",
+        type: "success",
+      });
     } catch (error) {
       console.error("Error adding checklist item:", error);
       if (error instanceof Error) {

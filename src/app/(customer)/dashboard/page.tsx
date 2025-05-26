@@ -4,6 +4,8 @@ import PlanningProgress from "@/components/dashboards/customer/PlanningProgress"
 import VendorRecommendations from "@/components/dashboards/customer/VendorRecommendations";
 import UpcomingBookings from "@/components/dashboards/customer/UpcomingBookings";
 import BudgetTracker from "@/components/dashboards/customer/BudgetTracker";
+import { Suspense } from "react";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
   title: "My Wedding Dashboard | Wedding Vendor Marketplace",
@@ -19,18 +21,29 @@ export default function DashboardPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2">
-          <WeddingCountdown />
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <WeddingCountdown />
+          </Suspense>
           <div className="shadow shadow-black rounded-md">
-            <VendorRecommendations />
+            {" "}
+            <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+              <VendorRecommendations />
+            </Suspense>
           </div>
         </div>
         <div className="shadow shadow-black rounded-md">
-          <PlanningProgress />
-          <BudgetTracker />
+          {" "}
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <PlanningProgress />{" "}
+          </Suspense>{" "}
+          <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+            <BudgetTracker />
+          </Suspense>
         </div>
       </div>
-
-      <UpcomingBookings />
+      <Suspense fallback={<Skeleton className="h-80 w-full" />}>
+        <UpcomingBookings />
+      </Suspense>
     </div>
   );
 }

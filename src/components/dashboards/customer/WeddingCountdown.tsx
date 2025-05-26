@@ -26,17 +26,26 @@ const WeddingCountdown = () => {
   useEffect(() => {
     const fetchWeddingData = async () => {
       try {
-        const response = await fetch("/api/customer/wedding");
-        const data = await response.json();
+        //TODO: Replace with actual API call to fetch wedding data
 
-        if (data.success) {
-          setWeddingData(data.data);
-          calculateDaysLeft(new Date(data.data.weddingDate));
-        } else {
-          setError(data.message || "Failed to load wedding data");
-        }
+        console.log("Fetching wedding data...");
+
+        setWeddingData(null);
+        setError(null);
+        calculateDaysLeft(new Date());
+
+        // const response = await fetch("/api/customer/wedding");
+        // const data = await response.json();
+
+        // if (data.success) {
+        //   setWeddingData(data.data);
+        //   calculateDaysLeft(new Date(data.data.weddingDate));
+        // } else {
+        //   setError(data.message || "Failed to load wedding data");
+        // }
       } catch (err) {
         if (err instanceof Error) {
+          setError(err.message);
           toast({
             message: err.message,
             type: "error",

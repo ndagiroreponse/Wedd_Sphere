@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { IconType } from "react-icons";
 import {
@@ -17,6 +17,7 @@ import {
   FiSettings,
 } from "react-icons/fi";
 import { Expand, ListCollapseIcon } from "lucide-react";
+import { useSession } from "next-auth/react";
 
 // Define link types
 interface SidebarLink {
@@ -47,8 +48,33 @@ const Sidebar = ({
   role?: "admin" | "vendor" | "customer";
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isMounted, setIsMounted] = useState(false);
   const pathname = usePathname();
 
+  const { data: session, status } = useSession();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (status === "unauthenticated") {
+      //TODO: redirect to  or callback URL
+      console.log("User is unauthenticated, redirecting to login page");
+    } else if (status === "authenticated") {
+      switch (session.user?.role) {
+        case "ADMIN":
+          router.push("/admin/dashboard");
+          break;
+        case "VENDOR":
+          router.push("/vendor/dashboard");
+          break;
+        default:
+          router.push("/dashboard");
+      }
+    }
+  }, [status, session, router]);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
   // Define links based on role
   const getLinks = (): SidebarLink[] => {
     const baseLinks = {
@@ -103,7 +129,26 @@ const Sidebar = ({
   };
 
   const links = getLinks();
-
+  if (!isMounted) {
+    return (
+      <aside className="h-screen bg-white dark:bg-gray-800 shadow-md w-64">
+        <div className="flex flex-col h-full">
+          {/* Loading skeleton */}
+          <div className="p-4">
+            <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded animate-pulse" />
+          </div>
+          <nav className="flex-1 overflow-y-auto p-2 space-y-2">
+            {[...Array(5)].map((_, i) => (
+              <div
+                key={i}
+                className="h-10 bg-gray-200 dark:bg-gray-700 rounded-lg animate-pulse"
+              />
+            ))}
+          </nav>
+        </div>
+      </aside>
+    );
+  }
   return (
     <aside
       className={`h-screen bg-white dark:bg-gray-800 shadow-md transition-all duration-300 ease-in-out ${
