@@ -8,7 +8,7 @@ import FormInput from "@/components/auth/FormInput";
 import { Mail, Lock, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../ui/button";
-import { getSession, signIn } from "next-auth/react";
+import { getSession, signIn, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/components/toast-provider";
@@ -34,6 +34,19 @@ const LoginComponent = () => {
   } = useForm<FormData>({
     resolver: zodResolver(schema),
   });
+
+  const { data: session } = useSession();
+
+  let callbackUrl = "/login";
+  const role = session?.user?.role;
+
+  if (role === "ADMIN") {
+    callbackUrl = "/admin/dashboard";
+  } else if (role === "VENDOR") {
+    callbackUrl = "/vendor/dashboard";
+  } else {
+    callbackUrl = "/dashboard";
+  }
 
   const onSubmit = async (data: FormData) => {
     setLoading(true);
@@ -68,6 +81,8 @@ const LoginComponent = () => {
           router.push("/admin/dashboard");
         } else if (role === "VENDOR") {
           router.push("/vendor/dashboard");
+        } else if (role === "CUSTOMER" || role === "USER") {
+          router.push("/dashboard");
         } else {
           router.push("/dashboard");
         }
@@ -93,7 +108,7 @@ const LoginComponent = () => {
       });
 
       const result = await signIn("google", {
-        callbackUrl: "/dashboard",
+        callbackUrl: callbackUrl,
         redirect: false,
       });
 
