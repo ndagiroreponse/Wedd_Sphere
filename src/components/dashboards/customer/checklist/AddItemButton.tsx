@@ -15,7 +15,11 @@ export function AddItemButton() {
 
   const handleSave = async (item: AddParentChecklist) => {
     try {
-      await addParentChecklist(item);
+      const res = await addParentChecklist(item);
+      if (!res) {
+        throw new Error("Failed to add new item");
+      }
+
       toast({
         message: "Item added successfully",
         type: "success",
@@ -23,7 +27,8 @@ export function AddItemButton() {
       setIsAdding(false);
     } catch (error) {
       toast({
-        message: error instanceof Error ? error.message : "Failed to add item",
+        message:
+          error instanceof Error ? error.message : "Failed to Add new task",
         type: "error",
       });
     }
@@ -43,7 +48,7 @@ export function AddItemButton() {
         <Button
           variant="secondary"
           onClick={() => setIsAdding(true)}
-          className="text-lg font-semibold shadow shadow-black"
+          className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
         >
           <UserPlus className="mr-2 h-6 w-6 font-bold" />
           Add A New Item

@@ -35,7 +35,7 @@ export async function POST(request: Request) {
       data: {
         ...body,
         password: hashedPassword,
-        role: body.role || "USER",
+        role: body.role || "CUSTOMER",
       },
     });
 

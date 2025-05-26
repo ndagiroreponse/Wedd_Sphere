@@ -15,7 +15,7 @@ export interface UserData {
   bio?: string;
   emailVerified?: Date;
   phoneVerified?: Date;
-  role?: "USER" | "CUSTOMER" | "VENDOR" | "ADMIN";
+  role?: "CUSTOMER" | "VENDOR" | "ADMIN";
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -37,7 +37,7 @@ export interface User {
   emailVerified?: Date;
   phoneVerified?: Date;
   password: string;
-  role: "USER" | "CUSTOMER" | "VENDOR" | "ADMIN";
+  role: "CUSTOMER" | "VENDOR" | "ADMIN";
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -62,4 +62,4 @@ export type UserFormData = {
   };
 };
 
-export type Role = "USER" | "CUSTOMER" | "VENDOR" | "ADMIN";
+export type Role = "CUSTOMER" | "VENDOR" | "ADMIN";

@@ -158,6 +158,12 @@ export function useChecklist() {
       );
     } catch (error) {
       console.error("Failed to update item:", error);
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
       throw error;
     }
   };
@@ -179,6 +185,12 @@ export function useChecklist() {
       );
     } catch (error) {
       console.error("Failed to delete item:", error);
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
       throw error;
     }
   };
@@ -195,7 +207,7 @@ export function useChecklist() {
         body: JSON.stringify({ ...item, checklistId }),
       });
 
-      if (!res.ok) throw new Error("Failed to add item");
+      if (!res.ok) throw new Error("Failed to Add new task");
 
       const newItem = await res.json();
 
@@ -207,7 +219,13 @@ export function useChecklist() {
 
       return newItem;
     } catch (error) {
-      console.error("Failed to add item:", error);
+      console.error("Failed to Add new task:", error);
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
       throw error;
     }
   };
@@ -232,6 +250,12 @@ export function useChecklist() {
       return newChecklist;
     } catch (error) {
       console.error("Failed to create checklist:", error);
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
       throw error;
     }
   };
@@ -249,9 +273,16 @@ export function useChecklist() {
 
       const newChecklist = await res.json();
       setChecklists([...checklists, newChecklist]);
+
       return newChecklist;
     } catch (error) {
       console.error("Failed to create checklist:", error);
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
       throw error;
     }
   };

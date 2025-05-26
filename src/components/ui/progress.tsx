@@ -5,6 +5,13 @@ import * as ProgressPrimitive from "@radix-ui/react-progress";
 
 import { cn } from "@/lib/utils";
 
+const getProgressColor = (value: number = 0) => {
+  if (value < 25) return "bg-red-500";
+  if (value < 50) return "bg-orange-500";
+  if (value < 75) return "bg-yellow-500";
+  return "bg-green-500";
+};
+
 const Progress = React.forwardRef<
   React.ElementRef<typeof ProgressPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof ProgressPrimitive.Root> & {
@@ -22,6 +29,7 @@ const Progress = React.forwardRef<
     <ProgressPrimitive.Indicator
       className={cn(
         "h-full w-full flex-1 transition-all rounded-full",
+        getProgressColor(value || 0),
         indicatorClassName
       )}
       style={{ transform: `translateX(-${100 - (value || 0)}%)` }}

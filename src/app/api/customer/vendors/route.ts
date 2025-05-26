@@ -13,6 +13,9 @@ export async function GET(req: NextRequest) {
       },
       take: limit,
       orderBy: [{ rating: "desc" }, { reviewCount: "desc" }],
+      include: {
+        favorites: true,
+      },
     });
 
     // If we don't have enough featured vendors, supplement with highest rated vendors
@@ -29,6 +32,9 @@ export async function GET(req: NextRequest) {
         },
         take: additionalCount,
         orderBy: [{ rating: "desc" }, { reviewCount: "desc" }],
+        include: {
+          favorites: true,
+        },
       });
 
       vendors = [...vendors, ...additionalVendors];

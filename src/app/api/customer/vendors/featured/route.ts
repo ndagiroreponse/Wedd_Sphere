@@ -1,7 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "../../../../../../prisma/client";
+import { getToken } from "next-auth/jwt";
 
 export async function GET(req: NextRequest) {
+  const token = await getToken({ req });
+  if (!token) {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 }
+    );
+  }
   try {
     const { searchParams } = new URL(req.url);
     const limit = parseInt(searchParams.get("limit") || "6");
@@ -69,28 +77,46 @@ export async function GET(req: NextRequest) {
     });
 
     // Enhance vendor data with reviews and calculated ratings
-    const enhancedVendors = vendors.map((vendor) => {
-      const vendorReviews = reviews
-        .filter((review) => review.vendorId === vendor.id)
-        .slice(0, 3);
+    const enhancedVendors = await Promise.all(
+      vendors.map(async (vendor) => {
+        const vendorReviews = reviews
+          .filter((review) => review.vendorId === vendor.id)
+          .slice(0, 3);
 
-      // Calculate and update rating info
-      const ratingData = vendorRatings.get(vendor.id) || {
-        totalRating: 0,
-        count: 0,
-      };
-      const calculatedRating =
-        ratingData.count > 0
-          ? parseFloat((ratingData.totalRating / ratingData.count).toFixed(1))
-          : 0;
+        // Calculate and update rating info
+        const ratingData = vendorRatings.get(vendor.id) || {
+          totalRating: 0,
+          count: 0,
+        };
+        const calculatedRating =
+          ratingData.count > 0
+            ? parseFloat((ratingData.totalRating / ratingData.count).toFixed(1))
+            : 0;
 
-      return {
-        ...vendor,
-        rating: calculatedRating, // Use calculated rating instead of stored value
-        reviewCount: ratingData.count, // Use actual count of reviews
-        reviews: vendorReviews,
-      };
-    });
+        // Check if vendor has is favorited by the customer
+        const isFavorited = await prisma.favorite.findMany({
+          where: {
+            customerId: token.id,
+            vendorId: vendor.id,
+          },
+        });
+
+        // Check if vendor is favorited by the customer
+        if (!isFavorited || isFavorited.length === 0) {
+          vendor.isSubscribed = false; // Default to false if no favorite found
+        } else {
+          // Add favorite status to vendor data
+          vendor.isSubscribed = true;
+        }
+
+        return {
+          ...vendor,
+          rating: calculatedRating, // Use calculated rating instead of stored value
+          reviewCount: ratingData.count, // Use actual count of reviews
+          reviews: vendorReviews,
+        };
+      })
+    );
 
     return NextResponse.json({
       success: true,

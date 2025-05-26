@@ -35,7 +35,7 @@ model User {
   interests               String[]
   password                String?
   notificationPreferences Json? // e.g., { "email": true, "sms": false }
-  role                    Role      @default(USER)
+  role                    Role      @default(CUSTOMER)
   createdAt               DateTime  @default(now())
   updatedAt               DateTime  @updatedAt
 
@@ -69,34 +69,35 @@ model User {
   preferences        String[]
 
   // Relationships
-  services         Service[]
-  pricing          Pricing[]
-  availability     Availability[]
-  reviews          Review[]        @relation("reviewVendor")
-  bookings         Booking[]
-  location         Location?
-  socialLinks      SocialLink[]
-  favorites        Favorite[]
-  checklists       Checklist[]     @relation("customerOfChecklist")
-  vendorChecklists Checklist[]     @relation("vendorOfChecklist")
-  checklistItems   ChecklistItem[]
-  accounts         Account[]
-  sessions         Session[]
-  authenticators   Authenticator[]
-  sentMessages     Message[]       @relation("sentMessages")
-  receivedMessages Message[]       @relation("receivedMessages")
-  conversations1   Conversation[]  @relation("conversations1")
-  conversations2   Conversation[]  @relation("conversations2")
-  notifications    Notification[]  @relation("UserNotifications")
-  paymentsMade     Payment[]       @relation("customerPayments")
-  paymentsReceived Payment[]       @relation("vendorPayments")
-  referral         referral[]
-  Budget           Budget[]
-  Wedding          Wedding?
+  services             Service[]
+  pricing              Pricing[]
+  availability         Availability[]
+  reviews              Review[]              @relation("reviewVendor")
+  bookings             Booking[]
+  location             Location?
+  socialLinks          SocialLink[]
+  favorites            Favorite[]
+  checklists           Checklist[]           @relation("customerOfChecklist")
+  vendorChecklists     Checklist[]           @relation("vendorOfChecklist")
+  checklistItems       ChecklistItem[]
+  accounts             Account[]
+  sessions             Session[]
+  authenticators       Authenticator[]
+  sentMessages         Message[]             @relation("sentMessages")
+  receivedMessages     Message[]             @relation("receivedMessages")
+  conversations1       Conversation[]        @relation("conversations1")
+  conversations2       Conversation[]        @relation("conversations2")
+  notifications        Notification[]        @relation("UserNotifications")
+  paymentsMade         Payment[]             @relation("customerPayments")
+  paymentsReceived     Payment[]             @relation("vendorPayments")
+  referral             referral[]
+  Budget               Budget[]
+  Wedding              Wedding?
+  inspirationFavorites InspirationFavorite[]
+  inspirationsCreated  Inspiration[]
 }
 
 enum Role {
-  USER
   CUSTOMER
   VENDOR
   ADMIN
@@ -352,6 +353,54 @@ model Favorite {
   vendorId   String   @db.ObjectId
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+}
+
+model Inspiration {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  title        String
+  description  String?
+  images       String[]
+  tags         String[]
+  category     Category?
+  style        String?
+  budget       Float?
+  venue        String?
+  seasonality  String?
+  colorPalette String[]
+  isPublic     Boolean   @default(true)
+  isFeatured   Boolean   @default(false)
+  likes        Int       @default(0)
+  views        Int       @default(0)
+
+  // Source information
+  source    String? // e.g., "Pinterest", "Instagram", "User Upload"
+  sourceUrl String?
+
+  // Creator information (could be vendor or admin)
+  createdBy   User?   @relation(fields: [createdById], references: [id])
+  createdById String? @db.ObjectId
+
+  // Relationships
+  favorites InspirationFavorite[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+  @@index([isFeatured])
+  @@index([isPublic])
+}
+
+model InspirationFavorite {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  customer      User        @relation(fields: [customerId], references: [id])
+  customerId    String      @db.ObjectId
+  inspiration   Inspiration @relation(fields: [inspirationId], references: [id])
+  inspirationId String      @db.ObjectId
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([customerId, inspirationId])
 }
 
 model Message {

@@ -1,4 +1,6 @@
 import React from "react";
+import { UserDropdown } from "../headers/UserDropdown";
+import Link from "next/link";
 
 const Header = () => {
   return (
@@ -6,18 +8,25 @@ const Header = () => {
       <div className="container mx-auto flex justify-between items-center py-4 px-6">
         <div className="text-2xl font-bold text-pink-600">WeddingConnect</div>
         <nav className="flex space-x-6">
-          <a href="#" className="text-gray-700 hover:text-pink-600 transition">
+          <Link
+            href="#"
+            className="text-gray-700 hover:text-pink-600 transition"
+          >
             Vendors
-          </a>
-          <a href="#" className="text-gray-700 hover:text-pink-600 transition">
+          </Link>
+          <Link
+            href="#"
+            className="text-gray-700 hover:text-pink-600 transition"
+          >
             Inspiration
-          </a>
-          <a href="#" className="text-gray-700 hover:text-pink-600 transition">
+          </Link>
+          <Link
+            href="#"
+            className="text-gray-700 hover:text-pink-600 transition"
+          >
             Planning Tools
-          </a>
-          <a href="/login" className="text-pink-600 font-semibold">
-            Login
-          </a>
+          </Link>
+          <UserDropdown />
         </nav>
       </div>
     </header>

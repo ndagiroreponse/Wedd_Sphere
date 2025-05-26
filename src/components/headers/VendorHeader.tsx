@@ -4,11 +4,8 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { UserDropdown } from "./UserDropdown";
 import { FiSearch } from "react-icons/fi";
-import { useSession } from "next-auth/react";
 
 export function VendorHeader() {
-  const { data: session, status } = useSession();
-
   return (
     <header className="bg-white dark:bg-gray-800 shadow-sm sticky top-0 z-10">
       <div className="flex items-center justify-between p-4">
@@ -25,10 +22,7 @@ export function VendorHeader() {
         <div className="flex items-center space-x-4">
           <NotificationCenter />
           <ThemeToggle />
-          <UserDropdown
-            userType="vendor"
-            userImage={status === "authenticated" ? session.user.image : ""}
-          />
+          <UserDropdown />
         </div>
       </div>
     </header>

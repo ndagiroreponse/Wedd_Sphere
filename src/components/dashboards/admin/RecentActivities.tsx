@@ -13,6 +13,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import Card from "@/components/ui/cards/Card";
+import { useToast } from "@/components/toast-provider";
 
 type ActivityItem = {
   id: string;
@@ -31,6 +32,8 @@ const RecentActivities = () => {
   );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const { toast } = useToast();
 
   const [pagination, setPagination] = useState({ page: 1, limit: 5 });
   const [filter, setFilter] = useState<{
@@ -54,6 +57,12 @@ const RecentActivities = () => {
         setAllActivities(data.activities);
       } catch (err) {
         setError(err instanceof Error ? err.message : "Unknown error");
+        if (err instanceof Error) {
+          toast({
+            message: err.message,
+            type: "error",
+          });
+        }
       } finally {
         setIsLoading(false);
       }

@@ -5,7 +5,7 @@ export const userUpdateSchema = z.object({
   email: z.string().email("Invalid email format"),
   image: z.string().optional(),
   phone: z.string().optional(),
-  role: z.enum(["USER", "CUSTOMER", "VENDOR", "ADMIN"]),
+  role: z.enum(["CUSTOMER", "VENDOR", "ADMIN"]),
 });
 
 export const userSchema = z.object({
@@ -27,7 +27,7 @@ export const userSchema = z.object({
   emailVerified: z.date().optional(),
   phoneVerified: z.date().optional(),
   password: z.string().min(8, "Password must be at least 8 characters long"),
-  role: z.enum(["USER", "CUSTOMER", "VENDOR", "ADMIN"]),
+  role: z.enum(["CUSTOMER", "VENDOR", "ADMIN"]),
 });
 
 export const userLoginSchema = z.object({
@@ -71,7 +71,7 @@ export const userUpdateImageSchema = z.object({
   image: z.string().optional(),
 });
 export const userUpdateRoleSchema = z.object({
-  role: z.enum(["USER", "CUSTOMER", "VENDOR", "ADMIN"]),
+  role: z.enum(["CUSTOMER", "VENDOR", "ADMIN"]),
 });
 export const userUpdateStatusSchema = z.object({
   status: z.enum(["ACTIVE", "INACTIVE"]),

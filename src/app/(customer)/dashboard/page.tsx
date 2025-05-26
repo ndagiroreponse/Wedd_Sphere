@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 export default function DashboardPage() {
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-bold text-gray-900 dark:text-white">
+      <h1 className="text-3xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
         Wedding Planning Dashboard
       </h1>
 
@@ -21,15 +21,15 @@ export default function DashboardPage() {
         <div className="lg:col-span-2">
           <WeddingCountdown />
           <div className="shadow shadow-black rounded-md">
-            <PlanningProgress />
+            <VendorRecommendations />
           </div>
         </div>
         <div className="shadow shadow-black rounded-md">
-          <BudgetTracker />
+          <PlanningProgress />
         </div>
       </div>
+      <BudgetTracker />
 
-      <VendorRecommendations />
       <UpcomingBookings />
     </div>
   );

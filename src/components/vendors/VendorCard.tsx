@@ -2,7 +2,14 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import { Star, Heart, Share2, Calendar, ChevronRight } from "lucide-react";
+import {
+  Star,
+  Heart,
+  Share2,
+  Calendar,
+  ChevronRight,
+  StarHalf,
+} from "lucide-react";
 import { Button } from "../ui/button";
 import { Vendor } from "@/types/vendor";
 import { useToast } from "@/components/toast-provider";
@@ -21,16 +28,19 @@ interface VendorCardProps {
   vendor: Vendor;
   showServices?: boolean;
   showActions?: boolean;
+  onRefresh?: () => void; // Optional callback to refresh parent component
 }
 
 export const VendorCard: React.FC<VendorCardProps> = ({
   vendor,
   showServices = false,
   showActions = true,
+  onRefresh,
 }) => {
   const { status } = useSession();
   const router = useRouter();
   const { toast } = useToast();
+  const [isRating, setIsRating] = useState(false);
   const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
   const [isFavoriteModalOpen, setIsFavoriteModalOpen] = useState(false);
   const [isReferModalOpen, setIsReferModalOpen] = useState(false);
@@ -55,7 +65,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
   const handleFavorite = async () => {
     setLoading({ ...loading, favorite: true });
     try {
-      if (vendor.isFavorite) {
+      if (vendor.isSubscribed) {
         await removeFromFavorites(vendor.id);
         toast({
           message: "Removed from favorites",
@@ -78,6 +88,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
     } finally {
       setLoading({ ...loading, favorite: false });
       setIsFavoriteModalOpen(false);
+      if (onRefresh) onRefresh();
     }
   };
 
@@ -99,6 +110,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
       });
     } finally {
       setLoading({ ...loading, refer: false });
+      if (onRefresh) onRefresh(); // Call parent refresh if provided
     }
   };
 
@@ -125,10 +137,12 @@ export const VendorCard: React.FC<VendorCardProps> = ({
     } finally {
       setLoading({ ...loading, book: false });
       setIsBookModalOpen(false);
+      if (onRefresh) onRefresh(); // Call parent refresh if provided
     }
   };
 
   const handleRatingSubmit = async (rating: number, comment: string) => {
+    setIsRating(true);
     try {
       const response = await fetch("/api/customer/reviews", {
         method: "POST",
@@ -150,14 +164,22 @@ export const VendorCard: React.FC<VendorCardProps> = ({
         message: "Review submitted successfully",
         type: "success",
       });
-      setIsRatingModalOpen(false);
       router.refresh();
+      if (onRefresh) onRefresh(); // Call parent refresh if provided
+
+      // Wait second before closing modal to show success message
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      setIsRatingModalOpen(false);
     } catch (error) {
       toast({
         message:
           error instanceof Error ? error.message : "Failed to submit review",
         type: "error",
       });
+    } finally {
+      setIsRating(false);
+      setIsRatingModalOpen(false);
+      if (onRefresh) onRefresh(); // Call parent refresh if provided
     }
   };
 
@@ -175,14 +197,18 @@ export const VendorCard: React.FC<VendorCardProps> = ({
         {showActions && (
           <div className="absolute top-2 right-2 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
             <Button
-              variant={vendor.isFavorite ? "destructive" : "outline"}
+              variant={vendor.isSubscribed ? "destructive" : "outline"}
               size="icon"
-              className="rounded-full w-8 h-8"
+              className={`rounded-full w-8 h-8 ${
+                vendor.isSubscribed ? "bg-pink-500" : "bg-white"
+              } `}
               onClick={() => setIsFavoriteModalOpen(true)}
               disabled={loading.favorite}
             >
               <Heart
-                className={`h-4 w-4 ${vendor.isFavorite ? "fill-current" : ""}`}
+                className={`h-4 w-4 ${
+                  vendor.isSubscribed ? "fill-yellow-500" : ""
+                }`}
               />
             </Button>
             <Button
@@ -210,7 +236,8 @@ export const VendorCard: React.FC<VendorCardProps> = ({
           <div className="flex items-center bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full">
             <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
             <span className="ml-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-              {averageRating.toFixed(1)} ({vendor.reviews?.length || 0})
+              {vendor.rating || averageRating.toFixed(1)} (
+              {vendor.reviewCount || vendor.reviews?.length || 0})
             </span>
           </div>
         </div>
@@ -218,6 +245,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
         {/* Animated Interests Badges */}
         {vendor.interests && vendor.interests?.length > 0 && (
           <div className="mt-2">
+            <h4 className="text-md font-medium m-2">Interests</h4>
             <AnimatedBadges items={vendor.interests} />
           </div>
         )}
@@ -252,30 +280,34 @@ export const VendorCard: React.FC<VendorCardProps> = ({
               </p>
             )}
           </div>
-          <div className="grid lg:flex space-x-2 gap-1">
-            {status === "authenticated" && showActions && (
-              <>
-                <Button
-                  variant="outline"
-                  size="xs"
-                  onClick={() => setIsRatingModalOpen(true)}
-                  className="bg-gray-100 dark:bg-gray-700 p-1 lg:p-3"
-                >
-                  Rate
-                </Button>
-                <Button
-                  size="xs"
-                  onClick={() => setIsBookModalOpen(true)}
-                  loading={loading.book}
-                  className="bg-amber-500 p-1 lg:p-3"
-                >
-                  <Calendar className="h-4 w-4 mr-2" />
-                  Book
-                </Button>
-              </>
-            )}
-            <Button size="xs" className="text-white p-1 lg:p-3">
-              View Details <ChevronRight className="h-4 w-4 ml-1" />
+          <div className="grid w-full space-x-1 gap-1">
+            <div>
+              {status === "authenticated" && showActions && (
+                <div className="flex justify-between items-center gap-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setIsRatingModalOpen(true)}
+                    className="bg-gray-100 dark:bg-gray-700 p-1"
+                  >
+                    <Star className="h-4 w-4 fill-yellow-500" />
+                    <StarHalf className="h-4 w-4 fill-yellow-500" />
+                    Rate
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => setIsBookModalOpen(true)}
+                    loading={loading.book}
+                    className="bg-amber-500 p-1"
+                  >
+                    <Calendar className="h-4 w-4" />
+                    Book
+                  </Button>
+                </div>
+              )}
+            </div>
+            <Button size="sm" className="bg-pink-500 text-white p-1">
+              View Details <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
         </div>
@@ -283,6 +315,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
 
       {/* Rating Modal */}
       <RatingModal
+        loading={isRating}
         isOpen={isRatingModalOpen}
         onClose={() => setIsRatingModalOpen(false)}
         onSubmit={handleRatingSubmit}
@@ -294,15 +327,15 @@ export const VendorCard: React.FC<VendorCardProps> = ({
         onClose={() => setIsFavoriteModalOpen(false)}
         onConfirm={handleFavorite}
         title={
-          vendor.isFavorite ? "Remove from favorites?" : "Add to favorites?"
+          vendor.isSubscribed ? "Remove from favorites?" : "Add to favorites?"
         }
         description={
-          vendor.isFavorite
+          vendor.isSubscribed
             ? "This vendor will be removed from your favorites list."
             : "This vendor will be added to your favorites list for easy access."
         }
-        confirmText={vendor.isFavorite ? "Remove" : "Add"}
-        variant={vendor.isFavorite ? "destructive" : "default"}
+        confirmText={vendor.isSubscribed ? "Remove" : "Add"}
+        variant={vendor.isSubscribed ? "destructive" : "default"}
         loading={loading.favorite}
       />
 
