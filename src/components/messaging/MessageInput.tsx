@@ -7,6 +7,7 @@ import { Paperclip, Smile, Send } from "lucide-react";
 import { useDebounce } from "@/hooks/useDebounce";
 import { sendMessage, sendTypingEvent } from "@/actions/sendMessage";
 import { useSession } from "next-auth/react";
+import { useToast } from "@/components/toast-provider";
 
 interface MessageInputProps {
   receiverId: string;
@@ -25,6 +26,8 @@ export function MessageInput({
   const { data: session } = useSession();
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const { toast } = useToast();
+
   useEffect(() => {
     if (debouncedTyping && session?.user?.id) {
       sendTypingEvent(session.user.id, receiverId, true);
@@ -42,7 +45,12 @@ export function MessageInput({
       onSend();
       inputRef.current?.focus();
     } catch (error) {
-      console.error("Failed to send message:", error);
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
     }
   };
 

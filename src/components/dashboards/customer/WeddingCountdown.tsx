@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { Heart } from "lucide-react";
+import { useToast } from "@/components/toast-provider";
 
 interface WeddingData {
   weddingDate: string;
@@ -20,21 +21,36 @@ const WeddingCountdown = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  const { toast } = useToast();
+
   useEffect(() => {
     const fetchWeddingData = async () => {
       try {
-        const response = await fetch("/api/customer/wedding");
-        const data = await response.json();
+        //TODO: Replace with actual API call to fetch wedding data
 
-        if (data.success) {
-          setWeddingData(data.data);
-          calculateDaysLeft(new Date(data.data.weddingDate));
-        } else {
-          setError(data.message || "Failed to load wedding data");
-        }
+        console.log("Fetching wedding data...");
+
+        setWeddingData(null);
+        setError(null);
+        calculateDaysLeft(new Date());
+
+        // const response = await fetch("/api/customer/wedding");
+        // const data = await response.json();
+
+        // if (data.success) {
+        //   setWeddingData(data.data);
+        //   calculateDaysLeft(new Date(data.data.weddingDate));
+        // } else {
+        //   setError(data.message || "Failed to load wedding data");
+        // }
       } catch (err) {
-        setError("Something went wrong. Please try again.");
-        console.error(err);
+        if (err instanceof Error) {
+          setError(err.message);
+          toast({
+            message: err.message,
+            type: "error",
+          });
+        }
       } finally {
         setLoading(false);
       }

@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
 import { User } from "@prisma/client";
+import { useToast } from "@/components/toast-provider";
 
 export function useUsers() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const { toast } = useToast();
 
   const fetchUsers = async () => {
     try {
@@ -15,6 +18,12 @@ export function useUsers() {
       setUsers(data.data);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to fetch users");
+      if (err instanceof Error) {
+        toast({
+          message: err.message,
+          type: "error",
+        });
+      }
     } finally {
       setLoading(false);
     }
@@ -34,6 +43,12 @@ export function useUsers() {
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create user");
+      if (err instanceof Error) {
+        toast({
+          message: err.message,
+          type: "error",
+        });
+      }
       return false;
     }
   };
@@ -52,6 +67,12 @@ export function useUsers() {
       return true;
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to update user");
+      if (err instanceof Error) {
+        toast({
+          message: err.message,
+          type: "error",
+        });
+      }
       return false;
     }
   };
@@ -65,6 +86,12 @@ export function useUsers() {
       await fetchUsers();
       return true;
     } catch (err) {
+      if (err instanceof Error) {
+        toast({
+          message: err.message,
+          type: "error",
+        });
+      }
       setError(err instanceof Error ? err.message : "Failed to delete user");
       return false;
     }

@@ -3,7 +3,7 @@
 import { z } from "zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { signIn } from "next-auth/react";
+import { signIn, useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
@@ -73,6 +73,19 @@ const RegisterComponent = () => {
   });
 
   const password = watch("password");
+
+  const { data: session } = useSession();
+
+  let callbackUrl = "/login";
+  const role = session?.user?.role;
+
+  if (role === "ADMIN") {
+    callbackUrl = "/admin/dashboard";
+  } else if (role === "VENDOR") {
+    callbackUrl = "/vendor/dashboard";
+  } else {
+    callbackUrl = "/dashboard";
+  }
 
   // Handle email submission
   const onEmailSubmit = async (data: EmailFormData) => {
@@ -233,7 +246,7 @@ const RegisterComponent = () => {
       });
 
       const result = await signIn("google", {
-        callbackUrl: "/dashboard",
+        callbackUrl: callbackUrl,
         redirect: false,
       });
 

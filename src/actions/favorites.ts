@@ -10,6 +10,21 @@ export const addToFavorites = async (vendorId: string) => {
     throw new Error("Unauthorized");
   }
 
+  // Check if the vendor is already in favorites
+  const existingFavorite = await prisma.favorite.findFirst({
+    where: {
+      customerId: session.user.id,
+      vendorId,
+    },
+    include: {
+      user: true,
+    },
+  });
+
+  if (existingFavorite) {
+    return;
+  }
+
   await prisma.favorite.create({
     data: {
       customerId: session.user.id,

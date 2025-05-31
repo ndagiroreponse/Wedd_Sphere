@@ -17,6 +17,10 @@ export async function GET(req: NextRequest) {
     const checklists = await prisma.checklist.findMany({
       where: { customerId: token.id },
       orderBy: { createdAt: "desc" },
+      include: {
+        items: { orderBy: { createdAt: "desc" } },
+        vendor: true,
+      },
     });
 
     if (!checklists) {
@@ -50,7 +54,6 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    console.log("Request body:", body);
 
     // Validate required fields
     if (!body.title) {
@@ -82,14 +85,22 @@ export async function POST(req: NextRequest) {
       },
     };
 
-    console.log("Checklist data to be created:", checklistData);
-
     // Create checklist with nested items in one transaction
     const newChecklist = await prisma.checklist.create({
       data: checklistData,
     });
 
-    console.log("Created checklist:", newChecklist);
+    // Save notifications for the vendor asigned and the user
+    if (newChecklist.vendorId) {
+      await prisma.notification.create({
+        data: {
+          title: "New Checklist Assigned",
+          message: `You have been assigned a new checklist: ${newChecklist.title}`,
+          userId: newChecklist.vendorId,
+          type: "NEW_MESSAGE",
+        },
+      });
+    }
 
     return NextResponse.json(
       { success: true, data: newChecklist },

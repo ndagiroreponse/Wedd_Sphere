@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { pusherClient } from "@/lib/pusher";
 import { Notification } from "@prisma/client";
 import { toast } from "sonner";
@@ -22,9 +22,13 @@ export function NotificationCenter() {
   const { data: session } = useSession();
   const router = useRouter();
 
+  // Use ref to get current notifications without causing re-renders
+  const notificationsRef = useRef<Notification[]>([]);
+  notificationsRef.current = notifications;
+
   const handleNotificationClick = useCallback(
     async (id: string) => {
-      const notification = notifications.find((n) => n.id === id);
+      const notification = notificationsRef.current.find((n) => n.id === id);
       if (!notification) return;
 
       await markNotificationAsRead(id);
@@ -44,7 +48,7 @@ export function NotificationCenter() {
         }
       }
     },
-    [notifications, router]
+    [router] // Only router as dependency
   );
 
   const showToastNotification = useCallback(
@@ -68,7 +72,6 @@ export function NotificationCenter() {
 
     const fetchNotifications = async () => {
       try {
-        // setIsLoading(true);
         const res = await fetch(`/api/notifications`);
 
         if (!res.ok) {
@@ -105,7 +108,7 @@ export function NotificationCenter() {
       channel.unbind_all();
       channel.unsubscribe();
     };
-  }, [session?.user?.id, showToastNotification]);
+  }, [session?.user?.id]); // Removed showToastNotification from dependencies
 
   return (
     <Popover>

@@ -12,26 +12,27 @@ const VendorRecommendations = () => {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
-  useEffect(() => {
-    const fetchFeaturedVendors = async () => {
-      try {
-        setLoading(true);
-        const response = await fetch("/api/customer/vendors/featured");
-        if (!response.ok) throw new Error("Failed to fetch vendors");
-        const { data } = await response.json();
-        setVendors(Array.isArray(data) ? data : []);
-      } catch (error) {
-        toast({
-          message:
-            error instanceof Error ? error.message : "Failed to load vendors",
-          type: "error",
-        });
-        setVendors([]);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchFeaturedVendors = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch("/api/customer/vendors/featured");
+      if (!response.ok) throw new Error("Failed to fetch vendors");
+      const { data } = await response.json();
 
+      setVendors(Array.isArray(data) ? data : []);
+    } catch (error) {
+      toast({
+        message:
+          error instanceof Error ? error.message : "Failed to load vendors",
+        type: "error",
+      });
+      setVendors([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
     fetchFeaturedVendors();
   }, [toast]);
 
@@ -62,9 +63,13 @@ const VendorRecommendations = () => {
           ))}
         </div>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
         {vendors.map((vendor) => (
-          <VendorCard key={vendor.id} vendor={vendor} />
+          <VendorCard
+            key={vendor.id}
+            vendor={vendor}
+            onRefresh={fetchFeaturedVendors}
+          />
         ))}
         {!loading && vendors.length === 0 && (
           <p className="col-span-3 text-center text-gray-500 py-8">

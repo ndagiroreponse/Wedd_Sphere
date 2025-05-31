@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../ui/dropdown-menu";
+import Link from "next/link";
 
 interface ProfileDropdownProps {
   userType: "admin" | "vendor" | "customer";
@@ -46,8 +47,10 @@ const ProfileDropdown: React.FC<ProfileDropdownProps> = ({ userType }) => {
           <span>Settings</span>
         </DropdownMenuItem>
         <DropdownMenuItem>
-          <LogOut className="mr-2 h-4 w-4" />
-          <span>Logout</span>
+          <Link href="/api/auth/signout" className="flex items-center">
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Logout</span>
+          </Link>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

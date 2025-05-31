@@ -67,11 +67,6 @@ export async function GET() {
               year: { $year: "$createdAt" },
               month: { $month: "$createdAt" },
             },
-            users: {
-              $sum: {
-                $cond: [{ $eq: ["$role", "USER"] }, 1, 0],
-              },
-            },
             customers: {
               $sum: {
                 $cond: [{ $eq: ["$role", "CUSTOMER"] }, 1, 0],

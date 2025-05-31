@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import prisma from "../../../../../prisma/client";
-import { createNotification } from "@/actions/notifications";
 
 export async function POST(req: NextRequest) {
   const token = await getToken({ req });
@@ -25,10 +24,23 @@ export async function POST(req: NextRequest) {
       },
     });
 
+    if (!review) {
+      return NextResponse.json(
+        { success: false, message: "Failed to create review" },
+        { status: 500 }
+      );
+    }
     // Update the vendor's average rating
     const vendor = await prisma.user.findUnique({
       where: { id: vendorId },
     });
+
+    if (!vendor) {
+      return NextResponse.json(
+        { success: false, message: "Vendor not found" },
+        { status: 404 }
+      );
+    }
 
     if (vendor) {
       const totalRating = vendor.rating || 0;
@@ -46,13 +58,18 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    await createNotification(
-      vendorId,
-      "REVIEW",
-      "New Review",
-      `You received a new review from ${token.name}.`,
-      review.id
-    );
+    if (vendorId) {
+      await prisma.notification.create({
+        data: {
+          title: "New Review",
+          message: `You have received a new review from ${
+            token.name
+          } of rating ${rating} ${comment ? `with comment: ${comment}` : ""}.`,
+          userId: vendorId,
+          type: "REVIEW_RECEIVED",
+        },
+      });
+    }
 
     return NextResponse.json({ success: true, data: review }, { status: 201 });
   } catch (error) {

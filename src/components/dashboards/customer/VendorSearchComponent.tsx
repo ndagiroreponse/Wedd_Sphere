@@ -1,19 +1,17 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Filter, ListChecks } from "lucide-react";
+import { Filter } from "lucide-react";
 import { VendorGrid } from "./VendorGrid";
 import { SearchInput } from "@/components/ui/search-input";
 import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { useState } from "react";
 import { VendorQuickFilters } from "./VendorQuickFilters";
-import { UserChecklist } from "./UserChecklist";
 
 export function VendorSearchComponent() {
   const searchParams = useSearchParams();
   const [showFilters, setShowFilters] = useState(false);
-  const [showChecklist, setShowChecklist] = useState(false);
 
   const searchQuery = searchParams.get("search") || "";
 
@@ -41,14 +39,6 @@ export function VendorSearchComponent() {
             <Filter className="mr-2 h-4 w-4" />
             {showFilters ? "Hide Filters" : "Filters"}
           </Button>
-          <Button
-            variant="outline"
-            onClick={() => setShowChecklist(!showChecklist)}
-            className="transition-all duration-300 hover:shadow-lg"
-          >
-            <ListChecks className="mr-2 h-4 w-4" />
-            My Checklist
-          </Button>
         </div>
       </div>
 
@@ -74,21 +64,6 @@ export function VendorSearchComponent() {
         <div className={`flex-1 ${showFilters ? "lg:ml-72" : ""}`}>
           <VendorGrid />
         </div>
-
-        {/* Checklist Sidebar - Animated */}
-        <AnimatePresence>
-          {showChecklist && (
-            <motion.div
-              initial={{ opacity: 0, x: 300 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 300 }}
-              transition={{ type: "spring", damping: 20 }}
-              className="lg:absolute lg:right-0 lg:top-0 lg:w-80 bg-white dark:bg-gray-900 lg:shadow-xl lg:rounded-lg lg:p-4 lg:z-10 lg:h-fit lg:border my-4"
-            >
-              <UserChecklist onClose={() => setShowChecklist(false)} />
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
     </div>
   );

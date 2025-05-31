@@ -31,8 +31,6 @@ export async function GET(req: NextRequest) {
 
     if (user.role === "CUSTOMER") {
       where.customerId = user.id;
-    } else if (user.role === "USER") {
-      where.customerId = user.id;
     } else if (user.role === "VENDOR") {
       where.vendorId = user.id;
     }

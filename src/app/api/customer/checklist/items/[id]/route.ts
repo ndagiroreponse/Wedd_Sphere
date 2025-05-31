@@ -17,30 +17,52 @@ export async function PUT(
 
   try {
     const body = await req.json();
+
     const id = (await params).id;
 
     // Verify the item belongs to the customer's checklist
-    const checklist = await prisma.checklist.findFirst({
-      where: { customerId: token.id },
+    const checklistItem = await prisma.checklistItem.findFirst({
+      where: { id },
+      include: {
+        checklist: true,
+      },
     });
 
-    if (!checklist) {
+    if (!checklistItem) {
       return NextResponse.json(
-        { success: false, message: "Checklist not found" },
+        { success: false, message: "Checklist Item not found" },
         { status: 404 }
       );
     }
 
     const item = await prisma.checklistItem.update({
-      where: { id: id, checklistId: checklist.id },
+      where: { id },
       data: {
-        title: body.title,
-        isCompleted: body.isCompleted,
-        dueDate: body.dueDate ? new Date(body.dueDate) : null,
-        notes: body.notes,
-        vendorId: body.vendorId,
+        title: body.title ? body.title : checklistItem.title,
+        isCompleted:
+          body.isCompleted !== undefined
+            ? body.isCompleted
+            : checklistItem.isCompleted,
+
+        dueDate: body.dueDate ? new Date(body.dueDate) : checklistItem.dueDate,
+        notes: body.notes ? body.notes : checklistItem.notes,
+        checklistId: checklistItem.checklistId,
+        vendorId: body.vendorId
+          ? body.vendorId
+          : checklistItem.checklist.vendorId || checklistItem.vendorId,
       },
     });
+
+    if (checklistItem.vendorId) {
+      await prisma.notification.create({
+        data: {
+          title: "Checklist Item Updated",
+          message: `Your assigned checklist item "${item.title}" has been updated successfully.`,
+          userId: checklistItem.vendorId,
+          type: "NEW_MESSAGE",
+        },
+      });
+    }
 
     return NextResponse.json({ success: true, data: item });
   } catch (error) {
@@ -55,6 +77,7 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   const token = await getToken({ req });
+  const id = (await params).id;
 
   if (!token) {
     return NextResponse.json(
@@ -65,21 +88,31 @@ export async function DELETE(
 
   try {
     // Verify the item belongs to the customer's checklist
-    const checklist = await prisma.checklist.findFirst({
-      where: { customerId: token.id },
+    const checklistItem = await prisma.checklistItem.findFirst({
+      where: { id },
     });
-    const id = (await params).id;
 
-    if (!checklist) {
+    if (!checklistItem) {
       return NextResponse.json(
-        { success: false, message: "Checklist not found" },
+        { success: false, message: "Checklist Item not found" },
         { status: 404 }
       );
     }
 
-    await prisma.checklistItem.delete({
-      where: { id: id, checklistId: checklist.id },
+    const deletedItem = await prisma.checklistItem.delete({
+      where: { id },
     });
+
+    if (checklistItem.vendorId) {
+      await prisma.notification.create({
+        data: {
+          title: "Checklist Item deleted",
+          message: `Your assigned checklist item "${deletedItem.title}" has been deleted successfully.`,
+          userId: checklistItem.vendorId,
+          type: "NEW_MESSAGE",
+        },
+      });
+    }
 
     return NextResponse.json(
       { success: true, message: "Item deleted successfully" },

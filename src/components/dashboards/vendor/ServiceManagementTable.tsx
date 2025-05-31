@@ -214,6 +214,12 @@ export function ServiceManagementTable() {
       }));
     } catch (error) {
       console.error("Error fetching services:", error);
+      if (error instanceof Error) {
+        toast({
+          message: error.message,
+          type: "error",
+        });
+      }
     } finally {
       setIsLoading(false);
     }

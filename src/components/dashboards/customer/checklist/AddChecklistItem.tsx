@@ -20,8 +20,9 @@ import { Modal } from "@/components/ui/modal";
 import { AddChecklistItemType } from "@/types/checklist";
 
 interface AddChecklistItemProps {
-  onSave: (item: AddChecklistItemType) => void;
+  onSave: (item: AddChecklistItemType, checklistId?: string) => void;
   onCancel: () => void;
+  defaultChecklistId?: string;
   defaultCategory?: string;
   defaultVendor?: Vendor | null;
   isOpen: boolean;
@@ -30,6 +31,7 @@ interface AddChecklistItemProps {
 export function AddChecklistItem({
   onSave,
   onCancel,
+  defaultChecklistId = "",
   defaultCategory = "",
   defaultVendor,
   isOpen,
@@ -42,14 +44,23 @@ export function AddChecklistItem({
   );
   const [category, setCategory] = useState(defaultCategory);
 
+  console.log("AddChecklistItem rendered with default values:", {
+    defaultChecklistId,
+  });
+
   const handleSubmit = () => {
     if (!title.trim()) return;
 
-    onSave({
-      title: title.trim(),
-      dueDate: dueDate?.toISOString(),
-      category: category || undefined,
-    });
+    onSave(
+      {
+        title: title.trim(),
+        notes: notes.trim() || undefined,
+        dueDate: dueDate?.toISOString(),
+        category: category || undefined,
+        vendorId: selectedVendor?.id || undefined,
+      },
+      defaultChecklistId || undefined
+    );
 
     // Reset form
     setTitle("");

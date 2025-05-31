@@ -9,7 +9,6 @@ import { Mail, Lock, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "../ui/button";
 import { getSession, signIn } from "next-auth/react";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useToast } from "@/components/toast-provider";
 import { FcGoogle } from "react-icons/fc";
@@ -23,7 +22,6 @@ type FormData = z.infer<typeof schema>;
 
 const LoginComponent = () => {
   const { toast } = useToast();
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [isGoogleSign, setIsGoogleSign] = useState(false);
 
@@ -34,6 +32,45 @@ const LoginComponent = () => {
   } = useForm<FormData>({
     resolver: zodResolver(schema),
   });
+
+  const handleSuccessfulLogin = async () => {
+    try {
+      const updatedSession = await getSession();
+      if (!updatedSession?.user) {
+        throw new Error("Session not available");
+      }
+
+      // Add a small delay to ensure session is fully updated
+      await new Promise((resolve) => setTimeout(resolve, 300));
+
+      const role = updatedSession.user.role;
+      let redirectPath = "/dashboard";
+
+      switch (role) {
+        case "ADMIN":
+          redirectPath = "/admin/dashboard";
+          break;
+        case "VENDOR":
+          redirectPath = "/vendor/dashboard";
+          break;
+        case "CUSTOMER":
+        case "USER":
+          redirectPath = "/dashboard";
+          break;
+        default:
+          redirectPath = "/dashboard";
+      }
+
+      // Force a hard refresh to ensure all session data is loaded
+      window.location.href = redirectPath;
+    } catch (error) {
+      console.error("Error during post-login processing:", error);
+      toast({
+        message: "Error during login processing",
+        type: "error",
+      });
+    }
+  };
 
   const onSubmit = async (data: FormData) => {
     setLoading(true);
@@ -49,7 +86,7 @@ const LoginComponent = () => {
         redirect: false,
       });
 
-      if (response?.error && response.error !== "undefined") {
+      if (response?.error) {
         throw new Error(response.error);
       }
 
@@ -58,22 +95,10 @@ const LoginComponent = () => {
           message: "Login successful!",
           type: "success",
         });
-
-        //  Fetch updated session after login
-        const updatedSession = await getSession();
-
-        const role = updatedSession?.user?.role;
-
-        if (role === "ADMIN") {
-          router.push("/admin/dashboard");
-        } else if (role === "VENDOR") {
-          router.push("/vendor/dashboard");
-        } else {
-          router.push("/dashboard");
-        }
+        await handleSuccessfulLogin();
       }
     } catch (error) {
-      if (error instanceof Error && error.message !== "undefined") {
+      if (error instanceof Error) {
         toast({
           message: error.message,
           type: "error",
@@ -93,7 +118,6 @@ const LoginComponent = () => {
       });
 
       const result = await signIn("google", {
-        callbackUrl: "/dashboard",
         redirect: false,
       });
 
@@ -101,7 +125,9 @@ const LoginComponent = () => {
         throw new Error(result.error);
       }
 
-      // If successful, the redirect will happen automatically
+      if (result?.ok) {
+        await handleSuccessfulLogin();
+      }
     } catch (error) {
       if (error instanceof Error) {
         toast({
