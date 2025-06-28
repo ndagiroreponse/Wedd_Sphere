@@ -2,6 +2,7 @@
 
 import { ChevronLeft, Loader } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 interface Step2Props {
   email: string;
@@ -45,7 +46,7 @@ export const Step2OtpVerification = ({
         <label className="block text-sm font-medium text-gray-700 mb-2">
           Verification code
         </label>
-        <input
+        <Input
           type="text"
           value={otp}
           onChange={(e) => setOtp(e.target.value)}

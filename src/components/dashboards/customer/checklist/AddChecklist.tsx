@@ -204,7 +204,7 @@ export function AddChecklist({
           </div>
 
           <div className="flex items-center space-x-2">
-            <input
+            <Input
               type="checkbox"
               id="important"
               checked={isImportant}

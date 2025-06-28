@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { categories } from "@/lib/data/categories";
+import { Input } from "../ui/input";
 
 export default function AdvancedSearch() {
   const router = useRouter();
@@ -30,7 +31,7 @@ export default function AdvancedSearch() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         <div>
           <label className="block text-sm font-medium mb-1">Search</label>
-          <input
+          <Input
             type="text"
             className="w-full p-2 border rounded"
             value={searchParams.query}
@@ -60,7 +61,7 @@ export default function AdvancedSearch() {
 
         <div>
           <label className="block text-sm font-medium mb-1">Min Price</label>
-          <input
+          <Input
             type="number"
             className="w-full p-2 border rounded"
             value={searchParams.minPrice}
@@ -72,7 +73,7 @@ export default function AdvancedSearch() {
 
         <div>
           <label className="block text-sm font-medium mb-1">Max Price</label>
-          <input
+          <Input
             type="number"
             className="w-full p-2 border rounded"
             value={searchParams.maxPrice}

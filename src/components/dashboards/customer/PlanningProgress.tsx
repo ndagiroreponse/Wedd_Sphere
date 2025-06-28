@@ -661,7 +661,7 @@ const PlanningProgress = () => {
                             >
                               <div className="flex items-center space-x-3 flex-1">
                                 <div className="relative">
-                                  <input
+                                  <Input
                                     type="checkbox"
                                     checked={item.isCompleted}
                                     onChange={() =>

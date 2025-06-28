@@ -4,6 +4,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { UserDropdown } from "./UserDropdown";
 import { FiSearch } from "react-icons/fi";
+import { Input } from "../ui/input";
 
 export function CustomerHeader() {
   return (
@@ -12,7 +13,7 @@ export function CustomerHeader() {
         <div className="flex items-center space-x-4">
           <div className="relative">
             <FiSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400" />
-            <input
+            <Input
               type="text"
               placeholder="Search vendors or services..."
               className="hidden md:block pl-10 pr-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 bg-transparent focus:outline-none focus:ring-2 focus:ring-blue-500 w-64"

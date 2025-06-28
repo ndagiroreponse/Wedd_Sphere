@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { SearchIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
+import { Input } from "../ui/input";
 
 interface SearchBarProps {
   placeholder?: string;
@@ -36,7 +37,7 @@ export default function SearchBar({
       animate={{ opacity: 1 }}
       className={cn("relative w-full", className)}
     >
-      <input
+      <Input
         type="text"
         placeholder={placeholder}
         className="w-full pl-12 pr-4 py-3 rounded-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"

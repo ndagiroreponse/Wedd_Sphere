@@ -1,3 +1,4 @@
+import { Role } from "@prisma/client";
 import { z } from "zod";
 
 export const userUpdateSchema = z.object({
@@ -8,11 +9,16 @@ export const userUpdateSchema = z.object({
   role: z.enum(["CUSTOMER", "VENDOR", "ADMIN"]),
 });
 
-export const userSchema = z.object({
+// Base schema with common fields
+const baseUserSchema = z.object({
   name: z.string().min(1, "Name is required"),
-  email: z.string().email("Invalid email format"),
+  email: z.string().email("Invalid email address"),
+  role: z.nativeEnum(Role),
   phone: z.string().optional(),
   image: z.string().optional(),
+  interests: z.array(z.string()).optional(),
+  emailVerified: z.date().optional(),
+  phoneVerified: z.date().optional(),
   bio: z.string().optional(),
   location: z
     .object({
@@ -23,11 +29,25 @@ export const userSchema = z.object({
       country: z.string().optional(),
     })
     .optional(),
-  interests: z.array(z.string()).optional(),
-  emailVerified: z.date().optional(),
-  phoneVerified: z.date().optional(),
+});
+
+// Schema for creating users (password required)
+export const createUserSchema = baseUserSchema.extend({
   password: z.string().min(8, "Password must be at least 8 characters long"),
-  role: z.enum(["CUSTOMER", "VENDOR", "ADMIN"]),
+});
+
+// Schema for updating users (password optional, but if provided must be valid)
+export const updateUserSchema = baseUserSchema.extend({
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters long")
+    .optional()
+    .or(z.literal("")), // Allow empty string
+});
+
+// Default export for backward compatibility
+export const userSchema = baseUserSchema.extend({
+  password: z.string().optional(),
 });
 
 export const userLoginSchema = z.object({

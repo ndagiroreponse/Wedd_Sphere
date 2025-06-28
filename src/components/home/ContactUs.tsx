@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ChevronDownIcon } from "@heroicons/react/20/solid";
 import { Field, Label, Switch } from "@headlessui/react";
+import { Input } from "../ui/input";
 
 export default function ContactUs() {
   const [agreed, setAgreed] = useState(false);
@@ -43,7 +44,7 @@ export default function ContactUs() {
               First name
             </label>
             <div className="mt-2.5">
-              <input
+              <Input
                 id="first-name"
                 name="first-name"
                 type="text"
@@ -60,7 +61,7 @@ export default function ContactUs() {
               Last name
             </label>
             <div className="mt-2.5">
-              <input
+              <Input
                 id="last-name"
                 name="last-name"
                 type="text"
@@ -77,7 +78,7 @@ export default function ContactUs() {
               Company
             </label>
             <div className="mt-2.5">
-              <input
+              <Input
                 id="company"
                 name="company"
                 type="text"
@@ -94,7 +95,7 @@ export default function ContactUs() {
               Email
             </label>
             <div className="mt-2.5">
-              <input
+              <Input
                 id="email"
                 name="email"
                 type="email"
@@ -129,7 +130,7 @@ export default function ContactUs() {
                     className="pointer-events-none col-start-1 row-start-1 mr-2 size-5 self-center justify-self-end text-gray-500 sm:size-4"
                   />
                 </div>
-                <input
+                <Input
                   id="phone-number"
                   name="phone-number"
                   type="text"

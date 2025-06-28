@@ -18,7 +18,10 @@ export function AddUserButton() {
       const formData = new FormData();
       formData.append("name", userData.name);
       formData.append("email", userData.email);
-      formData.append("password", userData.password);
+      // Password - only append if it exists and is not empty
+      if (userData.password && userData.password.trim() !== "") {
+        formData.append("password", userData.password);
+      }
       formData.append("role", userData.role);
       if (userData.phone) formData.append("phone", userData.phone);
       if (userData.image) formData.append("image", userData.image);
@@ -28,8 +31,6 @@ export function AddUserButton() {
         method: "POST",
         body: formData,
       });
-
-      console.log("User created successfully!");
 
       if (!response.ok) {
         const errorData = await response.json();

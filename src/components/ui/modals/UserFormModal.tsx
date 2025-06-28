@@ -14,7 +14,11 @@ import { Role } from "@prisma/client";
 import { FormInput } from "@/components/ui/forms/form-input";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
-import { userSchema } from "../../../../validations/user.schema";
+import {
+  userSchema,
+  updateUserSchema,
+  createUserSchema,
+} from "../../../../validations/user.schema";
 import { User } from "@/types/user";
 import React, { useEffect, useState } from "react";
 import { useToast } from "@/components/toast-provider";
@@ -69,9 +73,7 @@ export function UserFormModal({
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState("basic");
-  const [formStatus, setFormStatus] = useState<
-    "idle" | "submitting" | "success" | "error"
-  >("idle");
+
   const [formSubmitSuccess, setFormSubmitSuccess] = useState(false);
   const [formProgress, setFormProgress] = useState({
     basic: 0,
@@ -80,7 +82,7 @@ export function UserFormModal({
   });
 
   const form = useForm<UserFormData>({
-    resolver: zodResolver(userSchema),
+    resolver: zodResolver(user ? updateUserSchema : createUserSchema),
     defaultValues: {
       name: user?.name || "",
       email: user?.email || "",
@@ -90,7 +92,7 @@ export function UserFormModal({
       interests: user?.interests || [],
       emailVerified: user?.emailVerified || undefined,
       phoneVerified: user?.phoneVerified || undefined,
-      password: user?.password || "",
+      password: "",
       bio: user?.bio || "",
       location: user?.location || undefined,
     },
@@ -130,7 +132,6 @@ export function UserFormModal({
         },
       });
     }
-    setFormStatus("idle");
     setFormSubmitSuccess(false);
   }, [user, form, isOpen]);
 
@@ -219,21 +220,58 @@ export function UserFormModal({
 
   const handleSubmit = async (data: UserFormData) => {
     setIsSubmitting(true);
-    setFormStatus("submitting");
     try {
-      await onSubmit(data); // Wait for this to complete
-      setFormStatus("success");
+      // Prepare submission data
+      const submitData = { ...data };
+
+      // Handle password for updates
+      if (user) {
+        // If password is empty or just whitespace, remove it from submission
+        if (!submitData.password || submitData.password.trim() === "") {
+          delete submitData.password;
+        }
+      }
+
+      await onSubmit(submitData); // Wait for this to complete
       setFormSubmitSuccess(true);
 
       setTimeout(() => {
         onClose();
       }, 1000);
     } catch (error) {
-      setFormStatus("error");
-      toast({
-        message: error instanceof Error ? error.message : "An error occurred",
-        type: "error",
-      });
+      console.log("Error submitting form:", error);
+
+      // Better error handling
+      if (error instanceof Error) {
+        try {
+          const errorData = JSON.parse(error.message);
+          if (errorData.fieldErrors) {
+            Object.entries(errorData.fieldErrors).forEach(
+              ([field, message]) => {
+                form.setError(field as keyof UserFormData, {
+                  type: "server",
+                  message: message as string,
+                });
+              }
+            );
+          } else {
+            toast({
+              message: error.message,
+              type: "error",
+            });
+          }
+        } catch {
+          toast({
+            message: error.message,
+            type: "error",
+          });
+        }
+      } else {
+        toast({
+          message: "An error occurred while saving the user",
+          type: "error",
+        });
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -258,10 +296,15 @@ export function UserFormModal({
     { value: "FAVORS", label: "Favors" },
   ];
 
-  useEffect(() => {
-    const isValid = Object.keys(form.formState.errors).length === 0;
-    setFormStatus(isValid ? "success" : "error");
-  }, [form.formState.errors]);
+  // Uncomment this if you want to track form errors and update form status
+
+  // useEffect(() => {
+  //   const isValid = Object.keys(form.formState.errors).length === 0;
+  //   console.log("Form errors:", form.formState.errors);
+  //   console.log("Form errors:", Object.keys(form.formState.errors).length);
+
+  //   setFormStatus(isValid ? "success" : "error");
+  // }, [form.formState.errors]);
 
   // Animation variants
   const tabContentVariants = {
@@ -412,6 +455,29 @@ export function UserFormModal({
                 onSubmit={form.handleSubmit(handleSubmit)}
                 className="space-y-6"
               >
+                {Object.keys(form.formState.errors).length > 0 && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg"
+                  >
+                    <div className="flex items-center text-red-700">
+                      <XCircle className="h-5 w-5 mr-2" />
+                      <span className="font-medium">
+                        Please fix the following errors:
+                      </span>
+                    </div>
+                    <ul className="mt-2 text-sm text-red-600 list-disc list-inside">
+                      {Object.entries(form.formState.errors).map(
+                        ([field, error]) => (
+                          <li key={field}>
+                            {field}: {error?.message || "Invalid value"}
+                          </li>
+                        )
+                      )}
+                    </ul>
+                  </motion.div>
+                )}
                 <motion.div
                   variants={tabContentVariants}
                   initial="hidden"
@@ -450,7 +516,7 @@ export function UserFormModal({
                         placeholder="Enter phone number"
                         className="transition-all duration-200 focus-within:scale-[1.01]"
                       />
-                      {!user && (
+                      {!user ? (
                         <FormInput
                           control={
                             form.control as unknown as Control<FieldValues>
@@ -461,6 +527,35 @@ export function UserFormModal({
                           type="password"
                           required
                           className="transition-all duration-200 focus-within:scale-[1.01]"
+                        />
+                      ) : (
+                        <FormField
+                          control={form.control}
+                          name="password"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>New Password (optional)</FormLabel>
+                              <FormControl>
+                                <input
+                                  {...field}
+                                  type="password"
+                                  placeholder="Leave blank to keep current password"
+                                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-200"
+                                  onChange={(e) => {
+                                    field.onChange(e.target.value);
+                                    // Clear password error when field becomes empty
+                                    if (!e.target.value.trim()) {
+                                      form.clearErrors("password");
+                                    }
+                                  }}
+                                />
+                              </FormControl>
+                              <FormMessage />
+                              <p className="text-xs text-gray-500 mt-1">
+                                Leave blank to keep the current password
+                              </p>
+                            </FormItem>
+                          )}
                         />
                       )}
                       <FormField
@@ -854,7 +949,7 @@ export function UserFormModal({
                           <Button
                             type="submit"
                             className={`h-12 px-6 ${
-                              formStatus === "error"
+                              Object.keys(form.formState.errors).length > 0
                                 ? "bg-red-600 hover:bg-red-700"
                                 : "bg-primary hover:bg-primary/90"
                             } text-primary-foreground shadow shadow-black relative overflow-hidden`}
@@ -865,10 +960,11 @@ export function UserFormModal({
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                                 Processing...
                               </span>
-                            ) : formStatus === "error" ? (
+                            ) : Object.keys(form.formState.errors).length >
+                              0 ? (
                               <span className="flex items-center">
                                 <XCircle className="mr-2 h-4 w-4" />
-                                Try Again
+                                Fix Errors & Try Again
                               </span>
                             ) : (
                               <>

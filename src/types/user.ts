@@ -51,7 +51,7 @@ export type UserFormData = {
   interests?: string[];
   emailVerified?: Date;
   phoneVerified?: Date;
-  password: string;
+  password?: string;
   bio?: string;
   location?: {
     address?: string;

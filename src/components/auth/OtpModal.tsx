@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { X, MailCheck } from "lucide-react";
 import { Button } from "../ui/button";
+import { Input } from "../ui/input";
 
 interface OtpModalProps {
   email: string;
@@ -57,7 +58,7 @@ export default function OtpModal({
           <label className="block text-sm font-medium text-gray-700 mb-2">
             Verification code
           </label>
-          <input
+          <Input
             type="text"
             value={otp}
             onChange={(e) => setOtp(e.target.value)}

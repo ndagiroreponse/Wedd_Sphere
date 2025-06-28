@@ -30,6 +30,7 @@ export async function POST(req: NextRequest) {
         { status: 500 }
       );
     }
+
     // Update the vendor's average rating
     const vendor = await prisma.user.findUnique({
       where: { id: vendorId },
@@ -42,21 +43,28 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    if (vendor) {
-      const totalRating = vendor.rating || 0;
-      const reviewCount = vendor.reviewCount ?? 0;
+    // Get all reviews for this vendor to calculate accurate average
+    const allVendorReviews = await prisma.review.findMany({
+      where: { vendorId: vendorId },
+    });
 
-      const averageRating = totalRating / reviewCount;
+    // Calculate new average rating and review count
+    const totalReviews = allVendorReviews.length;
+    const totalRatingSum = allVendorReviews.reduce(
+      (sum, review) => sum + review.rating,
+      0
+    );
+    const averageRating = totalReviews > 0 ? totalRatingSum / totalReviews : 0;
 
-      await prisma.user.update({
-        where: { id: vendorId },
-        data: {
-          rating: averageRating,
-          reviewCount: vendor.reviewCount,
-          reviews: { connect: { id: review.id } },
-        },
-      });
-    }
+    // Update vendor with correct values
+    await prisma.user.update({
+      where: { id: vendorId },
+      data: {
+        rating: averageRating,
+        reviewCount: totalReviews,
+        reviews: { connect: { id: review.id } },
+      },
+    });
 
     if (vendorId) {
       await prisma.notification.create({

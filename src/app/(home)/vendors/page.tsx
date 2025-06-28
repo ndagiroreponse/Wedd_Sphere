@@ -1,5 +1,6 @@
 "use client";
 
+import { Input } from "@/components/ui/input";
 import { VendorCard } from "@/components/vendors/VendorCard";
 import { Vendor } from "@/types/vendor";
 import { useState } from "react";
@@ -271,7 +272,7 @@ export default function VendorDiscovery() {
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <h1 className="text-2xl font-bold">Find Wedding Vendors</h1>
         <div className="relative w-full md:w-64">
-          <input
+          <Input
             type="text"
             placeholder="Search vendors..."
             value={searchQuery}
