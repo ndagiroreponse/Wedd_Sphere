@@ -44,7 +44,6 @@ export const VendorCard: React.FC<VendorCardProps> = ({
   const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
   const [isFavoriteModalOpen, setIsFavoriteModalOpen] = useState(false);
   const [isReferModalOpen, setIsReferModalOpen] = useState(false);
-  const [isBookModalOpen, setIsBookModalOpen] = useState(false);
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState({
     favorite: false,
@@ -119,7 +118,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
     try {
       const eligible = await checkBookingEligibility(vendor.id);
       if (eligible) {
-        router.push(`/bookings/new?vendorId=${vendor.id}`);
+        router.push(`/book/${vendor.id}`);
       } else {
         toast({
           message: "This vendor is not currently available for booking",
@@ -136,7 +135,6 @@ export const VendorCard: React.FC<VendorCardProps> = ({
       });
     } finally {
       setLoading({ ...loading, book: false });
-      setIsBookModalOpen(false);
       if (onRefresh) onRefresh(); // Call parent refresh if provided
     }
   };
@@ -227,7 +225,10 @@ export const VendorCard: React.FC<VendorCardProps> = ({
         <div className="grid lg:flex justify-between items-start gap-1">
           <div>
             <h3 className="text-lg font-semibold text-gray-900 dark:text-white line-clamp-1">
-              {vendor.businessName || vendor.name}
+              {vendor.businessName}
+            </h3>
+            <h3 className="text-md text-gray-900 dark:text-white line-clamp-1 rounded-md bg-pink-200 px-0.5">
+              {vendor.name}
             </h3>
             <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
               {vendor.category}
@@ -296,7 +297,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
                   </Button>
                   <Button
                     size="sm"
-                    onClick={() => setIsBookModalOpen(true)}
+                    onClick={() => handleBook()}
                     loading={loading.book}
                     className="bg-amber-500 p-1"
                   >
@@ -349,18 +350,6 @@ export const VendorCard: React.FC<VendorCardProps> = ({
         confirmText="Send Referral"
         variant="success"
         loading={loading.refer}
-      />
-
-      {/* Booking Confirmation Modal */}
-      <ConfirmationModal
-        isOpen={isBookModalOpen}
-        onClose={() => setIsBookModalOpen(false)}
-        onConfirm={handleBook}
-        title="Book this vendor?"
-        description="You'll be able to select services and availability on the next screen."
-        confirmText="Continue to Booking"
-        variant="success"
-        loading={loading.book}
       />
     </div>
   );

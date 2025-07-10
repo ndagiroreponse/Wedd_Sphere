@@ -9,7 +9,7 @@ const Header = () => {
         <div className="text-2xl font-bold text-pink-600">WeddingConnect</div>
         <nav className="flex space-x-6">
           <Link
-            href="#"
+            href="/vendors"
             className="text-gray-700 hover:text-pink-600 transition"
           >
             Vendors

@@ -88,8 +88,8 @@ model User {
   conversations1       Conversation[]        @relation("conversations1")
   conversations2       Conversation[]        @relation("conversations2")
   notifications        Notification[]        @relation("UserNotifications")
-  paymentsMade         Payment[]             @relation("customerPayments")
-  paymentsReceived     Payment[]             @relation("vendorPayments")
+  paymentsMade         Payment[]             @relation("paymentsMade")
+  paymentsReceived     Payment[]             @relation("paymentsReceived")
   referral             referral[]
   Budget               Budget[]
   Wedding              Wedding?
@@ -202,15 +202,27 @@ model Wedding {
 }
 
 model Payment {
-  id         String        @id @default(auto()) @map("_id") @db.ObjectId
-  vendorId   String        @db.ObjectId
-  vendor     User          @relation(fields: [vendorId], references: [id], name: "vendorPayments")
-  customerId String        @db.ObjectId
-  customer   User          @relation(fields: [customerId], references: [id], name: "customerPayments")
-  amount     Float
-  status     PaymentStatus
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  vendor      User          @relation("paymentsReceived", fields: [vendorId], references: [id])
+  vendorId    String        @db.ObjectId
+  customer    User          @relation("paymentsMade", fields: [customerId], references: [id])
+  customerId  String        @db.ObjectId
+  booking     Booking?      @relation("BookingToPayment", fields: [bookingId], references: [id])
+  bookingId   String?       @db.ObjectId
+  amount      Float
+  method      PaymentMethod
+  status      PaymentStatus @default(PENDING)
+  reference   String?
+  phoneNumber String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+enum PaymentMethod {
+  MOMO
+  AIRTEL_MONEY
+  CASH
+  CARD
 }
 
 enum PaymentStatus {
@@ -322,6 +334,7 @@ model Booking {
   messages   Message[]
   Wedding    Wedding?      @relation(fields: [weddingId], references: [id])
   weddingId  String?       @db.ObjectId
+  payments   Payment[]     @relation("BookingToPayment")
 }
 
 enum BookingStatus {

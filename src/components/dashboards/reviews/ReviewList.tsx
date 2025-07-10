@@ -107,8 +107,8 @@ export function ReviewList({
             rating={review.rating}
             comment={review.comment}
             author={{
-              name: review.user.name || "",
-              avatar: review.user.image || undefined,
+              name: review?.user?.name || "",
+              avatar: review?.user?.image || undefined,
               date: new Date(review.createdAt).toLocaleDateString(),
             }}
             response={review.response ?? undefined}
