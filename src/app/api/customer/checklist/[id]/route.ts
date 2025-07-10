@@ -45,7 +45,6 @@ export async function DELETE(
       { status: 200 }
     );
   } catch (error) {
-    console.log("Error deleting checklist:", error);
     if (error instanceof Error) {
       return NextResponse.json({ message: error.message }, { status: 500 });
     }

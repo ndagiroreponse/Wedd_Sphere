@@ -30,13 +30,13 @@ export function VendorDirectoryFilters({
       initial={{ opacity: 0, x: -20 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.5 }}
-      className="w-full md:w-64 space-y-6"
+      className="w-full lg:w-64 space-y-6"
     >
       <div>
-        <h3 className="font-medium mb-3">Categories</h3>
-        <div className="space-y-2">
+        <h3 className="font-bold  text-pink-700 mb-3">Categories</h3>
+        <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 lg:block">
           {categories.map((category) => (
-            <div key={category} className="flex items-center">
+            <div key={category} className="flex items-center font-semibold">
               <input
                 type="radio"
                 id={category}
@@ -65,7 +65,7 @@ export function VendorDirectoryFilters({
           onChange={(e) =>
             setFilters((prev) => ({ ...prev, location: e.target.value }))
           }
-          className="block w-full rounded-md border-gray-300 py-2 pl-3 pr-10 text-base focus:border-pink-500 focus:outline-none focus:ring-pink-500 sm:text-sm"
+          className="bg-gray-300 block w-full rounded-md border-pink-300 py-2 pl-3 pr-10 text-base focus:border-pink-500 focus:outline-none focus:ring-pink-500 sm:text-sm"
         >
           <option value="">All Locations</option>
           {locations.map((location) => (

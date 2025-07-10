@@ -2,14 +2,7 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import {
-  Star,
-  Heart,
-  Share2,
-  Calendar,
-  ChevronRight,
-  StarHalf,
-} from "lucide-react";
+import { Star, Heart, Share2, Calendar, StarHalf } from "lucide-react";
 import { Button } from "../ui/button";
 import { Vendor } from "@/types/vendor";
 import { useToast } from "@/components/toast-provider";
@@ -224,16 +217,14 @@ export const VendorCard: React.FC<VendorCardProps> = ({
       <div className="p-4">
         <div className="grid lg:flex justify-between items-start gap-1">
           <div>
-            <h3 className="text-lg font-semibold text-gray-900 dark:text-white line-clamp-1">
+            <h3 className="text-md font-semibold text-gray-900 dark:text-white line-clamp-1">
               {vendor.businessName}
             </h3>
-            <h3 className="text-md text-gray-900 dark:text-white line-clamp-1 rounded-md bg-pink-200 px-0.5">
+            <h3 className="text-sm text-gray-900 dark:text-white line-clamp-1 rounded-md bg-pink-200 px-0.5">
               {vendor.name}
             </h3>
-            <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-              {vendor.category}
-            </p>
           </div>
+
           <div className="flex items-center bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full">
             <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
             <span className="ml-1 text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -243,22 +234,31 @@ export const VendorCard: React.FC<VendorCardProps> = ({
           </div>
         </div>
 
+        <div className="grid my-0.5">
+          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
+            {vendor.category}
+          </p>
+          <p className="mt-2 text-sm text-pink-700 dark:text-gray-300 line-clamp-2">
+            {vendor.description}
+          </p>
+        </div>
+
         {/* Animated Interests Badges */}
         {vendor.interests && vendor.interests?.length > 0 && (
           <div className="mt-2">
-            <h4 className="text-md font-medium m-2">Interests</h4>
+            <h4 className="text-md font-semibold text-gray-9000 mb-2 uppercase">
+              Categories
+            </h4>
             <AnimatedBadges items={vendor.interests} />
           </div>
         )}
 
-        <p className="mt-2 text-sm text-gray-700 dark:text-gray-300 line-clamp-2">
-          {vendor.description}
-        </p>
-
         {showServices && sortedServices.length > 0 && (
           <div className="mt-4">
-            <h4 className="text-sm font-medium mb-2">Services</h4>
-            <ScrollArea className="h-[150px]">
+            <h4 className="text-md font-bold text-pink-700 mb-2 uppercase">
+              Services
+            </h4>
+            <ScrollArea className="h-[130px]">
               <div className="space-y-2 pr-2">
                 {sortedServices.map((service) => (
                   <ServiceCard key={service.id} service={service} />
@@ -269,18 +269,6 @@ export const VendorCard: React.FC<VendorCardProps> = ({
         )}
 
         <div className="mt-4 flex justify-between items-center">
-          <div>
-            {sortedServices.length > 0 && (
-              <span className="text-sm font-semibold text-green-500 dark:text-white mr-2 lg:mr-6">
-                From RWF{sortedServices[0].price.toFixed(2)}
-              </span>
-            )}
-            {vendor.location && (
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                {vendor.location.city}, {vendor.location.state}
-              </p>
-            )}
-          </div>
           <div className="grid w-full space-x-1 gap-1">
             <div>
               {status === "authenticated" && showActions && (
@@ -307,9 +295,6 @@ export const VendorCard: React.FC<VendorCardProps> = ({
                 </div>
               )}
             </div>
-            <Button size="sm" className="bg-pink-500 text-white p-1">
-              View Details <ChevronRight className="h-4 w-4" />
-            </Button>
           </div>
         </div>
       </div>

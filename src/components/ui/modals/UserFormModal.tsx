@@ -239,8 +239,6 @@ export function UserFormModal({
         onClose();
       }, 1000);
     } catch (error) {
-      console.log("Error submitting form:", error);
-
       // Better error handling
       if (error instanceof Error) {
         try {
@@ -295,16 +293,6 @@ export function UserFormModal({
     { value: "JEWELRY", label: "Jewelry" },
     { value: "FAVORS", label: "Favors" },
   ];
-
-  // Uncomment this if you want to track form errors and update form status
-
-  // useEffect(() => {
-  //   const isValid = Object.keys(form.formState.errors).length === 0;
-  //   console.log("Form errors:", form.formState.errors);
-  //   console.log("Form errors:", Object.keys(form.formState.errors).length);
-
-  //   setFormStatus(isValid ? "success" : "error");
-  // }, [form.formState.errors]);
 
   // Animation variants
   const tabContentVariants = {

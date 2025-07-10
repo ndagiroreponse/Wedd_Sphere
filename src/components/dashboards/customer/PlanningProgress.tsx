@@ -250,8 +250,6 @@ const PlanningProgress = () => {
 
       const { data } = await response.json();
 
-      console.log("New checklist item added:", data);
-
       // Add new item to the checklist state
       setChecklists((prev) =>
         prev.map((checklist) => {

@@ -133,7 +133,13 @@ export async function DELETE(
 
     // Check if service has bookings
     const hasBookings = await prisma.booking.findFirst({
-      where: { serviceId: id },
+      where: {
+        services: {
+          some: {
+            id: id,
+          },
+        },
+      },
     });
 
     if (hasBookings) {

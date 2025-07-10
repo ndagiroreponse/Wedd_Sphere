@@ -23,9 +23,9 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
   return (
     <div className="p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
       <div className="flex justify-between items-start">
-        <h4 className="font-medium text-sm">{service.name}</h4>
-        <span className="font-semibold text-sm">
-          ${service.price.toFixed(2)}
+        <h4 className="font-bold text-sm">{service.name}</h4>
+        <span className="font-semibold text-sm text-pink-700">
+          RWF{service.price.toFixed(2)}
         </span>
       </div>
       {service.description && (
@@ -33,14 +33,19 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
           {service.description}
         </p>
       )}
-      <div className="flex items-center mt-2 text-xs text-gray-500 dark:text-gray-400 space-x-3">
+      <div className="flex justify-between items-center mt-2 text-xs text-gray-900 dark:text-gray-700 space-x-3">
         {service.duration && (
-          <span>
-            {service.duration} {service.duration === 1 ? "hour" : "hours"}
-          </span>
+          <p>
+            Duration:
+            <span className="text-pink-700 ml-0.5">
+              {service.duration} {service.duration === 1 ? "hour" : "hours"}
+            </span>
+          </p>
         )}
         {service.minGuests && service.maxGuests && (
-          <span>Up to {service.maxGuests} guests</span>
+          <span className="font-semibold">
+            Up to {service.maxGuests} guests
+          </span>
         )}
       </div>
     </div>

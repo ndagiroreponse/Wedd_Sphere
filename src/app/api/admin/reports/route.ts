@@ -326,9 +326,6 @@ export async function GET() {
       },
     });
 
-    console.log("Monthly Growth Data:", finalMonthlyGrowth);
-    console.log("User Growth Data:", finalUserGrowth);
-
     return NextResponse.json({
       data: {
         monthlyGrowth: finalMonthlyGrowth,

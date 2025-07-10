@@ -57,10 +57,10 @@ const VendorDirectoryComponent = () => {
         </p>
       </motion.div>
 
-      <div className="flex flex-col md:flex-row gap-8">
+      <div className="flex flex-col lg:flex-row gap-8">
         {/* Filters sidebar with independent scrolling */}
-        <div className="md:w-80 md:flex-shrink-0">
-          <div className="md:sticky md:top-8 md:h-[calc(100vh-4rem)] md:overflow-y-auto">
+        <div className="lg:w-80 lg:flex-shrink-0">
+          <div className="lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto">
             <VendorDirectoryFilters filters={filters} setFilters={setFilters} />
           </div>
         </div>
@@ -74,9 +74,13 @@ const VendorDirectoryComponent = () => {
               ))}
             </div>
           ) : vendors.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
               {vendors.map((vendor) => (
-                <VendorCard key={vendor.id} vendor={vendor} />
+                <VendorCard
+                  key={vendor.id}
+                  vendor={vendor}
+                  showServices={true}
+                />
               ))}
             </div>
           ) : (

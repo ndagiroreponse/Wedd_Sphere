@@ -44,10 +44,6 @@ export function AddChecklistItem({
   );
   const [category, setCategory] = useState(defaultCategory);
 
-  console.log("AddChecklistItem rendered with default values:", {
-    defaultChecklistId,
-  });
-
   const handleSubmit = () => {
     if (!title.trim()) return;
 

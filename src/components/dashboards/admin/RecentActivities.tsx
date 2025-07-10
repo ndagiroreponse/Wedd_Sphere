@@ -161,8 +161,8 @@ const RecentActivities = () => {
               icon: <Calendar className="mr-1 h-3 w-3 inline" />,
             },
             {
-              label: "Payments",
-              value: "payment",
+              label: "Reviews",
+              value: "review",
               icon: <CreditCard className="mr-1 h-3 w-3 inline" />,
             },
           ].map((item) => (

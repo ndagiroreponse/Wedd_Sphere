@@ -20,12 +20,9 @@ interface BookingCalendarProps {
 }
 
 export function BookingCalendar({
-  vendorId,
   onDateSelect,
   className,
 }: BookingCalendarProps) {
-  console.log("BookingCalendar rendered with vendorId:", vendorId);
-
   const [date, setDate] = useState<DateRange | undefined>({
     from: new Date(),
     to: addDays(new Date(), 2),

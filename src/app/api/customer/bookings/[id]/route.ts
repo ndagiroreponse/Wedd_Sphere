@@ -62,7 +62,7 @@ export async function PUT(
         status: body.status,
       },
       select: {
-        user: true,
+        customer: true,
       },
     });
 
@@ -70,7 +70,7 @@ export async function PUT(
       token.id,
       "BOOKING_UPDATE",
       "Booking Status Updated",
-      `Your booking with ${booking.user.name} has been ${body.status}.`,
+      `Your booking with ${booking.customer.name} has been ${body.status}.`,
       id
     );
 

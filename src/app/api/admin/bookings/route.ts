@@ -31,8 +31,13 @@ export async function GET(req: NextRequest) {
 
     if (search) {
       where.OR = [
-        { user: { name: { contains: search, mode: "insensitive" } } },
-        { service: { name: { contains: search, mode: "insensitive" } } },
+        { customer: { name: { contains: search, mode: "insensitive" } } }, // Changed from 'user' to 'customer'
+        {
+          notes: {
+            contains: search,
+            mode: "insensitive",
+          },
+        },
       ];
     }
 
@@ -50,6 +55,18 @@ export async function GET(req: NextRequest) {
         take: limit,
         orderBy: {
           date: "desc",
+        },
+        include: {
+          customer: true,
+          services: {
+            include: {
+              service: {
+                include: {
+                  vendor: true,
+                },
+              },
+            },
+          },
         },
       }),
       prisma.booking.count({ where }),

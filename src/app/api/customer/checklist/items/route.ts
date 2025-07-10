@@ -80,7 +80,6 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ success: true, data: item }, { status: 201 });
     }
   } catch (error) {
-    console.log("Error creating checklist item:", error);
     if (error instanceof Error) {
       return NextResponse.json({ message: error.message }, { status: 500 });
     }
