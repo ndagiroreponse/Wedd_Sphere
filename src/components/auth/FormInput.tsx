@@ -1,5 +1,6 @@
 import { forwardRef } from "react";
 import { InputHTMLAttributes } from "react";
+import { Input } from "../ui/input";
 
 interface FormInputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
@@ -20,7 +21,7 @@ const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
               {icon}
             </div>
           )}
-          <input
+          <Input
             ref={ref}
             className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition ${
               icon ? "pl-10" : ""

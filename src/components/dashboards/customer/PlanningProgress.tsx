@@ -250,8 +250,6 @@ const PlanningProgress = () => {
 
       const { data } = await response.json();
 
-      console.log("New checklist item added:", data);
-
       // Add new item to the checklist state
       setChecklists((prev) =>
         prev.map((checklist) => {
@@ -661,7 +659,7 @@ const PlanningProgress = () => {
                             >
                               <div className="flex items-center space-x-3 flex-1">
                                 <div className="relative">
-                                  <input
+                                  <Input
                                     type="checkbox"
                                     checked={item.isCompleted}
                                     onChange={() =>

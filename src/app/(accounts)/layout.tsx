@@ -40,8 +40,8 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body>
+    <html lang="en" suppressHydrationWarning>
+      <body suppressHydrationWarning>
         <ClientRootLayout>
           <div className="flex h-screen bg-gray-50 dark:bg-gray-900">
             <Sidebar role="admin" />

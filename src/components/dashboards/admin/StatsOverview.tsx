@@ -21,10 +21,12 @@ const StatsOverview = () => {
     totalVendors?: number;
     totalBookings?: number;
     totalRevenue?: number;
+    totalRevenuePending?: number;
     userGrowth?: string;
     vendorGrowth?: string;
     bookingGrowth?: string;
     revenueGrowth?: string;
+    revenuePendingGrowth?: string;
   }>({});
   const [loading, setLoading] = useState(true);
   const { toast } = useToast();
@@ -36,6 +38,7 @@ const StatsOverview = () => {
         const data = await fetch("/api/dashboard/stats").then((res) =>
           res.json()
         );
+
         setStats(data);
       } catch (error) {
         if (error instanceof Error) {
@@ -80,9 +83,17 @@ const StatsOverview = () => {
     {
       id: 4,
       name: "Revenue",
-      value: `$${stats?.totalRevenue?.toLocaleString() || "0"}`,
+      value: `RWF${stats?.totalRevenue?.toLocaleString() || "0"}`,
       icon: DollarSign,
       change: stats?.revenueGrowth || "+0%",
+      changeType: "positive",
+    },
+    {
+      id: 5,
+      name: "Pending Revenue",
+      value: `RWF${stats?.totalRevenuePending?.toLocaleString() || "0"}`,
+      icon: DollarSign,
+      change: stats?.revenuePendingGrowth || "+0%",
       changeType: "positive",
     },
   ];
@@ -98,7 +109,7 @@ const StatsOverview = () => {
   }
 
   return (
-    <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
       {statItems.map((stat, index) => (
         <motion.div
           key={stat.id}

@@ -17,7 +17,7 @@ export const addToFavorites = async (vendorId: string) => {
       vendorId,
     },
     include: {
-      user: true,
+      customer: true,
     },
   });
 

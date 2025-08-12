@@ -13,6 +13,11 @@ export async function GET(
 
     const vendor = await prisma.user.findUnique({
       where: { id: id },
+      include: {
+        location: true,
+        services: true,
+        reviews: true,
+      },
     });
 
     if (!vendor) {

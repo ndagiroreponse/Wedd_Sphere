@@ -12,6 +12,7 @@ import { getSession, signIn } from "next-auth/react";
 import { useState } from "react";
 import { useToast } from "@/components/toast-provider";
 import { FcGoogle } from "react-icons/fc";
+import { Input } from "../ui/input";
 
 const schema = z.object({
   email: z.string().email("Invalid email address"),
@@ -162,7 +163,7 @@ const LoginComponent = () => {
 
           <div className="flex items-center justify-between">
             <div className="flex items-center">
-              <input
+              <Input
                 id="remember-me"
                 name="remember-me"
                 type="checkbox"

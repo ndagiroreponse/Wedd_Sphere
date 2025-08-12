@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { format } from "date-fns";
+import { Input } from "@/components/ui/input";
 
 export function VendorQuickFilters() {
   const router = useRouter();
@@ -154,7 +155,7 @@ export function VendorQuickFilters() {
             transition={{ delay: 0.2 }}
           >
             <h3 className="font-medium mb-3">Location</h3>
-            <input
+            <Input
               type="text"
               placeholder="City or venue"
               value={location}

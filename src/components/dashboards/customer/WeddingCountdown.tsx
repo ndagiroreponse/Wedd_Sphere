@@ -28,8 +28,6 @@ const WeddingCountdown = () => {
       try {
         //TODO: Replace with actual API call to fetch wedding data
 
-        console.log("Fetching wedding data...");
-
         setWeddingData(null);
         setError(null);
         calculateDaysLeft(new Date());

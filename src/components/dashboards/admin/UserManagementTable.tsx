@@ -144,8 +144,6 @@ export function UserManagementTable() {
         });
       }
 
-      console.log("User created successfully!");
-
       if (!response.ok) {
         const errorData = await response.json();
         throw new Error(errorData.message || "Operation failed");

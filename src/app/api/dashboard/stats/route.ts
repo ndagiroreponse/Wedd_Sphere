@@ -84,6 +84,16 @@ export async function GET() {
     });
     const totalRevenue = totalRevenueResult._sum.amount || 0;
 
+    const totalRevenuePendingResult = await prisma.payment.aggregate({
+      _sum: {
+        amount: true,
+      },
+      where: {
+        status: "PENDING",
+      },
+    });
+    const totalRevenuePending = totalRevenuePendingResult._sum.amount || 0;
+
     // Sum recent payment amounts for completed payments
     const recentRevenueResult = await prisma.payment.aggregate({
       _sum: {
@@ -96,7 +106,21 @@ export async function GET() {
         },
       },
     });
+
+    const recentRevenuePendingResult = await prisma.payment.aggregate({
+      _sum: {
+        amount: true,
+      },
+      where: {
+        status: "PENDING",
+        createdAt: {
+          gte: thirtyDaysAgo,
+        },
+      },
+    });
+
     const recentRevenue = recentRevenueResult._sum.amount || 0;
+    const recentRevenuePending = recentRevenuePendingResult._sum.amount || 0;
 
     // Calculate revenue growth percentage safely
     const revenueGrowth = calculateGrowth(
@@ -104,15 +128,22 @@ export async function GET() {
       totalRevenue - recentRevenue
     );
 
+    const revenuePendingGrowth = calculateGrowth(
+      recentRevenuePending,
+      totalRevenuePending - recentRevenuePending
+    );
+
     return NextResponse.json({
       totalUsers,
       totalVendors,
       totalBookings,
       totalRevenue,
+      totalRevenuePending,
       userGrowth,
       vendorGrowth,
       bookingGrowth,
       revenueGrowth,
+      revenuePendingGrowth,
     });
   } catch (error) {
     if (error instanceof Error) {

@@ -250,7 +250,7 @@ export function ServiceFormModal({
                 <FormInput
                   control={form.control as unknown as Control<FieldValues>}
                   name="price"
-                  label="Price ($)"
+                  label="Price (RWF)"
                   placeholder="Enter price"
                   type="number"
                   required

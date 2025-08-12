@@ -121,7 +121,6 @@ export async function POST(req: NextRequest) {
       data: {
         vendorId,
         customerId: token.id,
-        serviceId,
         date: new Date(date),
         startTime,
         endTime,

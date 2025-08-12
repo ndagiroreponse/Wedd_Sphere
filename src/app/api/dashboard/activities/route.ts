@@ -11,8 +11,9 @@ export async function GET(req: NextRequest) {
       { status: 401 }
     );
   }
+
   try {
-    // Get activities from the last 7 days
+    // Get activities from the last 30 days
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
@@ -36,7 +37,7 @@ export async function GET(req: NextRequest) {
       },
     });
 
-    // Get recent bookings
+    // Get recent bookings with proper relationships
     const recentBookings = await prisma.booking.findMany({
       where: {
         createdAt: {
@@ -51,14 +52,50 @@ export async function GET(req: NextRequest) {
         id: true,
         status: true,
         createdAt: true,
-        user: true,
-        service: {
+        customerId: true,
+        vendorId: true,
+        services: {
           select: {
-            name: true,
+            service: {
+              select: {
+                name: true,
+              },
+            },
           },
         },
       },
     });
+
+    // Get customer and vendor details for bookings
+    const bookingActivities = await Promise.all(
+      recentBookings.map(async (booking) => {
+        const customer = await prisma.user.findUnique({
+          where: { id: booking.customerId },
+          select: { name: true, email: true },
+        });
+
+        const vendor = await prisma.user.findUnique({
+          where: { id: booking.vendorId },
+          select: { name: true, businessName: true },
+        });
+
+        const serviceName =
+          booking.services[0]?.service?.name || "Unknown Service";
+
+        return {
+          id: booking.id,
+          type: "booking",
+          title: `New booking ${booking.status.toLowerCase()}`,
+          user: `${
+            customer?.name || customer?.email || "Unknown Customer"
+          } booked ${serviceName} with ${
+            vendor?.businessName || vendor?.name || "Unknown Vendor"
+          }`,
+          time: booking.createdAt,
+          category: "booking",
+        };
+      })
+    );
 
     // Get recent messages
     const recentMessages = await prisma.message.findMany({
@@ -77,11 +114,13 @@ export async function GET(req: NextRequest) {
         sender: {
           select: {
             name: true,
+            email: true,
           },
         },
         receiver: {
           select: {
             name: true,
+            email: true,
           },
         },
       },
@@ -102,11 +141,41 @@ export async function GET(req: NextRequest) {
         id: true,
         rating: true,
         createdAt: true,
+        customerId: true,
+        vendor: {
+          select: {
+            name: true,
+            businessName: true,
+          },
+        },
       },
     });
 
+    // Get customer details for reviews
+    const reviewActivities = await Promise.all(
+      recentReviews.map(async (review) => {
+        const customer = await prisma.user.findUnique({
+          where: { id: review.customerId },
+          select: { name: true, email: true },
+        });
+
+        return {
+          id: review.id,
+          type: "review",
+          title: `New ${review.rating}-star review`,
+          user: `${
+            customer?.name || customer?.email || "Unknown Customer"
+          } reviewed ${
+            review.vendor.businessName || review.vendor.name || "Unknown Vendor"
+          }`,
+          time: review.createdAt,
+          category: "review",
+        };
+      })
+    );
+
     // Format activities for frontend display
-    let formatActivities = await Promise.all([
+    const formatActivities = [
       ...recentUsers.map((user) => ({
         id: user.id,
         type: "registration",
@@ -115,59 +184,32 @@ export async function GET(req: NextRequest) {
         time: user.createdAt,
         category: "user",
       })),
-      ...recentBookings.map((booking) => ({
-        id: booking.id,
-        type: "booking",
-        title: `New booking ${booking.status.toLowerCase()}`,
-        user: `${booking.user.name} booked ${booking.service.name} with ${booking.user.businessName}`,
-        time: booking.createdAt,
-        category: "booking",
-      })),
+      ...bookingActivities,
       ...recentMessages.map((message) => ({
         id: message.id,
         type: "message",
         title: "New message",
-        user: `${message.sender.name} messaged ${message.receiver.name}`,
+        user: `${
+          message.sender.name || message.sender.email || "Unknown Sender"
+        } messaged ${
+          message.receiver.name || message.receiver.email || "Unknown Receiver"
+        }`,
         time: message.createdAt,
         category: "message",
       })),
-      ...recentReviews.map(async (review) => {
-        const user = await prisma.user.findUnique({
-          where: { id: token.id },
-          select: { name: true, businessName: true },
-        });
+      ...reviewActivities,
+    ];
 
-        if (!user) {
-          return null;
-        }
+    // Sort by time (most recent first) and take top 10
+    formatActivities.sort(
+      (a, b) => new Date(b.time).getTime() - new Date(a.time).getTime()
+    );
 
-        return {
-          id: review.id,
-          type: "review",
-          title: `New ${review.rating}-star review`,
-          user: `${user.name || "One User"} reviewed ${
-            user.businessName || "One Business"
-          }`,
-          time: review.createdAt,
-          category: "review",
-        };
-      }),
-    ]);
-
-    formatActivities = formatActivities.filter(Boolean); // remove null values
-
-    formatActivities.sort((a, b) => {
-      if (b === null || b === undefined || a === null || a === undefined) {
-        return -1; // or some other default value
-      }
-      return new Date(b.time).getTime() - new Date(a.time).getTime();
-    });
-
-    formatActivities = formatActivities.slice(0, 10); // Return only the 10 most recent activities
     return NextResponse.json({
       activities: formatActivities,
     });
   } catch (error) {
+    console.error("Dashboard activities error:", error);
     if (error instanceof Error) {
       return NextResponse.json({ message: error.message }, { status: 500 });
     }

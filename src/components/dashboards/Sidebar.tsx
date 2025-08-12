@@ -55,9 +55,7 @@ const Sidebar = ({
   const router = useRouter();
 
   useEffect(() => {
-    if (status === "unauthenticated") {
-      //TODO: redirect to  or callback URL
-      console.log("User is unauthenticated, redirecting to login page");
+    if (status !== "loading" && status === "unauthenticated") {
     } else if (status === "authenticated") {
       switch (session.user?.role) {
         case "ADMIN":

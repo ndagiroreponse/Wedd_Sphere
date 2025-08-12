@@ -88,8 +88,8 @@ model User {
   conversations1       Conversation[]        @relation("conversations1")
   conversations2       Conversation[]        @relation("conversations2")
   notifications        Notification[]        @relation("UserNotifications")
-  paymentsMade         Payment[]             @relation("customerPayments")
-  paymentsReceived     Payment[]             @relation("vendorPayments")
+  paymentsMade         Payment[]             @relation("paymentsMade")
+  paymentsReceived     Payment[]             @relation("paymentsReceived")
   referral             referral[]
   Budget               Budget[]
   Wedding              Wedding?
@@ -202,15 +202,53 @@ model Wedding {
 }
 
 model Payment {
-  id         String        @id @default(auto()) @map("_id") @db.ObjectId
-  vendorId   String        @db.ObjectId
-  vendor     User          @relation(fields: [vendorId], references: [id], name: "vendorPayments")
-  customerId String        @db.ObjectId
-  customer   User          @relation(fields: [customerId], references: [id], name: "customerPayments")
-  amount     Float
-  status     PaymentStatus
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
+  id          String           @id @default(auto()) @map("_id") @db.ObjectId
+  vendor      User             @relation("paymentsReceived", fields: [vendorId], references: [id])
+  vendorId    String           @db.ObjectId
+  customer    User             @relation("paymentsMade", fields: [customerId], references: [id])
+  customerId  String           @db.ObjectId
+  booking     Booking?         @relation(fields: [bookingId], references: [id])
+  bookingId   String?          @db.ObjectId
+  amount      Float
+  method      PaymentMethod
+  status      PaymentStatus    @default(PENDING)
+  reference   String?
+  phoneNumber String?
+  services    PaymentService[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model BookingService {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  booking        Booking  @relation(fields: [bookingId], references: [id])
+  bookingId      String   @db.ObjectId
+  service        Service  @relation(fields: [serviceId], references: [id])
+  serviceId      String   @db.ObjectId
+  quantity       Int      @default(1)
+  priceAtBooking Float // Store price at time of booking
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([bookingId, serviceId])
+}
+
+model PaymentService {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  payment   Payment  @relation(fields: [paymentId], references: [id])
+  paymentId String   @db.ObjectId
+  service   Service  @relation(fields: [serviceId], references: [id])
+  serviceId String   @db.ObjectId
+  amount    Float // Partial payment amount for this service
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([paymentId, serviceId])
+}
+
+enum PaymentMethod {
+  MOMO
+  AIRTEL_MONEY
 }
 
 enum PaymentStatus {
@@ -231,9 +269,9 @@ model Budget {
 }
 
 model Service {
-  id          String    @id @default(auto()) @map("_id") @db.ObjectId
-  vendorId    String    @db.ObjectId
-  vendor      User      @relation(fields: [vendorId], references: [id])
+  id          String           @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId    String           @db.ObjectId
+  vendor      User             @relation(fields: [vendorId], references: [id])
   name        String
   description String
   price       Float
@@ -241,13 +279,14 @@ model Service {
   minGuests   Int?
   maxGuests   Int?
   images      String[]
-  isPopular   Boolean   @default(false)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  bookings    Booking[]
+  isPopular   Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
   category    Category
-  location    Location? @relation(fields: [locationId], references: [id])
-  locationId  String?   @db.ObjectId
+  location    Location?        @relation(fields: [locationId], references: [id])
+  locationId  String?          @db.ObjectId
+  bookings    BookingService[]
+  payments    PaymentService[]
 }
 
 model Pricing {
@@ -301,27 +340,27 @@ model SocialLink {
 }
 
 model Booking {
-  id         String        @id @default(auto()) @map("_id") @db.ObjectId
-  user       User          @relation(fields: [id], references: [id])
-  vendorId   String        @db.ObjectId
-  customerId String        @db.ObjectId
-  serviceId  String        @db.ObjectId
-  service    Service       @relation(fields: [serviceId], references: [id])
+  id         String           @id @default(auto()) @map("_id") @db.ObjectId
+  customer   User             @relation(fields: [customerId], references: [id])
+  vendorId   String           @db.ObjectId
+  customerId String           @db.ObjectId
   date       DateTime
   startTime  String
   endTime    String
   guests     Int?
-  status     BookingStatus @default(PENDING)
+  status     BookingStatus    @default(PENDING)
   amount     Float
   notes      String?
-  reviewed   Boolean       @default(false)
-  isPaid     Boolean       @default(false)
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
+  reviewed   Boolean          @default(false)
+  isPaid     Boolean          @default(false)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
   reviews    Review[]
   messages   Message[]
-  Wedding    Wedding?      @relation(fields: [weddingId], references: [id])
-  weddingId  String?       @db.ObjectId
+  weddingId  String?          @db.ObjectId
+  Wedding    Wedding?         @relation(fields: [weddingId], references: [id])
+  services   BookingService[]
+  payments   Payment[]
 }
 
 enum BookingStatus {
@@ -348,7 +387,7 @@ model Review {
 
 model Favorite {
   id         String   @id @default(auto()) @map("_id") @db.ObjectId
-  user       User     @relation(fields: [id], references: [id])
+  customer   User     @relation(fields: [customerId], references: [id])
   customerId String   @db.ObjectId
   vendorId   String   @db.ObjectId
   createdAt  DateTime @default(now())

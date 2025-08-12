@@ -2,6 +2,7 @@
 
 import React from "react";
 import { UseFormRegister, FieldError, Path } from "react-hook-form";
+import { Input } from "../input";
 
 interface FormInputProps<T extends Record<string, unknown>> {
   label: string;
@@ -49,7 +50,7 @@ const DashboardFormInput = <T extends Record<string, unknown>>({
       {as === "textarea" ? (
         <textarea rows={rows} {...commonProps} />
       ) : (
-        <input type={type} {...commonProps} />
+        <Input type={type} {...commonProps} />
       )}
       {error && <p className="mt-1 text-sm text-red-600">{error.message}</p>}
     </div>
