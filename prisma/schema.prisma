@@ -1,0 +1,591 @@
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Authenticator {
+  credentialID         String   @id @map("_id")
+  userId               String   @db.ObjectId
+  providerAccountId    String
+  credentialPublicKey  String
+  counter              Int
+  credentialDeviceType String
+  credentialBackedUp   Boolean
+  transports           String?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, credentialID])
+}
+
+model User {
+  id                      String    @id @default(auto()) @map("_id") @db.ObjectId
+  name                    String?
+  email                   String?   @unique
+  emailVerified           DateTime?
+  image                   String?
+  phone                   String?
+  phoneVerified           DateTime?
+  interests               String[]
+  password                String?
+  notificationPreferences Json? // e.g., { "email": true, "sms": false }
+  role                    Role      @default(CUSTOMER)
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  // Vendor-specific fields
+  businessName  String?
+  description   String?
+  categories    Category[]
+  logo          String?
+  coverImage    String?
+  vendorProfile String?
+  policies      String?
+  testimonials  String?
+  isVerified    Boolean?      @default(false)
+  isFeatured    Boolean?      @default(false)
+  isApproved    Boolean?      @default(false)
+  isBlocked     Boolean?      @default(false)
+  isActive      Boolean?      @default(true)
+  isOnline      Boolean?      @default(false)
+  isAvailable   Boolean?      @default(true)
+  isSubscribed  Boolean?      @default(false)
+  isPremium     Boolean?      @default(false)
+  status        VendorStatus?
+  rating        Float?        @default(0)
+  reviewCount   Int?          @default(0)
+
+  // Customer-specific fields
+  weddingDate        DateTime?
+  budget             Float?
+  customerProfile    String?
+  locationPreference String?
+  preferences        String[]
+
+  // Relationships
+  services             Service[]
+  pricing              Pricing[]
+  availability         Availability[]
+  reviews              Review[]              @relation("reviewVendor")
+  bookings             Booking[]
+  location             Location?
+  socialLinks          SocialLink[]
+  favorites            Favorite[]
+  checklists           Checklist[]           @relation("customerOfChecklist")
+  vendorChecklists     Checklist[]           @relation("vendorOfChecklist")
+  checklistItems       ChecklistItem[]
+  accounts             Account[]
+  sessions             Session[]
+  authenticators       Authenticator[]
+  sentMessages         Message[]             @relation("sentMessages")
+  receivedMessages     Message[]             @relation("receivedMessages")
+  conversations1       Conversation[]        @relation("conversations1")
+  conversations2       Conversation[]        @relation("conversations2")
+  notifications        Notification[]        @relation("UserNotifications")
+  paymentsMade         Payment[]             @relation("paymentsMade")
+  paymentsReceived     Payment[]             @relation("paymentsReceived")
+  referral             referral[]
+  Budget               Budget[]
+  Wedding              Wedding?
+  inspirationFavorites InspirationFavorite[]
+  inspirationsCreated  Inspiration[]
+}
+
+enum Role {
+  CUSTOMER
+  VENDOR
+  ADMIN
+}
+
+enum VendorStatus {
+  PENDING
+  APPROVED
+  SUSPENDED
+  REJECTED
+}
+
+enum Category {
+  VENUE
+  PLANNER
+  PHOTOGRAPHER
+  VIDEOGRAPHER
+  FLORIST
+  CATERER
+  BAKERY
+  MUSIC
+  OFFICIANT
+  TRANSPORTATION
+  RENTALS
+  STATIONERY
+  HAIR_MAKEUP
+  ATTIRE
+  JEWELRY
+  FAVORS
+  OTHER
+}
+
+model referral {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId     String   @db.ObjectId
+  referredBy   String   @db.ObjectId
+  referralCode String   @unique
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+}
+
+model Account {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId            String   @db.ObjectId
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?  @db.String
+  access_token      String?  @db.String
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?  @db.String
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  sessionToken String   @unique
+  userId       String   @db.ObjectId
+  expires      DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([identifier, token])
+}
+
+model Wedding {
+  id         String      @id @default(auto()) @map("_id") @db.ObjectId
+  customer   User        @relation(fields: [customerId], references: [id])
+  customerId String      @db.ObjectId
+  date       DateTime
+  location   String?
+  budget     Float?
+  theme      String?
+  guestCount Int?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  bookings   Booking[]
+  checklists Checklist[]
+
+  @@unique([customerId])
+}
+
+model Payment {
+  id          String           @id @default(auto()) @map("_id") @db.ObjectId
+  vendor      User             @relation("paymentsReceived", fields: [vendorId], references: [id])
+  vendorId    String           @db.ObjectId
+  customer    User             @relation("paymentsMade", fields: [customerId], references: [id])
+  customerId  String           @db.ObjectId
+  booking     Booking?         @relation(fields: [bookingId], references: [id])
+  bookingId   String?          @db.ObjectId
+  amount      Float
+  method      PaymentMethod
+  status      PaymentStatus    @default(PENDING)
+  reference   String?
+  phoneNumber String?
+  services    PaymentService[]
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model BookingService {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  booking        Booking  @relation(fields: [bookingId], references: [id])
+  bookingId      String   @db.ObjectId
+  service        Service  @relation(fields: [serviceId], references: [id])
+  serviceId      String   @db.ObjectId
+  quantity       Int      @default(1)
+  priceAtBooking Float // Store price at time of booking
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([bookingId, serviceId])
+}
+
+model PaymentService {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  payment   Payment  @relation(fields: [paymentId], references: [id])
+  paymentId String   @db.ObjectId
+  service   Service  @relation(fields: [serviceId], references: [id])
+  serviceId String   @db.ObjectId
+  amount    Float // Partial payment amount for this service
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([paymentId, serviceId])
+}
+
+enum PaymentMethod {
+  MOMO
+  AIRTEL_MONEY
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+}
+
+model Budget {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId    String   @db.ObjectId
+  user      User     @relation(fields: [userId], references: [id])
+  amount    Float
+  category  Category
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Service {
+  id          String           @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId    String           @db.ObjectId
+  vendor      User             @relation(fields: [vendorId], references: [id])
+  name        String
+  description String
+  price       Float
+  duration    Int // in hours
+  minGuests   Int?
+  maxGuests   Int?
+  images      String[]
+  isPopular   Boolean          @default(false)
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+  category    Category
+  location    Location?        @relation(fields: [locationId], references: [id])
+  locationId  String?          @db.ObjectId
+  bookings    BookingService[]
+  payments    PaymentService[]
+}
+
+model Pricing {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId    String   @db.ObjectId
+  vendor      User     @relation(fields: [vendorId], references: [id])
+  name        String
+  description String
+  price       Float
+  features    String[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Availability {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId  String   @db.ObjectId
+  vendor    User     @relation(fields: [vendorId], references: [id])
+  date      DateTime
+  startTime String
+  endTime   String
+  isBooked  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Location {
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId  String    @unique @db.ObjectId
+  vendor    User      @relation(fields: [vendorId], references: [id])
+  address   String
+  city      String
+  state     String
+  zipCode   String
+  country   String
+  latitude  Float?
+  longitude Float?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  Service   Service[]
+}
+
+model SocialLink {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  vendorId  String   @db.ObjectId
+  vendor    User     @relation(fields: [vendorId], references: [id])
+  platform  String
+  url       String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Booking {
+  id         String           @id @default(auto()) @map("_id") @db.ObjectId
+  customer   User             @relation(fields: [customerId], references: [id])
+  vendorId   String           @db.ObjectId
+  customerId String           @db.ObjectId
+  date       DateTime
+  startTime  String
+  endTime    String
+  guests     Int?
+  status     BookingStatus    @default(PENDING)
+  amount     Float
+  notes      String?
+  reviewed   Boolean          @default(false)
+  isPaid     Boolean          @default(false)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  reviews    Review[]
+  messages   Message[]
+  weddingId  String?          @db.ObjectId
+  Wedding    Wedding?         @relation(fields: [weddingId], references: [id])
+  services   BookingService[]
+  payments   Payment[]
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  REJECTED
+}
+
+model Review {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  vendor     User     @relation("reviewVendor", fields: [vendorId], references: [id])
+  vendorId   String   @db.ObjectId
+  customerId String   @db.ObjectId
+  booking    Booking? @relation(fields: [bookingId], references: [id])
+  bookingId  String?  @db.ObjectId
+  rating     Int
+  comment    String
+  response   String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Favorite {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  customer   User     @relation(fields: [customerId], references: [id])
+  customerId String   @db.ObjectId
+  vendorId   String   @db.ObjectId
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Inspiration {
+  id           String    @id @default(auto()) @map("_id") @db.ObjectId
+  title        String
+  description  String?
+  images       String[]
+  tags         String[]
+  category     Category?
+  style        String?
+  budget       Float?
+  venue        String?
+  seasonality  String?
+  colorPalette String[]
+  isPublic     Boolean   @default(true)
+  isFeatured   Boolean   @default(false)
+  likes        Int       @default(0)
+  views        Int       @default(0)
+
+  // Source information
+  source    String? // e.g., "Pinterest", "Instagram", "User Upload"
+  sourceUrl String?
+
+  // Creator information (could be vendor or admin)
+  createdBy   User?   @relation(fields: [createdById], references: [id])
+  createdById String? @db.ObjectId
+
+  // Relationships
+  favorites InspirationFavorite[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+  @@index([isFeatured])
+  @@index([isPublic])
+}
+
+model InspirationFavorite {
+  id            String      @id @default(auto()) @map("_id") @db.ObjectId
+  customer      User        @relation(fields: [customerId], references: [id])
+  customerId    String      @db.ObjectId
+  inspiration   Inspiration @relation(fields: [inspirationId], references: [id])
+  inspirationId String      @db.ObjectId
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([customerId, inspirationId])
+}
+
+model Message {
+  id             String         @id @default(auto()) @map("_id") @db.ObjectId
+  sender         User           @relation("sentMessages", fields: [senderId], references: [id])
+  senderId       String         @db.ObjectId
+  receiver       User           @relation("receivedMessages", fields: [receiverId], references: [id])
+  receiverId     String         @db.ObjectId
+  content        String
+  conversationId String?        @db.ObjectId
+  Conversation   Conversation[]
+  booking        Booking?       @relation(fields: [bookingId], references: [id])
+  bookingId      String?        @db.ObjectId
+  attachments    String[]
+  emoji          String?
+  isRead         Boolean        @default(false)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([bookingId])
+}
+
+model Conversation {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  user1         User     @relation("conversations1", fields: [user1Id], references: [id])
+  user1Id       String   @db.ObjectId
+  user2         User     @relation("conversations2", fields: [user2Id], references: [id])
+  user2Id       String   @db.ObjectId
+  lastMessage   Message? @relation(fields: [lastMessageId], references: [id])
+  lastMessageId String?  @db.ObjectId
+  unreadCount   Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([user1Id, user2Id])
+}
+
+enum NotificationType {
+  NEW_MESSAGE
+  BOOKING_REQUEST
+  BOOKING_UPDATE
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+  REVIEW_RECEIVED
+  PAYMENT_RECEIVED
+  REVIEW
+  SYSTEM
+}
+
+model Checklist {
+  id          String          @id @default(auto()) @map("_id") @db.ObjectId
+  customer    User            @relation("customerOfChecklist", fields: [customerId], references: [id])
+  customerId  String          @db.ObjectId
+  title       String
+  description String?
+  items       ChecklistItem[]
+  isCompleted Boolean         @default(false)
+  dueDate     DateTime?
+  category    String?
+  vendorId    String?         @db.ObjectId
+  vendor      User?           @relation("vendorOfChecklist", fields: [vendorId], references: [id])
+  priority    PriorityLevel?
+  isImportant Boolean         @default(false)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  wedding     Wedding?        @relation(fields: [weddingId], references: [id])
+  weddingId   String?         @db.ObjectId
+}
+
+enum PriorityLevel {
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model ChecklistItem {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  checklist   Checklist @relation(fields: [checklistId], references: [id])
+  checklistId String    @db.ObjectId
+  title       String
+  notes       String?
+  isCompleted Boolean   @default(false)
+  dueDate     DateTime?
+  category    String?
+  vendor      User?     @relation(fields: [vendorId], references: [id])
+  vendorId    String?   @db.ObjectId
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Notification {
+  id          String           @id @default(auto()) @map("_id") @db.ObjectId
+  userId      String           @db.ObjectId
+  user        User             @relation("UserNotifications", fields: [userId], references: [id])
+  type        NotificationType
+  title       String
+  message     String
+  image       String?
+  isRead      Boolean          @default(false)
+  referenceId String?          @db.ObjectId
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+}
+
+model PlatformHealth {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  serviceName String       @unique
+  uptime      Float
+  response    Float
+  status      HealthStatus
+  lastChecked DateTime
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+}
+
+enum HealthStatus {
+  OPERATIONAL
+  DEGRADED
+  OUTAGE
+  MAINTENANCE
+}
+
+model HealthIncident {
+  id          String         @id @default(auto()) @map("_id") @db.ObjectId
+  serviceName String
+  title       String
+  description String
+  status      IncidentStatus
+  impact      ImpactLevel
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  resolvedAt  DateTime?
+}
+
+enum IncidentStatus {
+  INVESTIGATING
+  IDENTIFIED
+  MONITORING
+  RESOLVED
+}
+
+enum ImpactLevel {
+  NONE
+  MINOR
+  MAJOR
+  CRITICAL
+}
