@@ -8,7 +8,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
-  title: "My Wedding Dashboard | Wedding Vendor Marketplace",
+  title: "My Wedding Dashboard | Ubukwe Hub",
   description: "Manage your wedding planning in one place",
 };
 

@@ -1,4 +1,4 @@
-# 💍 Wedding Vendor Marketplace
+# 💍 Ubukwe Hub
 
 ## 🎉 Project Overview
 
@@ -34,8 +34,8 @@ A comprehensive web platform connecting couples with wedding vendors, simplifyin
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/EmmanuelSHYIRAMBERE/wedding-vendor-marketplace.git
-cd wedding-vendor-marketplace
+git clone https://github.com/EmmanuelSHYIRAMBERE/ubukwe-hub.git
+cd ubukwe-hub
 ```
 
 ### 2. Install Dependencies
@@ -190,8 +190,8 @@ temp/
 
 # Create project directory
 
-mkdir -p wedding-vendor-marketplace
-cd wedding-vendor-marketplace
+mkdir -p ubukwe-hub
+cd ubukwe-hub
 
 # Initialize Next.js project
 
@@ -242,7 +242,7 @@ mkdir -p src/{app,components,lib,hooks,context,styles,types}
 
 # Display completion message
 
-echo "Wedding Vendor Marketplace project setup complete!"
+echo "Ubukwe Hub project setup complete!"
 echo "Next steps:"
 echo "1. Configure .env file"
 echo "2. Set up Prisma schema"
@@ -252,10 +252,10 @@ echo "3. Run 'npm run dev' to start development server"
 
 Optional GitHub CLI Repository Creation Command:
 ```bash
-gh repo create wedding-vendor-marketplace \
+gh repo create ubukwe-hub \
   --public \
-  --description "Wedding Vendor Marketplace - Connecting Couples with Wedding Vendors" \
-  --homepage "https://github.com/EmmanuelSHYIRAMBERE/wedding-vendor-marketplace" \
+  --description "Ubukwe Hub - Connecting Couples with Wedding Vendors" \
+  --homepage "https://github.com/EmmanuelSHYIRAMBERE/ubukwe-hub" \
   --add-readme
 ````
 

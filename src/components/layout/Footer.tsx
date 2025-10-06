@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 const Footer = () => {
   const socials = [
@@ -37,7 +38,9 @@ const Footer = () => {
     <footer className="bg-gray-900 text-white py-16 px-2 md:px-5">
       <div className="container mx-auto grid grid-cols-4 gap-8">
         <div>
-          <h3 className="text-xl font-bold mb-4">WeddingConnect</h3>
+          <h3 className="text-xl font-bold mb-4">
+            <Link href="/">Ubukwe Hub</Link>
+          </h3>
           <p className="text-gray-400">
             Your one-stop platform for wedding planning
           </p>
@@ -51,12 +54,15 @@ const Footer = () => {
               </a>
             </li>
             <li>
-              <a href="#" className="text-gray-400 hover:text-white">
+              <a href="/inspiration" className="text-gray-400 hover:text-white">
                 Inspiration
               </a>
             </li>
             <li>
-              <a href="#" className="text-gray-400 hover:text-white">
+              <a
+                href="/planning-tools"
+                className="text-gray-400 hover:text-white"
+              >
                 Planning Tools
               </a>
             </li>
