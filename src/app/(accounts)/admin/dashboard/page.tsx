@@ -7,7 +7,7 @@ import { Suspense } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard | Wedding Vendor Marketplace",
+  title: "Admin Dashboard | Ubukwe Hub",
   description: "Admin dashboard overview",
 };
 

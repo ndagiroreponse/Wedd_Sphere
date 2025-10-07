@@ -8,7 +8,7 @@ import ClientOnly from "@/components/ClientOnly";
 import ClientRootLayout from "../ClientRootLayout";
 
 export const metadata: Metadata = {
-  title: "Wedding Vendor Marketplace",
+  title: "Ubukwe Hub",
   description: "Connect with the best wedding vendors for your special day",
 };
 
