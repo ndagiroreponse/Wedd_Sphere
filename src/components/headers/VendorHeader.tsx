@@ -1,6 +1,5 @@
 "use client";
 
-import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { UserDropdown } from "./UserDropdown";
 import { FiSearch } from "react-icons/fi";
@@ -22,7 +21,7 @@ export function VendorHeader() {
         </div>
         <div className="flex items-center space-x-4">
           <NotificationCenter />
-          <ThemeToggle />
+
           <UserDropdown />
         </div>
       </div>

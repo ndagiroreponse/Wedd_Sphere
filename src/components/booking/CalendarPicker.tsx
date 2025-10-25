@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { TimeSlots } from "./TimeSlots";
 import { Calendar as CalendarComponent } from "../ui/calendar";
+import { useToast } from "@/components/toast-provider";
 
 interface CalendarPickerProps {
   vendorId: string;
@@ -31,6 +32,8 @@ export function CalendarPicker({
   const [selectedTimeSlot, setSelectedTimeSlot] =
     useState<string>(initialTimeSlot);
   const [dateError, setDateError] = useState<string>("");
+
+  const toast = useToast();
 
   // Get today's date at midnight for comparison
   const today = new Date();
@@ -68,6 +71,22 @@ export function CalendarPicker({
 
       if (selectedDateMidnight < today) {
         setDateError("Please select a future date");
+        toast.toast({
+          message: "Please select a future date!",
+          type: "error",
+        });
+        return;
+      }
+
+      // It's to check date next to today and if its not today we can select it.
+      const nextDay = new Date(today);
+      nextDay.setDate(today.getDate() + 1);
+      if (selectedDateMidnight < nextDay) {
+        setDateError("Please select a future date from tomorrow onwards");
+        toast.toast({
+          message: "Please select a future date from tomorrow onwards!",
+          type: "error",
+        });
         return;
       }
 

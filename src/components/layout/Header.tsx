@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { UserDropdown } from "../headers/UserDropdown";
 import { Menu, X } from "lucide-react";
+import Image from "next/image";
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -15,7 +16,19 @@ const Header = () => {
       <div className="container mx-auto flex justify-between items-center py-4 px-6">
         {/* Logo */}
         <div className="text-2xl font-bold text-pink-600">
-          <Link href="/">Ubukwe Hub</Link>
+          <Link href="/" className="flex">
+            <Image
+              src="/images/logo.png"
+              alt="Logo"
+              width={45}
+              height={45}
+              className="rounded-full"
+            />
+            <p className="grid text-sm ml-2">
+              <span className="block">Ubukwe </span>
+              <span className="block">Hub</span>
+            </p>
+          </Link>
         </div>
 
         {/* Desktop Nav */}
