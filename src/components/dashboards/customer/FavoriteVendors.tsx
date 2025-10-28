@@ -28,6 +28,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { toast } from "sonner";
 import Image from "next/image";
 import { useSession } from "next-auth/react";
+import Link from "next/link";
 
 interface Vendor {
   id: string;
@@ -783,10 +784,12 @@ export function FavoriteVendors({
             Start building your dream wedding team by favoriting vendors and
             services you love.
           </p>
-          <Button className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600">
-            <ExternalLink className="w-4 h-4 mr-2" />
-            Browse Vendors
-          </Button>
+          <Link href="/vendors">
+            <Button className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600">
+              <ExternalLink className="w-4 h-4 mr-2" />
+              Browse Vendors
+            </Button>
+          </Link>
         </motion.div>
       )}
 

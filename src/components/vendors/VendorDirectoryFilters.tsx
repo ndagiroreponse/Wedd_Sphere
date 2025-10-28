@@ -23,7 +23,6 @@ export function VendorDirectoryFilters({
   setFilters,
 }: VendorFiltersProps) {
   const categories = Object.values(Category);
-  const locations = ["Kigali", "Musanze", "Rubavu", "Huye", "Nyagatare"];
 
   return (
     <motion.div
@@ -59,24 +58,6 @@ export function VendorDirectoryFilters({
       </div>
 
       <div>
-        <h3 className="font-medium mb-3">Location</h3>
-        <select
-          value={filters.location}
-          onChange={(e) =>
-            setFilters((prev) => ({ ...prev, location: e.target.value }))
-          }
-          className="bg-gray-300 block w-full rounded-md border-pink-300 py-2 pl-3 pr-10 text-base focus:border-pink-500 focus:outline-none focus:ring-pink-500 sm:text-sm"
-        >
-          <option value="">All Locations</option>
-          {locations.map((location) => (
-            <option key={location} value={location}>
-              {location}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div>
         <h3 className="font-medium mb-3">
           Price Range: RWF{filters.minPrice} - RWF{filters.maxPrice}
         </h3>
@@ -92,6 +73,7 @@ export function VendorDirectoryFilters({
               maxPrice: value[1],
             }))
           }
+          className="bg-pink-700 rounded-2xl text-green-700 fill-amber-700"
         />
       </div>
 

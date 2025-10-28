@@ -19,7 +19,7 @@ const Footer = () => {
       id: "2",
       title: "Instagram",
       iconUrl: "/socials/instagram.svg",
-      url: "#",
+      url: "https://www.instagram.com/ubukwe_hub?igsh=MTFjdDNpaWU5NmMwcw==",
     },
     {
       id: "3",
@@ -39,7 +39,19 @@ const Footer = () => {
       <div className="container mx-auto grid grid-cols-4 gap-8">
         <div>
           <h3 className="text-xl font-bold mb-4">
-            <Link href="/">Ubukwe Hub</Link>
+            <Link href="/" className="flex">
+              <Image
+                src="/images/logo.png"
+                alt="Logo"
+                width={45}
+                height={45}
+                className="rounded-full"
+              />
+              <p className="grid text-sm ml-2">
+                <span className="block">Ubukwe </span>
+                <span className="block">Hub</span>
+              </p>
+            </Link>
           </h3>
           <p className="text-gray-400">
             Your one-stop platform for wedding planning

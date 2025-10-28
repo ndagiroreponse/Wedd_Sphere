@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Button } from "../ui/button";
 import SearchBar from "../common/SearchBar";
+import Link from "next/link";
 
 const HeroSection = () => {
   return (
@@ -44,15 +45,19 @@ const HeroSection = () => {
           transition={{ duration: 0.8, delay: 0.4 }}
           className="mt-8 flex gap-4"
         >
-          <Button className="shadow shadow-black bg-white">
-            Browse Vendors
-          </Button>
-          <Button
-            variant="secondary"
-            className="shadow shadow-black bg-pink-600"
-          >
-            Get Inspired
-          </Button>
+          <Link href="/vendors">
+            <Button className="shadow shadow-black bg-white">
+              Browse Vendors
+            </Button>
+          </Link>
+          <Link href="/inspiration">
+            <Button
+              variant="secondary"
+              className="shadow shadow-black bg-pink-600"
+            >
+              Get Inspired
+            </Button>
+          </Link>
         </motion.div>
       </div>
     </section>
