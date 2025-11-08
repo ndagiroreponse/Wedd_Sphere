@@ -20,14 +20,14 @@ interface Booking {
 const transporter = nodemailer.createTransport({
   service: "gmail",
   auth: {
-    user: process.env.EMAIL_USER,
+    user: process.env.GOOGLE_EMAIL,
     pass: process.env.EMAIL_PASSWORD,
   },
 });
 
 export async function sendEmail({ to, subject, html }: EmailOptions) {
   await transporter.sendMail({
-    from: `"Ubukwe Hub" <${process.env.EMAIL_USER}>`,
+    from: `"Ubukwe Hub" <${process.env.GOOGLE_PASSWORD}>`,
     to,
     subject,
     html,

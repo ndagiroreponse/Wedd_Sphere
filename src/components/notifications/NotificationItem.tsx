@@ -17,7 +17,7 @@ export function NotificationItem({
   return (
     <div
       className={cn(
-        "p-2 m-1 rounded-lg shadow shadow-pink-600 hover:bg-gray-50 cursor-pointer",
+        "p-2 m-1 rounded-lg shadow shadow-[#EED7C4] hover:bg-gray-50 cursor-pointer",
         !notification.isRead && "bg-blue-50"
       )}
       onClick={() => onClick(notification.id)}

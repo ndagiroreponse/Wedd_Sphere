@@ -216,7 +216,7 @@ export function OrderSummary({
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Amazing! Your booking has been successfully confirmed. Get ready for
             an incredible experience with{" "}
-            <span className="font-semibold text-pink-600">
+            <span className="font-semibold text-[#EED7C4]">
               {vendor.businessName || vendor.name}
             </span>
           </p>
@@ -253,7 +253,7 @@ export function OrderSummary({
           variants={itemVariants}
         >
           <div className="flex items-center space-x-3 mb-6">
-            <div className="w-12 h-12 bg-gradient-to-r from-pink-500 to-purple-500 rounded-xl flex items-center justify-center">
+            <div className="w-12 h-12 bg-gradient-to-r from-[#EED7C4] to-purple-500 rounded-xl flex items-center justify-center">
               <Package className="w-6 h-6 text-white" />
             </div>
             <div>
@@ -287,7 +287,7 @@ export function OrderSummary({
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-pink-600">
+                  <p className="font-bold text-[#EED7C4]">
                     {service.price.toLocaleString()} RWF
                   </p>
                 </div>
@@ -380,10 +380,10 @@ export function OrderSummary({
             </div>
 
             <div className="flex items-center space-x-4 p-4 bg-pink-50 rounded-xl">
-              <Phone className="w-6 h-6 text-pink-600" />
+              <Phone className="w-6 h-6 text-[#EED7C4]" />
               <div>
                 <p className="font-semibold text-gray-800">Contact Number</p>
-                <p className="text-pink-600">
+                <p className="text-[#EED7C4]">
                   {bookingData.phoneNumber || "Not provided"}
                 </p>
               </div>
@@ -511,7 +511,7 @@ export function OrderSummary({
           </div>
 
           <div className="text-center space-y-3">
-            <div className="w-16 h-16 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 bg-gradient-to-r from-[#EED7C4] to-purple-500 rounded-full flex items-center justify-center mx-auto">
               <Heart className="w-8 h-8 text-white" />
             </div>
             <h4 className="font-semibold text-gray-800">Enjoy Your Service</h4>
@@ -530,7 +530,7 @@ export function OrderSummary({
       >
         <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
           <Button
-            className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all"
+            className="w-full sm:w-auto px-8 py-4 bg-gradient-to-r from-[#EED7C4] to-purple-500 hover:from-[#EED7C4] hover:to-purple-600 text-white rounded-xl shadow-lg hover:shadow-xl transition-all"
             onClick={onNewBooking}
           >
             <CalendarIcon className="w-5 h-5 mr-2" />
@@ -541,7 +541,7 @@ export function OrderSummary({
         <motion.div whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }}>
           <Button
             variant="outline"
-            className="w-full sm:w-auto px-8 py-4 border-2 border-gray-300 hover:border-pink-500 hover:text-pink-600 rounded-xl transition-all"
+            className="w-full sm:w-auto px-8 py-4 border-2 border-gray-300 hover:border-[#EED7C4] hover:text-[#EED7C4] rounded-xl transition-all"
             onClick={() => (window.location.href = "/")}
           >
             <Home className="w-5 h-5 mr-2" />

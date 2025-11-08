@@ -76,7 +76,7 @@ export function TimeSlots({
             onClick={() => onSelect(timeSlot)}
             className={`${
               selectedTimeSlot === timeSlot
-                ? "bg-pink-500 text-white"
+                ? "bg-[#EED7C4] text-white"
                 : "bg-gray-100 text-gray-800 hover:bg-pink-100"
             }`}
           >

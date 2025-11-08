@@ -329,11 +329,11 @@ export function ChecklistView() {
       >
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div className="flex items-center space-x-3">
-            <div className="p-2 bg-gradient-to-r from-pink-500 to-purple-600 rounded-lg shadow-lg">
+            <div className="p-2 bg-gradient-to-r from-[#EED7C4] to-purple-600 rounded-lg shadow-lg">
               <Target className="h-6 w-6 text-white" />
             </div>
             <div>
-              <h2 className="text-3xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+              <h2 className="text-3xl font-bold bg-gradient-to-r from-[#EED7C4] to-purple-600 bg-clip-text text-transparent">
                 Wedding Planning Checklists
               </h2>
               <p className="text-gray-600 dark:text-gray-400">
@@ -367,7 +367,7 @@ export function ChecklistView() {
             <div className="space-y-4">
               <div className="grid justify-between items-center">
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center">
-                  <CheckSquare className="h-5 w-5 mr-2 text-pink-600" />
+                  <CheckSquare className="h-5 w-5 mr-2 text-[#EED7C4]" />
                   Overall Progress
                 </h3>
                 {/* Header with impressive stats */}
@@ -382,7 +382,7 @@ export function ChecklistView() {
                       : overallProgress > 50
                       ? "🌟 Great progress! "
                       : "🚀 Let's get started! "}
-                    <span className="text-sm font-medium text-pink-600">
+                    <span className="text-sm font-medium text-[#EED7C4]">
                       {Math.round(overallProgress)}% complete
                     </span>
                   </p>
@@ -398,7 +398,7 @@ export function ChecklistView() {
                   initial={{ width: 0 }}
                   animate={{ width: `${overallProgress}%` }}
                   transition={{ duration: 1, ease: "easeOut", delay: 0.5 }}
-                  className="absolute top-0 left-0 h-3 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full"
+                  className="absolute top-0 left-0 h-3 bg-gradient-to-r from-[#EED7C4] to-purple-600 rounded-full"
                 />
               </div>
 
@@ -454,7 +454,7 @@ export function ChecklistView() {
                       className={`relative bg-white dark:bg-gray-800 rounded-xl border-2 transition-all duration-300 overflow-hidden ${
                         isOverdueChecklist
                           ? "border-red-200 bg-red-50 dark:bg-red-900/10 dark:border-red-700"
-                          : "border-gray-200 dark:border-gray-700 hover:border-pink-300 dark:hover:border-pink-600"
+                          : "border-gray-200 dark:border-gray-700 hover:border-pink-300 dark:hover:border-[#EED7C4]"
                       }`}
                     >
                       {/* Gradient overlay */}
@@ -521,7 +521,7 @@ export function ChecklistView() {
                                 className={`flex items-center space-x-1 text-sm ${
                                   isOverdueChecklist
                                     ? "text-red-600"
-                                    : "text-pink-500"
+                                    : "text-[#EED7C4]"
                                 }`}
                               >
                                 <Calendar className="h-4 w-4" />
@@ -542,7 +542,7 @@ export function ChecklistView() {
                                 ease: "easeOut",
                                 delay: index * 0.1,
                               }}
-                              className="absolute top-0 left-0 h-2 bg-gradient-to-r from-pink-500 to-purple-600 rounded-full"
+                              className="absolute top-0 left-0 h-2 bg-gradient-to-r from-[#EED7C4] to-purple-600 rounded-full"
                             />
                           </div>
 
@@ -553,7 +553,7 @@ export function ChecklistView() {
                               ).length || 0}{" "}
                               / {checklist.items?.length || 0} completed
                             </span>
-                            <span className="text-sm font-medium text-pink-600">
+                            <span className="text-sm font-medium text-[#EED7C4]">
                               {Math.round(progress)}%
                             </span>
                           </div>
@@ -626,8 +626,8 @@ export function ChecklistView() {
                                                 className={`h-5 w-5 rounded border-2 transition-all duration-200 ${
                                                   item.isCompleted
                                                     ? "bg-green-500 border-green-500 text-white"
-                                                    : "border-gray-300 hover:border-pink-500"
-                                                } focus:ring-2 focus:ring-pink-500 focus:ring-offset-1`}
+                                                    : "border-gray-300 hover:border-[#EED7C4]"
+                                                } focus:ring-2 focus:ring-[#EED7C4] focus:ring-offset-1`}
                                                 disabled={
                                                   updatingItemId === item.id
                                                 }
@@ -636,7 +636,7 @@ export function ChecklistView() {
                                               />
                                               {updatingItemId === item.id && (
                                                 <div className="absolute inset-0 flex items-center justify-center">
-                                                  <div className="w-3 h-3 border-2 border-pink-500 border-t-transparent rounded-full animate-spin"></div>
+                                                  <div className="w-3 h-3 border-2 border-[#EED7C4] border-t-transparent rounded-full animate-spin"></div>
                                                 </div>
                                               )}
                                             </div>
@@ -721,7 +721,7 @@ export function ChecklistView() {
                                   <Button
                                     variant="outline"
                                     size="sm"
-                                    className="w-full mt-3 border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-500 hover:text-pink-600 hover:border-pink-600 transition-all duration-200"
+                                    className="w-full mt-3 border-2 border-dashed border-gray-300 dark:border-gray-600 text-gray-500 hover:text-[#EED7C4] hover:border-[#EED7C4] transition-all duration-200"
                                     onClick={() => {
                                       setIsAddingSubItem(true);
                                       setSelectedChecklistId(checklist.id);

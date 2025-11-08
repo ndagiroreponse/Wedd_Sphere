@@ -256,7 +256,7 @@ export function VendorQuickFilters() {
           className="flex space-x-2 mb-2"
         >
           <Button
-            className="w-full bg-pink-600 hover:bg-pink-700 shadow-lg hover:shadow-xl transition-all duration-300"
+            className="w-full bg-[#EED7C4] hover:bg-[#EED7C4] shadow-lg hover:shadow-xl transition-all duration-300"
             onClick={handleApplyFilters}
           >
             Apply Filters

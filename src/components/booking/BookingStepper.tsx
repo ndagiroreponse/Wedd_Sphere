@@ -97,7 +97,6 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
   );
 
   const handleFormSubmit = async (data: BookingFormValues) => {
-
     setIsSubmitting(true);
 
     // Final validation before submission
@@ -445,7 +444,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
             {index < 4 && (
               <div className="absolute left-1/2 top-5 w-full h-0.5 bg-gray-200 z-0">
                 <motion.div
-                  className="h-full bg-gradient-to-r from-pink-500 to-purple-500"
+                  className="h-full bg-gradient-to-r from-[#EED7C4] to-purple-500"
                   initial={{ width: "0%" }}
                   animate={{
                     width: step > stepInfo.number ? "100%" : "0%",
@@ -459,7 +458,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
             <motion.div
               className={`relative z-10 w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold transition-all duration-300 ${
                 step >= stepInfo.number
-                  ? "bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-lg"
+                  ? "bg-gradient-to-r from-[#EED7C4] to-purple-500 text-white shadow-lg"
                   : "bg-white border-2 border-gray-200 text-gray-400"
               }`}
               whileHover={{ scale: 1.1 }}
@@ -471,7 +470,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
             {/* Step Label */}
             <motion.span
               className={`text-sm mt-3 font-medium transition-colors ${
-                step >= stepInfo.number ? "text-pink-600" : "text-gray-500"
+                step >= stepInfo.number ? "text-[#EED7C4]" : "text-gray-500"
               }`}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
@@ -581,7 +580,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
                   <Button
                     type="button"
                     variant="outline"
-                    className="px-8 py-3 border-2 border-gray-300 hover:border-pink-500 hover:text-pink-600 transition-all duration-300"
+                    className="px-8 py-3 border-2 border-gray-300 hover:border-[#EED7C4] hover:text-[#EED7C4] transition-all duration-300"
                     onClick={handleBackStep}
                   >
                     ← Back
@@ -594,7 +593,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
             <div className="text-center">
               <p className="text-sm text-gray-500">Step {step} of 5</p>
               {step >= 3 && totalAmount > 0 && (
-                <p className="text-lg font-semibold text-pink-600">
+                <p className="text-lg font-semibold text-[#EED7C4]">
                   Total: {totalAmount.toLocaleString()} RWF
                 </p>
               )}
@@ -612,7 +611,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
                   <Button
                     type="button"
                     disabled={!canProceedToNextStep()}
-                    className="px-8 py-3 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-8 py-3 bg-gradient-to-r from-[#EED7C4] to-purple-500 hover:from-[#EED7C4] hover:to-purple-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                     onClick={handleNextStep}
                   >
                     <span className="flex items-center">

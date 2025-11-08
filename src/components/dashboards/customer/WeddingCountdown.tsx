@@ -87,9 +87,9 @@ const WeddingCountdown = () => {
       className="bg-white shadow shadow-black rounded-lg overflow-hidden dark:bg-gray-800 mb-4"
     >
       <div className="p-6">
-        <div className="flex items-center shadow shadow-pink-600 rounded-lg p-4">
+        <div className="flex items-center shadow shadow-[#EED7C4] rounded-lg p-4">
           <div className="flex-shrink-0 bg-pink-100 p-3 rounded-full dark:bg-pink-900/30">
-            <Heart className="h-6 w-6 text-pink-600 dark:text-pink-400" />
+            <Heart className="h-6 w-6 text-[#EED7C4] dark:text-pink-400" />
           </div>
           <div className="ml-5">
             <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
@@ -132,12 +132,12 @@ const WeddingCountdown = () => {
           <div className="relative pt-1">
             <div className="flex items-center justify-between">
               <div>
-                <span className="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-pink-600 bg-pink-200 dark:bg-pink-900/30 mb-1">
+                <span className="text-xs font-semibold inline-block py-1 px-2 uppercase rounded-full text-[#EED7C4] bg-pink-200 dark:bg-pink-900/30 mb-1">
                   Progress
                 </span>
               </div>
               <div className="text-right">
-                <span className="text-xs font-semibold inline-block text-pink-600">
+                <span className="text-xs font-semibold inline-block text-[#EED7C4]">
                   {progressPercentage}%
                 </span>
               </div>
@@ -149,7 +149,7 @@ const WeddingCountdown = () => {
                   width: `${progressPercentage}%`,
                 }}
                 transition={{ duration: 1 }}
-                className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-pink-500"
+                className="shadow-none flex flex-col text-center whitespace-nowrap text-white justify-center bg-[#EED7C4]"
               ></motion.div>
             </div>
           </div>

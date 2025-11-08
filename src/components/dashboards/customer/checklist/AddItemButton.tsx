@@ -48,7 +48,7 @@ export function AddItemButton() {
         <Button
           variant="secondary"
           onClick={() => setIsAdding(true)}
-          className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
+          className="bg-gradient-to-r from-[#EED7C4] to-purple-600 hover:from-[#EED7C4] hover:to-purple-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
         >
           <UserPlus className="mr-2 h-6 w-6 font-bold" />
           Add A New Item

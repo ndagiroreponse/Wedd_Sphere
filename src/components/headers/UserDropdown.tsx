@@ -45,7 +45,7 @@ export function UserDropdown() {
       {status !== "loading" && status === "unauthenticated" ? (
         <Link
           href="/login"
-          className="shadow hover:bg-blue-500 bg-green-500 rounded-full p-1.5"
+          className="shadow hover:bg-amber-500 bg-[#EED7C4] rounded-full p-1.5"
         >
           Get Started
         </Link>
@@ -53,7 +53,7 @@ export function UserDropdown() {
         <DropdownMenu>
           <DropdownMenuTrigger
             asChild
-            className="shadow hover:bg-blue-500 bg-green-500 rounded-full"
+            className="shadow hover:bg-amber-500 bg-[#EED7C4] rounded-full"
           >
             <Button variant="ghost" size="icon" aria-label="User profile">
               <Avatar>
@@ -82,10 +82,10 @@ export function UserDropdown() {
                 </Button>
 
                 <div className="flex flex-col space-y-1">
-                  <p className="text-green-500 text-sm font-medium leading-none">
+                  <p className="text-[#EED7C4] text-sm font-medium leading-none">
                     {session?.user?.name}
                   </p>
-                  <p className="text-blue-500 text-xs leading-none text-muted-foreground">
+                  <p className="text-amber-500 text-xs leading-none text-muted-foreground">
                     {session?.user?.email}
                   </p>
                 </div>
@@ -98,7 +98,7 @@ export function UserDropdown() {
               </Link>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="bg-green-500 text-white rounded-lg hover:bg-gray-100 hover:text-black shadow shadow-black">
+            <DropdownMenuItem className="bg-[#EED7C4] text-white rounded-lg hover:bg-gray-100 hover:text-black shadow shadow-black">
               <Link href="/api/auth/signout" className="p-2 font-semibold">
                 Sign out
               </Link>

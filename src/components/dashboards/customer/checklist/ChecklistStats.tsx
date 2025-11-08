@@ -86,7 +86,7 @@ const categoryConfig = {
   photography: {
     icon: "📸",
     name: "Photography",
-    color: "from-purple-500 to-pink-500",
+    color: "from-purple-500 to-[#EED7C4]",
   },
   catering: {
     icon: "🍽️",
@@ -94,7 +94,7 @@ const categoryConfig = {
     color: "from-orange-500 to-red-500",
   },
   venue: { icon: "🏛️", name: "Venue", color: "from-blue-500 to-cyan-500" },
-  flowers: { icon: "🌸", name: "Flowers", color: "from-pink-500 to-rose-500" },
+  flowers: { icon: "🌸", name: "Flowers", color: "from-[#EED7C4] to-rose-500" },
   music: { icon: "🎵", name: "Music", color: "from-green-500 to-emerald-500" },
   decor: { icon: "🎨", name: "Decor", color: "from-yellow-500 to-orange-500" },
   transportation: {
@@ -112,7 +112,7 @@ const categoryConfig = {
 
 const priorityConfig = {
   HIGH: {
-    color: "from-red-500 to-pink-500",
+    color: "from-red-500 to-[#EED7C4]",
     bg: "bg-red-50",
     text: "text-red-700",
   },
@@ -321,7 +321,7 @@ export function ChecklistStats() {
       title: "Overdue",
       value: stats.overdueTasks,
       icon: <AlertCircle className="h-6 w-6" />,
-      color: "from-red-500 to-pink-500",
+      color: "from-red-500 to-[#EED7C4]",
       change: stats.overdueTasks > 0 ? "⚠️" : "✅",
       changeLabel: stats.overdueTasks > 0 ? "needs attention" : "all on track",
     },

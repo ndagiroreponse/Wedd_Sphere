@@ -191,7 +191,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
               variant={vendor.isSubscribed ? "destructive" : "outline"}
               size="icon"
               className={`rounded-full w-8 h-8 ${
-                vendor.isSubscribed ? "bg-pink-500" : "bg-white"
+                vendor.isSubscribed ? "bg-[#EED7C4]" : "bg-white"
               } `}
               onClick={() => setIsFavoriteModalOpen(true)}
               disabled={loading.favorite}
@@ -238,7 +238,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
           <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
             {vendor.category}
           </p>
-          <p className="mt-2 text-sm text-pink-700 dark:text-gray-300 line-clamp-2">
+          <p className="mt-2 text-sm text-[#EED7C4] dark:text-gray-300 line-clamp-2">
             {vendor.description}
           </p>
         </div>
@@ -255,7 +255,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
 
         {showServices && sortedServices.length > 0 && (
           <div className="mt-4">
-            <h4 className="text-md font-bold text-pink-700 mb-2 uppercase">
+            <h4 className="text-md font-bold text-[#EED7C4] mb-2 uppercase">
               Services
             </h4>
             <ScrollArea className="h-[130px]">

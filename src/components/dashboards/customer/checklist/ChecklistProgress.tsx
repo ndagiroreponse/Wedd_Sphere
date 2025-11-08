@@ -24,7 +24,7 @@ export function ChecklistProgress({ value }: ChecklistProgressProps) {
 
   return (
     <div className="space-y-2">
-      <div className="flex justify-between items-center  text-pink-600 font-semibold">
+      <div className="flex justify-between items-center  text-[#EED7C4] font-semibold">
         <h3 className="text-sm font-medium">Wedding Planning Progress</h3>
         <span className="text-sm font-medium">{value}%</span>
       </div>

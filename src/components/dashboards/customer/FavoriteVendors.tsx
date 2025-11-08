@@ -420,7 +420,7 @@ export function FavoriteVendors({
                     </Badge>
                   )}
                   {vendor.isFeatured && (
-                    <Badge className="bg-gradient-to-r from-pink-500 to-purple-500 text-white border-0">
+                    <Badge className="bg-gradient-to-r from-[#EED7C4] to-purple-500 text-white border-0">
                       <TrendingUp className="w-3 h-3 mr-1" />
                       Featured
                     </Badge>
@@ -536,7 +536,7 @@ export function FavoriteVendors({
                 <div className="flex gap-2">
                   <Button
                     size="sm"
-                    className="flex-1 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                    className="flex-1 bg-gradient-to-r from-[#EED7C4] to-purple-500 hover:from-[#EED7C4] hover:to-purple-600"
                   >
                     <MessageCircle className="w-4 h-4 mr-2" />
                     Message
@@ -711,7 +711,7 @@ export function FavoriteVendors({
                         </Button>
                         <Button
                           size="sm"
-                          className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600"
+                          className="bg-gradient-to-r from-[#EED7C4] to-purple-500 hover:from-[#EED7C4] hover:to-purple-600"
                         >
                           <MessageCircle className="w-4 h-4 mr-1" />
                           Contact
@@ -775,7 +775,7 @@ export function FavoriteVendors({
           className="text-center py-16"
         >
           <div className="w-24 h-24 mx-auto mb-6 bg-gradient-to-br from-pink-100 to-purple-100 rounded-full flex items-center justify-center">
-            <Heart className="w-12 h-12 text-pink-500" />
+            <Heart className="w-12 h-12 text-[#EED7C4]" />
           </div>
           <h3 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
             No favorites yet
@@ -785,7 +785,7 @@ export function FavoriteVendors({
             services you love.
           </p>
           <Link href="/vendors">
-            <Button className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600">
+            <Button className="bg-gradient-to-r from-[#EED7C4] to-purple-500 hover:from-[#EED7C4] hover:to-purple-600">
               <ExternalLink className="w-4 h-4 mr-2" />
               Browse Vendors
             </Button>

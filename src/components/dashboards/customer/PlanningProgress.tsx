@@ -442,7 +442,7 @@ const PlanningProgress = () => {
       title={
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
-            <Target className="h-5 w-5 text-pink-600" />
+            <Target className="h-5 w-5 text-[#EED7C4]" />
             <span className="font-semibold text-gray-900 dark:text-white">
               Wedding Planning Progress
             </span>
@@ -453,7 +453,7 @@ const PlanningProgress = () => {
     >
       {loading && (
         <div className="flex justify-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-600"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#EED7C4]"></div>
         </div>
       )}
 
@@ -463,7 +463,7 @@ const PlanningProgress = () => {
           <p className="text-red-500 mb-4 text-center">{error}</p>
           <Button
             onClick={fetchChecklists}
-            className="bg-pink-600 hover:bg-pink-700"
+            className="bg-[#EED7C4] hover:bg-[#EED7C4]"
           >
             Try Again
           </Button>
@@ -486,10 +486,10 @@ const PlanningProgress = () => {
           </div>
 
           <div className="flex justify-between items-center">
-            <p className="text-sm text-pink-600 font-semibold">
+            <p className="text-sm text-[#EED7C4] font-semibold">
               {completedItems}/{totalItems} tasks completed
             </p>
-            <p className="text-sm  font-semibold text-pink-600">
+            <p className="text-sm  font-semibold text-[#EED7C4]">
               {Math.round(overallProgress)}%
             </p>
           </div>
@@ -576,7 +576,7 @@ const PlanningProgress = () => {
                             className={`flex items-center space-x-1 text-sm ${
                               isOverdueChecklist
                                 ? "text-red-600"
-                                : "text-pink-500"
+                                : "text-[#EED7C4]"
                             }`}
                           >
                             <Calendar className="h-4 w-4" />
@@ -671,13 +671,13 @@ const PlanningProgress = () => {
                                     className={`h-5 w-5 rounded border-2 transition-all duration-200 ${
                                       item.isCompleted
                                         ? "bg-green-500 border-green-500 text-white"
-                                        : "border-gray-300 hover:border-pink-500"
-                                    } focus:ring-2 focus:ring-pink-500 focus:ring-offset-1`}
+                                        : "border-gray-300 hover:border-[#EED7C4]"
+                                    } focus:ring-2 focus:ring-[#EED7C4] focus:ring-offset-1`}
                                     disabled={updatingItemId === item.id}
                                   />
                                   {updatingItemId === item.id && (
                                     <div className="absolute inset-0 flex items-center justify-center">
-                                      <div className="w-3 h-3 border-2 border-pink-500 border-t-transparent rounded-full animate-spin"></div>
+                                      <div className="w-3 h-3 border-2 border-[#EED7C4] border-t-transparent rounded-full animate-spin"></div>
                                     </div>
                                   )}
                                 </div>
@@ -746,7 +746,7 @@ const PlanningProgress = () => {
                         ) : (
                           <Button
                             variant="outline"
-                            className="w-full p-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg text-gray-500 hover:text-pink-600 hover:border-pink-600 transition-all duration-200 flex items-center justify-center space-x-2"
+                            className="w-full p-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg text-gray-500 hover:text-[#EED7C4] hover:border-[#EED7C4] transition-all duration-200 flex items-center justify-center space-x-2"
                             onClick={() => setShowAddForm(true)}
                           >
                             <Plus className="h-4 w-4 mr-2" />
@@ -832,7 +832,7 @@ const PlanningProgress = () => {
               disabled={
                 !editTitle.trim() || updatingItemId === currentEditItem?.id
               }
-              className="bg-pink-600 hover:bg-pink-700 text-white"
+              className="bg-[#EED7C4] hover:bg-[#EED7C4] text-white"
             >
               {updatingItemId === currentEditItem?.id ? "Saving..." : "Save"}
             </Button>

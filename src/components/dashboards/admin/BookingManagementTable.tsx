@@ -104,7 +104,7 @@ export function BookingManagementTable() {
       header: "Customer",
       cell: ({ row }) => (
         <div>
-          <div className="font-medium text-pink-700">
+          <div className="font-medium text-[#EED7C4]">
             {row.original.customer.name}
           </div>
           <div className="text-sm text-green-700">
@@ -152,7 +152,7 @@ export function BookingManagementTable() {
 
         return (
           <div>
-            <div className="font-medium  text-pink-700">
+            <div className="font-medium  text-[#EED7C4]">
               {services.length} Services
             </div>
             <div className="text-sm">
@@ -176,7 +176,7 @@ export function BookingManagementTable() {
           <AnimatedBadges
             items={[`${row.original.startTime} - ${row.original.endTime}`]}
           />
-          <div className="text-sm text-pink-700">
+          <div className="text-sm text-[#EED7C4]">
             Max Duration:{" "}
             {row.original.services.reduce(
               (max, s) => Math.max(max, s.service.duration),
@@ -199,7 +199,7 @@ export function BookingManagementTable() {
       header: "Amount",
       cell: ({ row }) => (
         <div>
-          <div className="font-medium  text-pink-700">
+          <div className="font-medium  text-[#EED7C4]">
             RWF{row.original.amount}
           </div>
           <div

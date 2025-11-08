@@ -146,14 +146,14 @@ const PlanningToolsPage = () => {
       id: "tasks",
       title: "Task Delegation Board",
       icon: CheckSquare,
-      color: "from-purple-500 to-pink-600",
+      color: "from-purple-500 to-[#EED7C4]",
       description: "Assign tasks to your team",
     },
     {
       id: "traditions",
       title: "Tradition Planner",
       icon: Heart,
-      color: "from-red-500 to-pink-600",
+      color: "from-red-500 to-[#EED7C4]",
       description: "Plan Rwandan wedding customs",
     },
     {
@@ -574,7 +574,7 @@ const PlanningToolsPage = () => {
           <div className="space-y-4">
             <button
               onClick={addTask}
-              className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-lg hover:shadow-lg flex items-center justify-center gap-2"
+              className="w-full bg-gradient-to-r from-purple-500 to-[#EED7C4] text-white px-6 py-3 rounded-lg hover:shadow-lg flex items-center justify-center gap-2"
             >
               <Plus className="w-5 h-5" /> Add New Task
             </button>
@@ -675,14 +675,14 @@ const PlanningToolsPage = () => {
                       updated[index].checked = !updated[index].checked;
                       setSelectedTraditions(updated);
                     }}
-                    className="w-5 h-5 mt-1 rounded text-pink-600"
+                    className="w-5 h-5 mt-1 rounded text-[#EED7C4]"
                   />
                   <div className="flex-1">
                     <p className="font-semibold text-gray-800">
                       {tradition.name}
                     </p>
                     {tradition.customizable && (
-                      <span className="text-xs text-pink-600">
+                      <span className="text-xs text-[#EED7C4]">
                         Customizable
                       </span>
                     )}
@@ -893,7 +893,7 @@ const PlanningToolsPage = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-purple-50">
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-r from-purple-600 via-pink-600 to-red-500 py-20 text-white overflow-hidden">
+      <section className="relative bg-gradient-to-r from-purple-600 via-[#EED7C4] to-red-500 py-20 text-white overflow-hidden">
         <div className="absolute inset-0 bg-black/20" />
         <div className="absolute top-0 left-0 w-72 h-72 bg-white/10 rounded-full -translate-x-1/2 -translate-y-1/2" />
         <div className="absolute bottom-0 right-0 w-96 h-96 bg-white/10 rounded-full translate-x-1/3 translate-y-1/3" />

@@ -82,7 +82,7 @@ export function EditChecklistItem({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Enter task title"
-              className="py-8 text-2xl font-semibold text-pink-600"
+              className="py-8 text-2xl font-semibold text-[#EED7C4]"
             />
           </div>
 
@@ -93,7 +93,7 @@ export function EditChecklistItem({
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Add details or notes"
               rows={3}
-              className="text-lg font-normal text-pink-600 py-8"
+              className="text-lg font-normal text-[#EED7C4] py-8"
             />
           </div>
 
@@ -143,7 +143,7 @@ export function EditChecklistItem({
             </Button>
             <Button
               onClick={handleSave}
-              className="bg-pink-600 shadow shadow-black"
+              className="bg-[#EED7C4] shadow shadow-black"
             >
               Save Changes
             </Button>

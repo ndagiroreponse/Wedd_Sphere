@@ -6,6 +6,7 @@ import Header from "@/components/layout/Header";
 import { ToastProvider } from "@/components/toast-provider";
 import ClientOnly from "@/components/ClientOnly";
 import ClientRootLayout from "../ClientRootLayout";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 export const metadata: Metadata = {
   title: "Ubukwe Hub",
@@ -27,6 +28,7 @@ export default function RootLayout({
               <ToastProvider>{children}</ToastProvider>
             </main>
             <Footer />
+            <WhatsAppButton />
           </ClientOnly>
         </ClientRootLayout>
       </body>

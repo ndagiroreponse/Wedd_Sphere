@@ -242,11 +242,11 @@ export function PaymentMethods({
               htmlFor={method.id}
               className={`
                 block border-2 rounded-xl p-6 cursor-pointer transition-all duration-300 
-                peer-checked:border-pink-500 peer-checked:bg-gradient-to-br peer-checked:from-pink-50 peer-checked:to-purple-50
+                peer-checked:border-[#EED7C4] peer-checked:bg-gradient-to-br peer-checked:from-pink-50 peer-checked:to-purple-50
                 hover:border-pink-300 hover:shadow-lg transform hover:scale-105
                 ${
                   paymentMethod === method.id
-                    ? "border-pink-500 bg-gradient-to-br from-pink-50 to-purple-50 shadow-lg"
+                    ? "border-[#EED7C4] bg-gradient-to-br from-pink-50 to-purple-50 shadow-lg"
                     : "border-gray-200 bg-white"
                 }
               `}
@@ -397,7 +397,7 @@ export function PaymentMethods({
               </div>
 
               {/* Amount Display */}
-              <div className="bg-gradient-to-r from-pink-500 to-purple-500 text-white p-4 rounded-xl mb-6">
+              <div className="bg-gradient-to-r from-[#EED7C4] to-purple-500 text-white p-4 rounded-xl mb-6">
                 <div className="text-center">
                   <p className="text-sm opacity-90">Amount to Pay</p>
                   <p className="text-2xl font-bold">
@@ -446,7 +446,7 @@ export function PaymentMethods({
                       value={phoneNumber}
                       onChange={handlePhoneChange}
                       maxLength={getInputProps().maxLength}
-                      className="pl-10 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-pink-500 focus:ring-pink-500"
+                      className="pl-10 pr-4 py-3 border-2 border-gray-200 rounded-lg focus:border-[#EED7C4] focus:ring-[#EED7C4]"
                     />
                   </div>
                   {phoneNumber && !validatePhoneNumber(phoneNumber) && (
@@ -493,7 +493,7 @@ export function PaymentMethods({
                       !validatePhoneNumber(phoneNumber) ||
                       isProcessing
                     }
-                    className="flex-1 py-3 bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
+                    className="flex-1 py-3 bg-gradient-to-r from-[#EED7C4] to-purple-500 hover:from-[#EED7C4] hover:to-purple-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50"
                   >
                     {isProcessing ? (
                       <div className="flex items-center space-x-2">

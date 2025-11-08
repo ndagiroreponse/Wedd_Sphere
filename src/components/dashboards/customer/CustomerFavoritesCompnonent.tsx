@@ -97,7 +97,7 @@ const CustomerFavoritesCompnonent = () => {
       value: "vendors",
       label: "Vendors",
       icon: <Heart className="w-4 h-4" />,
-      gradient: "from-pink-500 to-rose-500",
+      gradient: "from-[#EED7C4] to-rose-500",
     },
     {
       value: "services",
@@ -154,14 +154,14 @@ const CustomerFavoritesCompnonent = () => {
     >
       {/* Animated Header */}
       <motion.div variants={headerVariants} className="relative">
-        <div className="absolute inset-0 bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-amber-500/10 rounded-3xl blur-xl" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#EED7C4]/10 via-purple-500/10 to-amber-500/10 rounded-3xl blur-xl" />
         <div className="relative backdrop-blur-sm bg-white/80 dark:bg-gray-900/80 rounded-3xl p-8 border border-white/20 shadow-2xl">
           <motion.div
             initial={{ scale: 0.8, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             transition={{ delay: 0.2, duration: 0.5 }}
           >
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-pink-600 via-purple-600 to-amber-600 bg-clip-text text-transparent">
+            <h1 className="text-4xl font-bold bg-gradient-to-r from-[#EED7C4] via-purple-600 to-amber-600 bg-clip-text text-transparent">
               Your Favorites Collection
             </h1>
             <p className="text-gray-600 dark:text-gray-400 mt-3 text-lg">
@@ -178,7 +178,7 @@ const CustomerFavoritesCompnonent = () => {
             transition={{ delay: 0.4 }}
           >
             <div className="text-center">
-              <div className="text-2xl font-bold text-pink-600">
+              <div className="text-2xl font-bold text-[#EED7C4]">
                 {statsLoading ? (
                   <Skeleton className="h-8 w-8 mx-auto" />
                 ) : (
@@ -232,7 +232,7 @@ const CustomerFavoritesCompnonent = () => {
               <SelectTrigger className="w-40 bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm">
                 <SelectValue placeholder="Filter by" />
               </SelectTrigger>
-              <SelectContent className="bg-white dark:bg-gray-800 shadow shadow-pink-500">
+              <SelectContent className="bg-white dark:bg-gray-800 shadow shadow-[#EED7C4]">
                 {filterOptions.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -246,7 +246,7 @@ const CustomerFavoritesCompnonent = () => {
               <SelectTrigger className="w-40 bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm">
                 <SelectValue placeholder="Sort by" />
               </SelectTrigger>
-              <SelectContent className="bg-white dark:bg-gray-800 shadow shadow-pink-500">
+              <SelectContent className="bg-white dark:bg-gray-800 shadow shadow-[#EED7C4]">
                 {sortOptions.map((option) => (
                   <SelectItem key={option.value} value={option.value}>
                     {option.label}
@@ -303,7 +303,7 @@ const CustomerFavoritesCompnonent = () => {
               {searchQuery && (
                 <Badge
                   variant="secondary"
-                  className="bg-pink-100 text-pink-700"
+                  className="bg-pink-100 text-[#EED7C4]"
                 >
                   Search: {searchQuery}
                   <button

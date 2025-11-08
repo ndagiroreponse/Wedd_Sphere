@@ -90,7 +90,7 @@ export function VendorSelector({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[300px] p-0 bg-white shadow-2xl shadow-black rounded-md border border-pink-600">
+      <PopoverContent className="w-[300px] p-0 bg-white shadow-2xl shadow-black rounded-md border border-[#EED7C4]">
         <Command>
           <CommandInput placeholder="Search vendors..." />
           <CommandEmpty>No vendor found.</CommandEmpty>

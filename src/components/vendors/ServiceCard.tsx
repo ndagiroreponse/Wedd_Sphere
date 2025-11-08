@@ -24,7 +24,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
     <div className="p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors">
       <div className="flex justify-between items-start">
         <h4 className="font-bold text-sm">{service.name}</h4>
-        <span className="font-semibold text-sm text-pink-700">
+        <span className="font-semibold text-sm text-[#EED7C4]">
           RWF{service.price.toFixed(2)}
         </span>
       </div>
@@ -37,7 +37,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
         {service.duration && (
           <p>
             Duration:
-            <span className="text-pink-700 ml-0.5">
+            <span className="text-[#EED7C4] ml-0.5">
               {service.duration} {service.duration === 1 ? "hour" : "hours"}
             </span>
           </p>

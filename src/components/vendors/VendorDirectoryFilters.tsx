@@ -32,7 +32,7 @@ export function VendorDirectoryFilters({
       className="w-full lg:w-64 space-y-6"
     >
       <div>
-        <h3 className="font-bold  text-pink-700 mb-3">Categories</h3>
+        <h3 className="font-bold  text-[#EED7C4] mb-3">Categories</h3>
         <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 lg:block">
           {categories.map((category) => (
             <div key={category} className="flex items-center font-semibold">
@@ -47,7 +47,7 @@ export function VendorDirectoryFilters({
                     category: prev.category === category ? "" : category,
                   }))
                 }
-                className="h-4 w-4 rounded border-gray-300 text-pink-600 focus:ring-pink-500"
+                className="h-4 w-4 rounded border-gray-300 text-[#EED7C4] focus:ring-[#EED7C4]"
               />
               <label htmlFor={category} className="ml-2 text-sm text-gray-700">
                 {category.replace("_", " ")}
@@ -73,7 +73,7 @@ export function VendorDirectoryFilters({
               maxPrice: value[1],
             }))
           }
-          className="bg-pink-700 rounded-2xl text-green-700 fill-amber-700"
+          className="bg-[#EED7C4] rounded-2xl text-green-700 fill-amber-700"
         />
       </div>
 

@@ -238,9 +238,9 @@ export function CalendarPicker({
                       initial="initial"
                       animate="pulse"
                     >
-                      <CalendarDays className="w-8 h-8 text-pink-600" />
+                      <CalendarDays className="w-8 h-8 text-[#EED7C4]" />
                     </motion.div>
-                    <h3 className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+                    <h3 className="text-2xl font-bold bg-gradient-to-r from-[#EED7C4] to-purple-600 bg-clip-text text-transparent">
                       Select your preferred date and time slot for the service
                     </h3>
                   </div>
@@ -265,7 +265,7 @@ export function CalendarPicker({
               classNames={{
                 // Force selected date styling with multiple selectors and better centering
                 day_selected:
-                  "!bg-pink-500 !text-white " +
+                  "!bg-[#EED7C4] !text-white " +
                   "shadow-lg font-semibold " +
                   "relative z-10 !important !rounded-full " +
                   "flex items-center justify-center " +
@@ -275,7 +275,7 @@ export function CalendarPicker({
                 // Target the day button with selected state and improved centering
                 day:
                   "h-9 w-9 p-0 font-normal " +
-                  "[&[aria-selected='true']]:!bg-pink-500 [&[aria-selected='true']]:!text-white [&[aria-selected='true']]:!font-semibold " +
+                  "[&[aria-selected='true']]:!bg-[#EED7C4] [&[aria-selected='true']]:!text-white [&[aria-selected='true']]:!font-semibold " +
                   "[&[aria-selected='true']]:!shadow-lg [&[aria-selected='true']]:!rounded-full " +
                   "[&[aria-selected='true']]:flex [&[aria-selected='true']]:items-center [&[aria-selected='true']]:justify-center " +
                   "[&[aria-selected='true']]:text-center [&[aria-selected='true']]:leading-none [&[aria-selected='true']]:pl-0.5",
@@ -283,7 +283,7 @@ export function CalendarPicker({
                 // Enhanced today styling (but different from selected) with centering
                 day_today:
                   "bg-blue-100 text-blue-900 ring-1 ring-blue-200 font-semibold rounded-full " +
-                  "[&[aria-selected='true']]:!bg-pink-500 [&[aria-selected='true']]:!text-white [&[aria-selected='true']]:!ring-0 " +
+                  "[&[aria-selected='true']]:!bg-[#EED7C4] [&[aria-selected='true']]:!text-white [&[aria-selected='true']]:!ring-0 " +
                   "[&[aria-selected='true']]:flex [&[aria-selected='true']]:items-center [&[aria-selected='true']]:justify-center",
 
                 // Disabled past dates styling

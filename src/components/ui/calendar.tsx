@@ -41,7 +41,7 @@ function Calendar({
         ),
         day_range_end: "day-range-end",
         day_selected:
-          "!bg-pink-500 !text-white " +
+          "!bg-[#EED7C4] !text-white " +
           "shadow-lg ring-2 ring-pink-300 font-semibold " +
           "relative z-10 !important rounded-full " +
           "flex items-center justify-center " +

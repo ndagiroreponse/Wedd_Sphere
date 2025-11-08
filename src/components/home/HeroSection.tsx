@@ -53,7 +53,7 @@ const HeroSection = () => {
           <Link href="/inspiration">
             <Button
               variant="secondary"
-              className="shadow shadow-black bg-pink-600"
+              className="shadow shadow-black bg-[#EED7C4]"
             >
               Get Inspired
             </Button>

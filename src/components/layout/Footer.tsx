@@ -35,7 +35,7 @@ const Footer = () => {
     },
   ];
   return (
-    <footer className="bg-gray-900 text-white py-16 px-2 md:px-5">
+    <footer className="bg-[#F3E9DC] text-white py-16 px-2 md:px-5">
       <div className="container mx-auto grid grid-cols-4 gap-8">
         <div>
           <h3 className="text-xl font-bold mb-4">
@@ -53,7 +53,7 @@ const Footer = () => {
               </p>
             </Link>
           </h3>
-          <p className="text-gray-400">
+          <p className="text-black">
             Your one-stop platform for wedding planning
           </p>
         </div>
@@ -61,20 +61,17 @@ const Footer = () => {
           <h4 className="font-semibold mb-4">Quick Links</h4>
           <ul className="space-y-2">
             <li>
-              <a href="#" className="text-gray-400 hover:text-white">
+              <a href="/vendors" className="text-black hover:text-white">
                 Vendors
               </a>
             </li>
             <li>
-              <a href="/inspiration" className="text-gray-400 hover:text-white">
+              <a href="/inspiration" className="text-black hover:text-white">
                 Inspiration
               </a>
             </li>
             <li>
-              <a
-                href="/planning-tools"
-                className="text-gray-400 hover:text-white"
-              >
+              <a href="/planning-tools" className="text-black hover:text-white">
                 Planning Tools
               </a>
             </li>
@@ -84,12 +81,12 @@ const Footer = () => {
           <h4 className="font-semibold mb-4">Support</h4>
           <ul className="space-y-2">
             <li>
-              <a href="#" className="text-gray-400 hover:text-white">
+              <a href="#" className="text-black hover:text-white">
                 Help Center
               </a>
             </li>
             <li>
-              <a href="#" className="text-gray-400 hover:text-white">
+              <a href="#" className="text-black hover:text-white">
                 Contact Us
               </a>
             </li>

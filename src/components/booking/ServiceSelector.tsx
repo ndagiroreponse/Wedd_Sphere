@@ -78,7 +78,7 @@ export function ServiceSelector({
       {/* Check if vendor has services */}
       {vendor.services?.length === 0 ? (
         <motion.div className="text-center text-gray-500">
-          <motion.p className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+          <motion.p className="text-2xl font-bold bg-gradient-to-r from-[#EED7C4] to-purple-600 bg-clip-text text-transparent">
             This vendor has no services available.
           </motion.p>
         </motion.div>
@@ -87,7 +87,7 @@ export function ServiceSelector({
           <motion.h3
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-2xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent"
+            className="text-2xl font-bold bg-gradient-to-r from-[#EED7C4] to-purple-600 bg-clip-text text-transparent"
           >
             Choose up to {maxServices} services for your event
           </motion.h3>
@@ -126,7 +126,7 @@ export function ServiceSelector({
                 backdrop-blur-sm overflow-hidden group
                 ${
                   selected
-                    ? "border-pink-500 bg-gradient-to-br from-pink-50 to-purple-50 shadow-lg"
+                    ? "border-[#EED7C4] bg-gradient-to-br from-pink-50 to-purple-50 shadow-lg"
                     : disabled
                     ? "border-gray-200 bg-gray-50 opacity-50 cursor-not-allowed"
                     : "border-gray-200 bg-white hover:border-pink-300 hover:bg-gradient-to-br hover:from-pink-25 hover:to-purple-25"
@@ -140,7 +140,7 @@ export function ServiceSelector({
                     initial={{ scale: 0, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     exit={{ scale: 0, opacity: 0 }}
-                    className="absolute top-4 right-4 w-8 h-8 bg-pink-600 rounded-full flex items-center justify-center text-white"
+                    className="absolute top-4 right-4 w-8 h-8 bg-[#EED7C4] rounded-full flex items-center justify-center text-white"
                   >
                     <Check size={16} />
                   </motion.div>
@@ -165,8 +165,8 @@ export function ServiceSelector({
                     transition={{ delay: index * 0.1 }}
                     className="flex items-center space-x-2"
                   >
-                    <div className="w-2 h-2 bg-pink-600 rounded-full"></div>
-                    <span className="text-xs font-medium text-pink-600 uppercase tracking-wide">
+                    <div className="w-2 h-2 bg-[#EED7C4] rounded-full"></div>
+                    <span className="text-xs font-medium text-[#EED7C4] uppercase tracking-wide">
                       Popular
                     </span>
                   </motion.div>
@@ -177,7 +177,7 @@ export function ServiceSelector({
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: index * 0.1 + 0.1 }}
-                  className="bg-gradient-to-r from-pink-600 to-purple-600 text-white px-3 py-1 rounded-full text-sm font-semibold"
+                  className="bg-gradient-to-r from-[#EED7C4] to-purple-600 text-white px-3 py-1 rounded-full text-sm font-semibold"
                 >
                   RWF {service.price.toLocaleString()}
                 </motion.div>
@@ -189,7 +189,7 @@ export function ServiceSelector({
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 + 0.2 }}
-                  className="text-xl font-bold text-gray-800 group-hover:text-pink-700 transition-colors"
+                  className="text-xl font-bold text-gray-800 group-hover:text-[#EED7C4] transition-colors"
                 >
                   {service.name}
                 </motion.h4>
@@ -208,7 +208,7 @@ export function ServiceSelector({
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.1 + 0.4 }}
-                  className="flex justify-between items-center space-x-4 text-xs text-pink-700 gap-2"
+                  className="flex justify-between items-center space-x-4 text-xs text-[#EED7C4] gap-2"
                 >
                   <div className="flex items-center space-x-1">
                     <Clock size={12} />
@@ -225,7 +225,7 @@ export function ServiceSelector({
 
               {/* Hover Effect Background */}
               <motion.div
-                className="absolute inset-0 bg-gradient-to-r from-pink-500/5 to-purple-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                className="absolute inset-0 bg-gradient-to-r from-[#EED7C4]/5 to-purple-500/5 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                 style={{ zIndex: -1 }}
               />
 
@@ -236,7 +236,7 @@ export function ServiceSelector({
                     initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -10 }}
-                    className="absolute bottom-4 right-4 text-pink-600"
+                    className="absolute bottom-4 right-4 text-[#EED7C4]"
                   >
                     <ArrowRight size={20} />
                   </motion.div>
@@ -267,7 +267,7 @@ export function ServiceSelector({
                       key={service.id}
                       initial={{ opacity: 0, scale: 0.8 }}
                       animate={{ opacity: 1, scale: 1 }}
-                      className="bg-white text-pink-600 px-3 py-1 rounded-full text-sm font-medium border border-pink-200"
+                      className="bg-white text-[#EED7C4] px-3 py-1 rounded-full text-sm font-medium border border-pink-200"
                     >
                       {service.name}
                     </motion.span>

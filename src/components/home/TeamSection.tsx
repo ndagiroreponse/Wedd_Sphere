@@ -37,7 +37,7 @@ const teamMembers = [
     name: "KAYIGAMBA Blaise",
     position: "Chief Operations Officer (COO)",
     bio: "Operations strategist ensuring excellence in service delivery and partnerships.",
-    image: "",
+    image: "/images/team/blaise.jpg",
   },
 ];
 
@@ -53,7 +53,7 @@ const TeamSection = () => {
           className="text-center mb-12"
         >
           <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-3">
-            Meet Our <span className="text-pink-600">Leadership Team</span>
+            Meet Our <span className="text-[#EED7C4]">Leadership Team</span>
           </h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
             The dedicated professionals creating unforgettable wedding
@@ -73,14 +73,14 @@ const TeamSection = () => {
                 className="flex-shrink-0 w-full sm:w-[calc(100%-2rem)] md:w-[calc(50%-1rem)] lg:w-[calc(33.333%-1rem)] snap-start bg-white rounded-lg p-6 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
               >
                 <div className="relative mx-auto mb-4 w-40 h-40 rounded-full overflow-hidden ring-4 ring-pink-400 ring-offset-2">
-                  <div className="absolute inset-0 bg-gradient-to-br from-pink-600 to-pink-400 opacity-10 rounded-full" />
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#EED7C4] to-pink-400 opacity-10 rounded-full" />
                   <div className="relative w-full h-full bg-gradient-to-br from-gray-200 to-gray-300 flex items-center justify-center">
                     {member.image ? (
                       <Image
                         src={member.image}
                         alt={member.name}
                         fill
-                        className="object-cover"
+                        className="object-fill"
                       />
                     ) : (
                       <span className="text-4xl font-bold text-gray-400">
@@ -97,7 +97,7 @@ const TeamSection = () => {
                   <h3 className="text-xl font-bold text-gray-900 mb-1">
                     {member.name}
                   </h3>
-                  <p className="text-pink-600 text-sm font-medium mb-3">
+                  <p className="text-[#EED7C4] text-sm font-medium mb-3">
                     {member.position}
                   </p>
                   <p className="text-gray-600 text-sm mb-4 line-clamp-3">

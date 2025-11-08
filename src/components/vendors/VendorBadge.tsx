@@ -22,7 +22,7 @@ export function VendorBadge({ vendor, onClick }: VendorBadgeProps) {
         Assigned Vendor:
       </h3>
       <Badge variant="outline" className="flex items-center gap-2 py-1.5 px-3">
-        <Avatar className="h-10 w-10 rounded-full shadow shadow-pink-600">
+        <Avatar className="h-10 w-10 rounded-full shadow shadow-[#EED7C4]">
           <AvatarImage src={vendor.image} />
           <AvatarFallback>{vendor.businessName?.[0] || "V"}</AvatarFallback>
         </Avatar>

@@ -209,7 +209,7 @@ export function AddChecklist({
               id="important"
               checked={isImportant}
               onChange={(e) => setIsImportant(e.target.checked)}
-              className="h-4 w-4 rounded border-gray-300 text-pink-600 focus:ring-pink-500"
+              className="h-4 w-4 rounded border-gray-300 text-[#EED7C4] focus:ring-[#EED7C4]"
             />
             <label htmlFor="important" className="text-sm font-medium">
               <div className="flex items-center">
@@ -280,14 +280,14 @@ export function AddChecklist({
             <Button
               variant="outline"
               onClick={onCancel}
-              className="bg-pink-500 shadow-sm text-white hover:bg-pink-700"
+              className="bg-[#EED7C4] shadow-sm text-white hover:bg-[#EED7C4]"
             >
               Cancel
             </Button>
             <Button
               onClick={handleSubmit}
               disabled={!title.trim()}
-              className="bg-white flex items-center text-pink-600 hover:bg-pink-400 shadow shadow-black"
+              className="bg-white flex items-center text-[#EED7C4] hover:bg-pink-400 shadow shadow-black"
             >
               {isAddingItem && <Loader className="animate-spin mr-2" />}
               <Plus className="h-4 w-4 mr-2" />

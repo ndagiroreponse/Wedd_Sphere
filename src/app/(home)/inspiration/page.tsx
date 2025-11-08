@@ -260,7 +260,7 @@ const InspirationPage = () => {
       <motion.section
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="relative h-96 bg-gradient-to-r from-pink-500 via-purple-500 to-indigo-500 overflow-hidden"
+        className="relative h-96 bg-gradient-to-r from-[#EED7C4] via-purple-500 to-indigo-500 overflow-hidden"
       >
         <div className="absolute inset-0 bg-black/40" />
         <motion.div
@@ -319,7 +319,7 @@ const InspirationPage = () => {
                   onClick={() => setSelectedCategory(cat.id)}
                   className={`flex items-center gap-3 px-6 py-3 rounded-full whitespace-nowrap transition-all border-2 ${
                     selectedCategory === cat.id
-                      ? "bg-gradient-to-r from-pink-500 to-purple-500 text-white shadow-lg border-transparent"
+                      ? "bg-gradient-to-r from-[#EED7C4] to-purple-500 text-white shadow-lg border-transparent"
                       : "bg-white text-gray-700 border-gray-200 hover:border-pink-300"
                   }`}
                 >
@@ -341,7 +341,7 @@ const InspirationPage = () => {
             viewport={{ once: true }}
             className="flex items-center justify-between mb-8"
           >
-            <h2 className="text-4xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+            <h2 className="text-4xl font-bold bg-gradient-to-r from-[#EED7C4] to-purple-600 bg-clip-text text-transparent">
               Real Wedding Stories
             </h2>
             <span className="text-gray-500">
@@ -378,7 +378,7 @@ const InspirationPage = () => {
                     className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm rounded-full p-2"
                     whileHover={{ scale: 1.1 }}
                   >
-                    <Heart className="w-5 h-5 text-pink-500" />
+                    <Heart className="w-5 h-5 text-[#EED7C4]" />
                   </motion.div>
                 </div>
 
@@ -411,7 +411,7 @@ const InspirationPage = () => {
                     {wedding.highlights.slice(0, 3).map((highlight, i) => (
                       <span
                         key={i}
-                        className="px-3 py-1 bg-gradient-to-r from-pink-100 to-purple-100 text-pink-700 rounded-full text-xs font-medium"
+                        className="px-3 py-1 bg-gradient-to-r from-pink-100 to-purple-100 text-[#EED7C4] rounded-full text-xs font-medium"
                       >
                         {highlight}
                       </span>
@@ -431,7 +431,7 @@ const InspirationPage = () => {
             viewport={{ once: true }}
             className="flex items-center justify-between mb-8"
           >
-            <h2 className="text-4xl font-bold bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent">
+            <h2 className="text-4xl font-bold bg-gradient-to-r from-[#EED7C4] to-purple-600 bg-clip-text text-transparent">
               Curated Mood Boards
             </h2>
             <span className="text-gray-500">
@@ -480,7 +480,7 @@ const InspirationPage = () => {
                         {board.description}
                       </p>
                     </div>
-                    <span className="px-3 py-1 bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-full text-sm font-medium">
+                    <span className="px-3 py-1 bg-gradient-to-r from-[#EED7C4] to-purple-500 text-white rounded-full text-sm font-medium">
                       {board.style}
                     </span>
                   </div>
@@ -533,7 +533,7 @@ const InspirationPage = () => {
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
-            className="text-4xl font-bold mb-8 bg-gradient-to-r from-pink-600 to-purple-600 bg-clip-text text-transparent"
+            className="text-4xl font-bold mb-8 bg-gradient-to-r from-[#EED7C4] to-purple-600 bg-clip-text text-transparent"
           >
             <TrendingUp className="inline w-8 h-8 mr-3" />
             Trending Now
@@ -548,7 +548,7 @@ const InspirationPage = () => {
                 viewport={{ once: true }}
                 transition={{ delay: index * 0.1 }}
                 whileHover={{ y: -5 }}
-                className="bg-gradient-to-br from-pink-500 to-purple-500 text-white rounded-2xl p-6 shadow-xl"
+                className="bg-gradient-to-br from-[#EED7C4] to-purple-500 text-white rounded-2xl p-6 shadow-xl"
               >
                 <div className="text-4xl mb-4">{trend.icon}</div>
                 <h3 className="font-bold text-xl mb-3">{trend.title}</h3>
@@ -626,7 +626,7 @@ const InspirationPage = () => {
                     <h2 className="text-3xl font-bold text-gray-900 mb-2">
                       {selectedWedding.couple}
                     </h2>
-                    <p className="text-xl text-pink-600 font-semibold">
+                    <p className="text-xl text-[#EED7C4] font-semibold">
                       {selectedWedding.theme}
                     </p>
                   </div>
@@ -682,7 +682,7 @@ const InspirationPage = () => {
                       (highlight: string, i: number) => (
                         <span
                           key={i}
-                          className="px-4 py-2 bg-gradient-to-r from-pink-100 to-purple-100 text-pink-700 rounded-full font-medium"
+                          className="px-4 py-2 bg-gradient-to-r from-pink-100 to-purple-100 text-[#EED7C4] rounded-full font-medium"
                         >
                           {highlight}
                         </span>
@@ -787,7 +787,7 @@ const InspirationPage = () => {
                       (element: string, i: number) => (
                         <span
                           key={i}
-                          className="px-4 py-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-full font-medium"
+                          className="px-4 py-2 bg-gradient-to-r from-[#EED7C4] to-purple-500 text-white rounded-full font-medium"
                         >
                           {element}
                         </span>

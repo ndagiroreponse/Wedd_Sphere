@@ -5,7 +5,7 @@ import Link from "next/link";
 
 const CTASection = () => {
   return (
-    <section className="bg-pink-600 text-white py-16 text-center">
+    <section className="bg-white text-black py-16 text-center">
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
@@ -18,7 +18,7 @@ const CTASection = () => {
           Discover, connect, and create the perfect wedding experience
         </p>
         <Link href="/vendors">
-          <button className="bg-white text-pink-600 px-10 py-4 rounded-full text-lg font-semibold hover:bg-gray-100 transition">
+          <button className="bg-[#EED7C4] text-white px-10 py-4 rounded-full text-lg font-semibold hover:bg-gray-100 transition">
             Get Started
           </button>
         </Link>

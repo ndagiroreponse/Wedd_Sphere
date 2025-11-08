@@ -135,7 +135,7 @@ export function ChecklistItem({
           className={cn(
             "flex-shrink-0 h-5 w-5 rounded-full border flex items-center justify-center mt-1 transition-colors",
             item.isCompleted
-              ? "bg-pink-500 border-pink-600 text-white"
+              ? "bg-[#EED7C4] border-[#EED7C4] text-white"
               : "border-muted-foreground/30 hover:border-pink-300",
             isOverdue && "border-red-500"
           )}
@@ -217,7 +217,7 @@ export function ChecklistItem({
             className="h-8 w-8 hover:bg-pink-100/50"
             onClick={() => setIsEditing(true)}
           >
-            <Edit2 className="h-4 w-4 text-pink-600" />
+            <Edit2 className="h-4 w-4 text-[#EED7C4]" />
           </Button>
           <Button
             variant="ghost"

@@ -170,7 +170,7 @@ export function AddChecklistItem({
             <Button
               onClick={handleSubmit}
               disabled={!title.trim()}
-              className="bg-pink-600 shadow shadow-black"
+              className="bg-[#EED7C4] shadow shadow-black"
             >
               Add Task
             </Button>
