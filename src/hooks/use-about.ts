@@ -44,7 +44,7 @@ export const useAboutUsData = () => {
       setTimeout(() => {
         resolve({
           hero: {
-            title: "Ubukwe Hub",
+            title: "Wedding Sphere",
             subtitle: "Connecting Love, Culture & Creativity.",
             description:
               "The smart way to plan your dream wedding — all in one place.",
@@ -57,7 +57,7 @@ export const useAboutUsData = () => {
           about: {
             title: "Who We Are",
             content:
-              "Ubukwe Hub is a digital wedding and event platform that connects couples, planners, and service providers in one place. We simplify the planning process by bringing together venues, décor, attire, photography, catering, and entertainment — all powered by technology.",
+              "Wedding Sphere is a digital wedding and event platform that connects couples, planners, and service providers in one place. We simplify the planning process by bringing together venues, décor, attire, photography, catering, and entertainment — all powered by technology.",
             mission:
               "Our mission is to help couples plan beautiful, stress-free weddings while promoting local creativity and sustainable event practices.",
           },
@@ -153,9 +153,9 @@ export const useAboutUsData = () => {
               },
             ],
             video: {
-              url: "/images/about/gallery/videos/ubukwe-hub-intro.mp4",
+              url: "/images/about/gallery/videos/wedding-sphere-intro.mp4",
               thumbnail: "/images/about/gallery/video-thumbnail.jpeg",
-              title: "Ubukwe Hub Story",
+              title: "Wedding Sphere Story",
             },
           },
           cta: {

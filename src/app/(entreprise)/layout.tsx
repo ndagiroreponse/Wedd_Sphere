@@ -29,7 +29,7 @@ const Sidebar = dynamic(() => import("@/components/dashboards/Sidebar"), {
 });
 
 export const metadata: Metadata = {
-  title: "Vendor Dashboard | Ubukwe Hub",
+  title: "Vendor Dashboard | Wedding Sphere",
   description: "Manage your wedding services and bookings",
 };
 

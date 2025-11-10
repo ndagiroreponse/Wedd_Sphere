@@ -27,7 +27,7 @@ const transporter = nodemailer.createTransport({
 
 export async function sendEmail({ to, subject, html }: EmailOptions) {
   await transporter.sendMail({
-    from: `"Ubukwe Hub" <${process.env.GOOGLE_PASSWORD}>`,
+    from: `"Wedding Sphere" <${process.env.GOOGLE_PASSWORD}>`,
     to,
     subject,
     html,

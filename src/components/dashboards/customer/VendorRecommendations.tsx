@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import Card from "@/components/ui/cards/Card";
 import { Star } from "lucide-react";
 import { VendorCard } from "@/components/vendors/VendorCard";
@@ -12,7 +12,7 @@ const VendorRecommendations = () => {
   const [loading, setLoading] = useState(false);
   const { toast } = useToast();
 
-  const fetchFeaturedVendors = async () => {
+  const fetchFeaturedVendors = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch("/api/customer/vendors/featured");
@@ -30,11 +30,11 @@ const VendorRecommendations = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchFeaturedVendors();
-  }, [toast]);
+  }, [fetchFeaturedVendors]);
 
   if (loading) {
     return (

@@ -69,7 +69,7 @@ const RecentActivities = () => {
     };
 
     fetchActivities();
-  }, [filter]);
+  }, [filter, toast]);
 
   // Filter + paginate
   useEffect(() => {

@@ -55,7 +55,7 @@ const WeddingCountdown = () => {
     };
 
     fetchWeddingData();
-  }, []);
+  }, [toast]);
 
   const calculateDaysLeft = (weddingDate: Date) => {
     const today = new Date();

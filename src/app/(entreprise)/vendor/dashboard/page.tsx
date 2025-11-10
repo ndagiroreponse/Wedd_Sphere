@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import VendorDirectory from "@/components/customer/VendorDirectory";
 
 export const metadata: Metadata = {
-  title: "Vendor Dashboard | Ubukwe Hub",
+  title: "Vendor Dashboard | Wedding Sphere",
   description: "Manage your wedding services business",
 };
 

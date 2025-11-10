@@ -6,7 +6,7 @@ import ClientRootLayout from "../ClientRootLayout";
 import ClientOnly from "@/components/ClientOnly";
 
 export const metadata: Metadata = {
-  title: "Ubukwe Hub | Authentication",
+  title: "Wedding Sphere | Authentication",
   description: "Join our marketplace to find the perfect wedding vendors",
 };
 

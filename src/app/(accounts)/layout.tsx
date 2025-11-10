@@ -30,8 +30,8 @@ const Sidebar = dynamic(() => import("@/components/dashboards/Sidebar"), {
 });
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard | Ubukwe Hub",
-  description: "Manage the ubukwe hub platform",
+  title: "Admin Dashboard | Wedding Sphere",
+  description: "Manage the wedding sphere platform",
 };
 
 export default function AdminLayout({

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { User } from "@prisma/client";
 import { useToast } from "@/components/toast-provider";
 
@@ -9,7 +9,7 @@ export function useUsers() {
 
   const { toast } = useToast();
 
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch("/api/admin/users");
@@ -27,7 +27,7 @@ export function useUsers() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   const createUser = async (userData: Partial<User>) => {
     try {
@@ -99,7 +99,7 @@ export function useUsers() {
 
   useEffect(() => {
     fetchUsers();
-  }, []);
+  }, [fetchUsers]);
 
   return {
     users,

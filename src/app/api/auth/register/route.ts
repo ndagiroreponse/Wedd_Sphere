@@ -49,8 +49,8 @@ export async function POST(request: Request) {
     await createNotification(
       user.id,
       "NEW_MESSAGE",
-      "Welcome to Ubukwe Hub!",
-      `Welcome to Ubukwe Hub!`,
+      "Welcome to Wedding Sphere!",
+      `Welcome to Wedding Sphere!`,
       user.id
     );
 

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import Card from "@/components/ui/cards/Card";
 import {
   CheckSquare,
@@ -147,7 +147,7 @@ const PlanningProgress = () => {
   };
 
   // Fetch checklist data
-  const fetchChecklists = async () => {
+  const fetchChecklists = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch("/api/customer/checklist");
@@ -172,7 +172,7 @@ const PlanningProgress = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   // Toggle completion status with animation
   const toggleTaskStatus = async (itemId: string, currentStatus: boolean) => {
@@ -435,7 +435,7 @@ const PlanningProgress = () => {
   // Load checklists on component mount
   useEffect(() => {
     fetchChecklists();
-  }, []);
+  }, [fetchChecklists]);
 
   return (
     <Card
@@ -802,16 +802,7 @@ const PlanningProgress = () => {
         loading={loading}
       />
 
-      <Modal
-        isOpen={editModalOpen}
-        onClose={() => setEditModalOpen(false)}
-        title={
-          currentEditItem && "items" in currentEditItem
-            ? "Edit Checklist"
-            : "Edit Task Item"
-        }
-        size="md"
-      >
+      <Modal isOpen={editModalOpen} onClose={() => setEditModalOpen(false)}>
         <div className="space-y-4">
           <Input
             type="text"

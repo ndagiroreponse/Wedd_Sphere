@@ -108,7 +108,7 @@ export function NotificationCenter() {
       channel.unbind_all();
       channel.unsubscribe();
     };
-  }, [session?.user?.id]); // Removed showToastNotification from dependencies
+  }, [session?.user?.id, showToastNotification]);
 
   return (
     <Popover>

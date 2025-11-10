@@ -9,7 +9,7 @@ import ClientRootLayout from "../ClientRootLayout";
 import WhatsAppButton from "@/components/WhatsAppButton";
 
 export const metadata: Metadata = {
-  title: "Ubukwe Hub",
+  title: "Wedding Sphere",
   description: "Connect with the best wedding vendors for your special day",
 };
 

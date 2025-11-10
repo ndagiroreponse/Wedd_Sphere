@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
     await transporter.sendMail({
       from: process.env.GOOGLE_EMAIL,
       to: email,
-      subject: "Thank you for contacting Ubukwe Hub",
+      subject: "Thank you for contacting Wedding Sphere",
       html: `
         <h3>Thank you for reaching out!</h3>
         <p>Hi ${name},</p>
@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
         <p><strong>Your message:</strong></p>
         <p>${message}</p>
         <br>
-        <p>Best regards,<br>Ubukwe Hub Team</p>
+        <p>Best regards,<br>Wedding Sphere Team</p>
       `,
     });
 

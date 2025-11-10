@@ -28,10 +28,9 @@ const itemVariants = {
     y: 0,
     transition: {
       delay: i * 0.05,
-      type: "spring",
+      type: "spring" as const,
       stiffness: 500,
       damping: 30,
-      duration: 0.5,
     },
   }),
   exit: { opacity: 0, x: -50 },

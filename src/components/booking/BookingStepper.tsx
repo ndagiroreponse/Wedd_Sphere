@@ -388,7 +388,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
       y: 0,
       scale: 1,
       transition: {
-        type: "spring",
+        type: "spring" as const,
         stiffness: 200,
         damping: 15,
       },

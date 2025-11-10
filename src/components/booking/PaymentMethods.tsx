@@ -3,7 +3,7 @@
 import { useFormContext } from "react-hook-form";
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -71,7 +71,7 @@ export function PaymentMethods({
     return value;
   };
 
-  const paymentMethods = [
+  const paymentMethods = useMemo(() => [
     {
       id: "MOMO",
       name: "MTN MoMo",
@@ -88,7 +88,7 @@ export function PaymentMethods({
       color: "from-red-500 to-red-700",
       features: ["Quick Payment", "Safe & Secure", "Always Online"],
     },
-  ];
+  ], []);
 
   const validatePhoneNumber = useCallback(
     (phone: string) => {

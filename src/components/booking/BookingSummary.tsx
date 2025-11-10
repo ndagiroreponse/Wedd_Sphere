@@ -83,7 +83,7 @@ export function BookingSummary({
       y: 0,
       scale: 1,
       transition: {
-        type: "spring",
+        type: "spring" as const,
         stiffness: 120,
         damping: 12,
         duration: 0.6,
@@ -108,7 +108,7 @@ export function BookingSummary({
       transition: {
         duration: 1.5,
         repeat: Infinity,
-        ease: "linear",
+        ease: "linear" as const,
       },
     },
   };

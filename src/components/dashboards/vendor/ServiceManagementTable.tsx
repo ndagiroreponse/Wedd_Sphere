@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Service } from "@prisma/client";
 import { useToast } from "@/components/toast-provider";
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { ServiceFormData, ServiceFormModal } from "./ServiceFormModal";
 import { ServiceImageCarousel } from "./ServiceImageCarousel";
 import { ServiceSearchFilter, ServiceFilter } from "./ServiceSearchFilter";
@@ -189,7 +189,7 @@ export function ServiceManagementTable() {
     },
   ];
 
-  const fetchServices = async () => {
+  const fetchServices = useCallback(async () => {
     try {
       setIsLoading(true);
       const response = await fetch("/api/vendor/services");
@@ -223,11 +223,11 @@ export function ServiceManagementTable() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchServices();
-  }, []);
+  }, [fetchServices]);
 
   const handleUpdateService = async (serviceData: ServiceFormData) => {
     if (!selectedService) return;

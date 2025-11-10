@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Heart,
@@ -144,7 +144,7 @@ const cardVariants = {
     y: 0,
     scale: 1,
     transition: {
-      type: "spring",
+      type: "spring" as const,
       stiffness: 100,
       damping: 15,
     },
@@ -153,7 +153,7 @@ const cardVariants = {
     y: -8,
     scale: 1.02,
     transition: {
-      type: "spring",
+      type: "spring" as const,
       stiffness: 300,
       damping: 20,
     },
@@ -166,7 +166,7 @@ const listCardVariants = {
     opacity: 1,
     x: 0,
     transition: {
-      type: "spring",
+      type: "spring" as const,
       stiffness: 100,
       damping: 15,
     },
@@ -174,7 +174,7 @@ const listCardVariants = {
   hover: {
     x: 8,
     transition: {
-      type: "spring",
+      type: "spring" as const,
       stiffness: 300,
       damping: 20,
     },
@@ -194,7 +194,7 @@ export function FavoriteVendors({
   const [filteredVendors, setFilteredVendors] = useState<Vendor[]>([]);
   const { data: session } = useSession();
 
-  const fetchVendors = async () => {
+  const fetchVendors = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch(`/api/customer/favorites?type=${type}`);
@@ -258,13 +258,13 @@ export function FavoriteVendors({
     } finally {
       setLoading(false);
     }
-  };
+  }, [type]);
 
   useEffect(() => {
     if (session) {
       fetchVendors();
     }
-  }, [session, type]);
+  }, [session, fetchVendors]);
 
   // Filter and sort vendors
   useEffect(() => {
