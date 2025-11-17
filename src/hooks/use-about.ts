@@ -52,7 +52,7 @@ export const useAboutUsData = () => {
               text: "🎉 Start Planning Now",
               onClick: () => console.log("Start planning clicked"),
             },
-            backgroundImage: "/images/about/background.jpeg",
+            backgroundImage: "/images/about/background.png",
           },
           about: {
             title: "Who We Are",
@@ -136,13 +136,13 @@ export const useAboutUsData = () => {
               {
                 id: "gallery-1",
                 type: "image",
-                url: "/images/about/gallery/wedding-1.jpeg",
+                url: "/images/about/gallery/wedding-1.png",
                 alt: "Beautiful Rwandan wedding ceremony",
               },
               {
                 id: "gallery-2",
                 type: "image",
-                url: "/images/about/gallery/wedding-2.jpeg",
+                url: "/images/about/gallery/wedding-2.png",
                 alt: "Wedding couple celebration",
               },
               {

@@ -13,7 +13,6 @@ import {
 import { LoadingSkeleton } from "./LoadingSkeleton";
 import { ErrorState } from "./ErrorState";
 import { useAboutUsData } from "@/hooks/use-about";
-import TeamSection from "../TeamSection";
 
 /**
  * Main About Us component that displays the company information and values
@@ -68,8 +67,6 @@ const AboutUsComponent: React.FC = (): JSX.Element => {
       <ImpactSection stats={data.impactStats} />
 
       <GallerySection media={data.gallery.media} video={data.gallery.video} />
-
-      <TeamSection />
 
       <CTASection title={data.cta.title} buttons={data.cta.buttons} />
     </div>

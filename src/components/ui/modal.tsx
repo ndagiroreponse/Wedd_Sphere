@@ -1,15 +1,17 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { useEffect } from "react";
 
 interface ModalProps {
   isOpen: boolean;
   onClose: () => void;
-  children: React.ReactNode;
-  title?: string;
+  title: string;
   description?: string;
-  size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl";
+  children: React.ReactNode;
+  size?: "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
 }
 
 export function Modal({
@@ -17,62 +19,74 @@ export function Modal({
   onClose,
   title,
   description,
-  size,
   children,
+  size = "md",
 }: ModalProps) {
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
+    }
+
+    return () => {
+      document.body.style.overflow = "auto";
+    };
+  }, [isOpen]);
+
+  if (!isOpen) return null;
+
   const sizeClasses = {
-    sm: "max-w-md",
-    md: "max-w-lg",
-    lg: "max-w-xl",
-    xl: "max-w-2xl",
-    "2xl": "max-w-4xl",
-    "3xl": "max-w-6xl",
-    "4xl": "max-w-7xl",
-    "5xl": "max-w-full",
+    sm: "max-w-sm",
+    md: "max-w-md",
+    lg: "max-w-lg",
+    xl: "max-w-2xl", // Increased from xl
+    "2xl": "max-w-3xl",
+    "3xl": "max-w-4xl",
+    "4xl": "max-w-5xl",
   };
 
-  const modalSizeClass = sizeClasses[size || "md"];
-
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <motion.div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-        >
-          <motion.div
-            className="fixed inset-0 bg-black bg-opacity-50"
-            onClick={onClose}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          />
-          <motion.div
-            className={`relative bg-white rounded-lg shadow-xl max-w-md w-full ${modalSizeClass}`}
-            initial={{ scale: 0.9, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.9, opacity: 0 }}
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
-          >
-            <button
-              onClick={onClose}
-              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
-            >
-              <X className="w-5 h-5" />
-            </button>
-            {title && (
-              <div className="px-6 py-4 border-b border-gray-200">
-                <h3 className="text-lg font-semibold text-gray-800">{title}</h3>
-                <p>${description}</p>
-              </div>
-            )}
+    <div className="fixed inset-0 z-50 overflow-y-auto">
+      <div className="flex min-h-screen items-center justify-center p-4 text-center">
+        {/* Backdrop with blur effect */}
+        <div
+          className="fixed inset-0 bg-black/30 backdrop-blur-sm transition-opacity"
+          onClick={onClose}
+        />
 
-            {children}
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+        {/* Modal container */}
+        <div
+          className={cn(
+            "inline-block w-full transform overflow-hidden rounded-lg bg-white text-left align-middle shadow-xl transition-all",
+            sizeClasses[size],
+            "my-8" // Add vertical margin
+          )}
+        >
+          {/* Modal header */}
+          <div className="border-b px-6 py-4">
+            <div className="flex items-center justify-between">
+              <h1 className="text-xl font-semibold text-gray-900 uppercase">
+                {title}
+              </h1>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onClose}
+                className="text-gray-400 hover:text-gray-500 shadow shadow-black"
+              >
+                <X className="h-5 w-5" />
+              </Button>
+            </div>
+            {description && (
+              <p className="mt-2 text-sm text-gray-500">{description}</p>
+            )}
+          </div>
+
+          {/* Modal content */}
+          <div className="max-h-[80vh] overflow-y-auto p-6">{children}</div>
+        </div>
+      </div>
+    </div>
   );
 }

@@ -92,7 +92,7 @@ const InspirationPage = () => {
       budget: "20M RWF",
       guests: 180,
       images: [
-        "/images/modern-garden-romance-couple-lake.jpeg",
+        "/images/modern-garden-romance-couple-lake.png",
         "/images/modern-garden-romance-arch-setup.jpeg",
         "/images/modern-garden-romance-reception-night.jpeg",
       ],

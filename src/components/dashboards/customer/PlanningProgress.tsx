@@ -802,7 +802,11 @@ const PlanningProgress = () => {
         loading={loading}
       />
 
-      <Modal isOpen={editModalOpen} onClose={() => setEditModalOpen(false)}>
+      <Modal
+        title="Edit Item"
+        isOpen={editModalOpen}
+        onClose={() => setEditModalOpen(false)}
+      >
         <div className="space-y-4">
           <Input
             type="text"

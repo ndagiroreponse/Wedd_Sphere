@@ -60,11 +60,22 @@ export default function ContactPage() {
             <div className="space-y-4 mb-8">
               <div className="flex items-center">
                 <Mail className="w-5 h-5 text-purple-600 mr-3" />
-                <span>ubukwehub@gmail.com</span>
+                <a
+                  href="mailto:ndagiroreponse81@gmail.com"
+                  id="contact-us-email"
+                >
+                  <span>ndagiroreponse81@gmail.com</span>
+                </a>
               </div>
               <div className="flex items-center">
                 <Phone className="w-5 h-5 text-purple-600 mr-3" />
-                <span>+250 794 095 124</span>
+                <a
+                  href="https://wa.me/250794095124"
+                  target="_blank"
+                  id="contact-us-phone"
+                >
+                  <span>+250 794 095 124</span>
+                </a>
               </div>
               <div className="flex items-center">
                 <MapPin className="w-5 h-5 text-purple-600 mr-3" />
