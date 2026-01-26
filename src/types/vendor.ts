@@ -58,6 +58,8 @@ export interface Vendor {
   rating: number;
   reviewCount: number;
   reviews?: Review[];
+  minPrice?: number;
+  maxPrice?: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -77,12 +79,13 @@ export type Category =
   | "COOKING"
   | "DECORATION";
 
-interface Service {
+export interface Service {
   id: string;
   name: string;
   description?: string;
   duration: number;
-  price: number;
+  minPrice: number;
+  maxPrice: number;
   isFavorite?: boolean;
   isBooked?: boolean;
   vendorId: string;

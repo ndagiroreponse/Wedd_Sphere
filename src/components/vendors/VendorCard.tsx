@@ -16,6 +16,8 @@ import { referFriend } from "@/actions/referrals";
 import { checkBookingEligibility } from "@/actions/bookings";
 import { AnimatedBadges } from "../ui/AnimatedBadges";
 import { useSession } from "next-auth/react";
+import { formatLongNumber } from "@/lib/format-long-number";
+import { motion } from "framer-motion";
 
 interface VendorCardProps {
   vendor: Vendor;
@@ -26,7 +28,7 @@ interface VendorCardProps {
 
 export const VendorCard: React.FC<VendorCardProps> = ({
   vendor,
-  showServices = false,
+  showServices = true,
   showActions = true,
   onRefresh,
 }) => {
@@ -49,9 +51,9 @@ export const VendorCard: React.FC<VendorCardProps> = ({
       vendor.reviews.length
     : 0;
 
-  // Sort services by price low to high
+  // Sort services by minPrice low to high
   const sortedServices = vendor.services
-    ? [...vendor.services].sort((a, b) => a.price - b.price)
+    ? [...vendor.services].sort((a, b) => a.minPrice - b.minPrice)
     : [];
 
   const handleFavorite = async () => {
@@ -228,7 +230,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
           <div className="flex items-center bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-full">
             <Star className="h-4 w-4 text-yellow-500 fill-yellow-500" />
             <span className="ml-1 text-sm font-medium text-gray-700 dark:text-gray-300">
-              {vendor.rating || averageRating.toFixed(1)} (
+              {vendor.rating.toFixed(2) || averageRating.toFixed(2)} (
               {vendor.reviewCount || vendor.reviews?.length || 0})
             </span>
           </div>
@@ -258,6 +260,21 @@ export const VendorCard: React.FC<VendorCardProps> = ({
             <h4 className="text-md font-bold text-[#EED7C4] mb-2 uppercase">
               Services
             </h4>
+            {/* Price Badge */}
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              className="grid grid-cols-2 md:grid-cols-1 gap-2 m-2"
+            >
+              <div className="bg-gradient-to-r from-[#EED7C4] to-purple-600 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                <span className="text-red-900">From</span> RWF{" "}
+                {formatLongNumber(sortedServices[0].minPrice)}{" "}
+              </div>
+              <div className="bg-gradient-to-r from-purple-600 to-[#EED7C4]  text-white px-3 py-1 rounded-full text-sm font-semibold">
+                <span className="text-red-900">To</span> RWF{" "}
+                {formatLongNumber(sortedServices[0].maxPrice)}
+              </div>
+            </motion.div>
             <ScrollArea className="h-[130px]">
               <div className="space-y-2 pr-2">
                 {sortedServices.map((service) => (

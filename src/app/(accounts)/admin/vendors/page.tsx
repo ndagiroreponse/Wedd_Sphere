@@ -1,6 +1,5 @@
 import { Metadata } from "next";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { SearchInput } from "@/components/ui/search-input";
 import { VendorStatsCards } from "@/components/dashboards/admin/VendorStatsCards";
 import { VendorManagementTable } from "@/components/dashboards/admin/VendorManagementTable";
 
@@ -12,31 +11,34 @@ export const metadata: Metadata = {
 export default function AdminVendorsPage() {
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <h1 className="text-2xl font-bold">Vendor Management</h1>
-        <SearchInput placeholder="Search vendors..." className="max-w-xs" />
+      <div>
+        <h1 className="text-3xl font-bold text-gray-900">Vendor Management</h1>
       </div>
 
       <VendorStatsCards />
 
-      <Tabs defaultValue="all">
+      <Tabs defaultValue="all" className="space-y-6">
         <TabsList>
           <TabsTrigger value="all">All Vendors</TabsTrigger>
           <TabsTrigger value="pending">Pending Approval</TabsTrigger>
           <TabsTrigger value="featured">Featured</TabsTrigger>
           <TabsTrigger value="suspended">Suspended</TabsTrigger>
         </TabsList>
-        <TabsContent value="all">
-          <VendorManagementTable tab={"all"} />
+
+        <TabsContent value="all" className="space-y-4">
+          <VendorManagementTable tab="all" />
         </TabsContent>
-        <TabsContent value="pending">
-          <VendorManagementTable tab={"pending"} />
+
+        <TabsContent value="pending" className="space-y-4">
+          <VendorManagementTable tab="pending" />
         </TabsContent>
-        <TabsContent value="featured">
-          <VendorManagementTable tab={"featured"} />
+
+        <TabsContent value="featured" className="space-y-4">
+          <VendorManagementTable tab="featured" />
         </TabsContent>
-        <TabsContent value="suspended">
-          <VendorManagementTable tab={"suspended"} />
+
+        <TabsContent value="suspended" className="space-y-4">
+          <VendorManagementTable tab="suspended" />
         </TabsContent>
       </Tabs>
     </div>

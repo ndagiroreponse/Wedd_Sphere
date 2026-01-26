@@ -363,7 +363,7 @@ export async function POST(request: NextRequest) {
 
     // Validate amount matches services total
     const totalAmount = services.reduce(
-      (sum, service) => sum + service.price,
+      (sum, service) => sum + service.minPrice,
       0
     );
 
@@ -400,7 +400,7 @@ export async function POST(request: NextRequest) {
                 : services[0]?.name || "Service booking",
             services: {
               create: services.map((service) => ({
-                priceAtBooking: service.price,
+                priceAtBooking: service.minPrice,
                 service: { connect: { id: service.id } },
               })),
             },
@@ -467,7 +467,7 @@ export async function POST(request: NextRequest) {
         services: {
           create: services.map((service) => ({
             service: { connect: { id: service.id } },
-            amount: service.price,
+            amount: service.minPrice,
           })),
         },
       },
@@ -508,7 +508,7 @@ export async function POST(request: NextRequest) {
         services: services.map((s) => ({
           id: s.id,
           name: s.name,
-          price: s.price,
+          price: s.minPrice,
         })),
         date: booking.date,
         timeSlot: booking.startTime,

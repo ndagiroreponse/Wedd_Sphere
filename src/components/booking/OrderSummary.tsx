@@ -288,7 +288,7 @@ export function OrderSummary({
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-pink-600">
-                    {service.price.toLocaleString()} RWF
+                    {service.minPrice.toLocaleString()} RWF
                   </p>
                 </div>
               </motion.div>

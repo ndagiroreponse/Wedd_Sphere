@@ -42,7 +42,7 @@ export function ServiceManagementTable() {
 
   // Calculate max values for filters
   const maxPrice = useMemo(() => {
-    return Math.max(...services.map((service) => Number(service.price)), 1000);
+    return Math.max(...services.map((service) => Number(service.maxPrice)), 1000);
   }, [services]);
 
   const maxDuration = useMemo(() => {
@@ -131,9 +131,9 @@ export function ServiceManagementTable() {
       ),
     },
     {
-      accessorKey: "price",
-      header: "Price",
-      cell: ({ row }) => `$${Number(row.original.price).toFixed(2)}`,
+      accessorKey: "priceRange",
+      header: "Price Range",
+      cell: ({ row }) => `${Number(row.original.minPrice).toLocaleString()} - ${Number(row.original.maxPrice).toLocaleString()} RWF`,
     },
     {
       accessorKey: "duration",
@@ -205,7 +205,7 @@ export function ServiceManagementTable() {
         ...prev,
         priceRange: [
           prev.priceRange[0],
-          Math.max(...data.data.map((s: Service) => Number(s.price)), 1000),
+          Math.max(...data.data.map((s: Service) => Number(s.maxPrice)), 1000),
         ],
         durationRange: [
           prev.durationRange[0],
@@ -278,9 +278,12 @@ export function ServiceManagementTable() {
         (filters.status === "standard" && !service.isPopular);
 
       // Price range
-      const price = Number(service.price);
+      const minPrice = Number(service.minPrice);
+      const maxPrice = Number(service.maxPrice);
       const matchesPrice =
-        price >= filters.priceRange[0] && price <= filters.priceRange[1];
+        (minPrice >= filters.priceRange[0] && minPrice <= filters.priceRange[1]) ||
+        (maxPrice >= filters.priceRange[0] && maxPrice <= filters.priceRange[1]) ||
+        (minPrice <= filters.priceRange[0] && maxPrice >= filters.priceRange[1]);
 
       // Duration range
       const duration = Number(service.duration);

@@ -76,7 +76,8 @@ export async function PUT(
       data: {
         name: validatedData.name,
         description: validatedData.description,
-        price: validatedData.price,
+        minPrice: validatedData.minPrice,
+        maxPrice: validatedData.maxPrice,
         duration: validatedData.duration,
         minGuests: validatedData.minGuests,
         maxGuests: validatedData.maxGuests,

@@ -92,7 +92,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
   });
 
   const totalAmount = selectedServices.reduce(
-    (total, service) => total + service.price,
+    (total, service) => total + service.minPrice,
     0
   );
 
@@ -149,7 +149,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
         services: selectedServices.map((s) => ({
           id: s.id,
           name: s.name,
-          price: s.price,
+          price: s.minPrice,
         })),
       };
 

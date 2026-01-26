@@ -9,7 +9,7 @@ export async function GET(req: NextRequest) {
   if (!token || token.role !== "ADMIN") {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -40,6 +40,24 @@ export async function GET(req: NextRequest) {
     const [vendors, total] = await Promise.all([
       prisma.user.findMany({
         where,
+        include: {
+          services: {
+            select: {
+              id: true,
+              name: true,
+              description: true,
+              minPrice: true,
+              maxPrice: true,
+              duration: true,
+              category: true,
+              createdAt: true,
+              updatedAt: true,
+            },
+            orderBy: {
+              minPrice: "asc",
+            },
+          },
+        },
         skip,
         take: limit,
         orderBy: {
@@ -62,8 +80,16 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (error) {
+    console.error("Error fetching vendors:", error);
     if (error instanceof Error) {
-      return NextResponse.json({ message: error.message }, { status: 500 });
+      return NextResponse.json(
+        { success: false, message: error.message },
+        { status: 500 },
+      );
     }
+    return NextResponse.json(
+      { success: false, message: "An unexpected error occurred" },
+      { status: 500 },
+    );
   }
 }

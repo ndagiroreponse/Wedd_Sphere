@@ -25,8 +25,8 @@ const Header = () => {
               className="rounded-full"
             />
             <p className="grid text-sm ml-2">
-              <span className="block">Ubukwe </span>
-              <span className="block">Hub</span>
+              <span className="block">Wedd</span>
+              <span className="block">Sphere</span>
             </p>
           </Link>
         </div>

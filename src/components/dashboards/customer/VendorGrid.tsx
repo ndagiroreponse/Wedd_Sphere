@@ -70,7 +70,7 @@ export function VendorGrid() {
       // Price filter
       const matchesPrice =
         !isFinite(maxPrice) ||
-        vendor.services?.some((service) => service.price <= maxPrice);
+        vendor.services?.some((service) => service.minPrice <= maxPrice);
 
       // Date availability filter (simplified)
       const matchesDate = !dateFilter || true; // In a real app, check vendor availability

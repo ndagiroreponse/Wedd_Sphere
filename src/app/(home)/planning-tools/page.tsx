@@ -109,7 +109,7 @@ const PlanningToolsPage = () => {
           "#FFFFFF",
           "#FFD700",
           "#87CEEB",
-        ]
+        ],
       );
     }
   }, []);
@@ -209,7 +209,7 @@ const PlanningToolsPage = () => {
 
   // Simulate geocoding for addresses
   const geocodeAddress = async (
-    address: string
+    address: string,
   ): Promise<{ lat: number; lng: number }> => {
     // Mock geocoding - in real app, use Google Maps Geocoding API
     const mockCoordinates = {
@@ -221,7 +221,7 @@ const PlanningToolsPage = () => {
     };
 
     const found = Object.entries(mockCoordinates).find(([city]) =>
-      address.toLowerCase().includes(city.toLowerCase())
+      address.toLowerCase().includes(city.toLowerCase()),
     );
 
     return found
@@ -268,8 +268,8 @@ const PlanningToolsPage = () => {
   const toggleTask = (id: number) => {
     setTasks(
       tasks.map((task) =>
-        task.id === id ? { ...task, completed: !task.completed } : task
-      )
+        task.id === id ? { ...task, completed: !task.completed } : task,
+      ),
     );
   };
 
@@ -278,32 +278,629 @@ const PlanningToolsPage = () => {
   };
 
   // Export functions
-  const exportToPDF = () => {
+  const exportToPDF = async () => {
     toast.toast({
-      message: "Exporting to PDF...",
+      message: "Generating PDF...",
       type: "loading",
     });
-    // In a real app, use libraries like jsPDF or html2canvas
-    setTimeout(() => {
+
+    try {
+      // Dynamic import of jsPDF
+      const { jsPDF } = await import("jspdf");
+      const doc = new jsPDF();
+
+      // Set up colors and fonts
+      const primaryColor: [number, number, number] = [238, 215, 196]; // #EED7C4
+      const secondaryColor: [number, number, number] = [147, 51, 234]; // purple-600
+      const textColor: [number, number, number] = [31, 41, 55]; // gray-800
+
+      let yPosition = 20;
+      const pageWidth = doc.internal.pageSize.width;
+      const margin = 20;
+      const contentWidth = pageWidth - margin * 2;
+
+      // Header with gradient effect
+      doc.setFillColor(primaryColor[0], primaryColor[1], primaryColor[2]);
+      doc.rect(0, 0, pageWidth, 40, "F");
+
+      // Title
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(18);
+      doc.setFont("helvetica", "bold");
+      doc.text("Wedding Planning Summary", pageWidth / 2, 25, {
+        align: "center",
+      });
+
+      yPosition = 60;
+
+      // Date and time
+      doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "normal");
+      doc.text(
+        `Generated on: ${new Date().toLocaleDateString("en-US", {
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+        })}`,
+        pageWidth - margin,
+        yPosition,
+        { align: "right" },
+      );
+
+      yPosition += 20;
+
+      // Budget Overview Section
+      doc.setFillColor(240, 253, 244); // green-50
+      doc.rect(margin, yPosition - 5, contentWidth, 35, "F");
+
+      doc.setTextColor(secondaryColor[0], secondaryColor[1], secondaryColor[2]);
+      doc.setFontSize(12);
+      doc.setFont("helvetica", "bold");
+      doc.text("BUDGET OVERVIEW", margin + 5, yPosition + 5);
+
+      doc.setTextColor(textColor[0], textColor[1], textColor[2]);
+      doc.setFontSize(10);
+      doc.setFont("helvetica", "normal");
+      doc.text(
+        `Total Budget: ${budgetTotal.toLocaleString()} RWF`,
+        margin + 5,
+        yPosition + 15,
+      );
+
+      // Budget breakdown
+      let budgetY = yPosition + 25;
+      budgetCategories.forEach((cat) => {
+        const amount = (budgetTotal * cat.percentage) / 100;
+        doc.setFontSize(8);
+        doc.text(
+          `• ${cat.name}: ${amount.toLocaleString()} RWF (${cat.percentage}%)`,
+          margin + 10,
+          budgetY,
+        );
+        budgetY += 6;
+      });
+
+      yPosition = budgetY + 15;
+
+      // Guest List Section
+      if (guestList.length > 0) {
+        doc.setFillColor(239, 246, 255); // blue-50
+        doc.rect(
+          margin,
+          yPosition - 5,
+          contentWidth,
+          Math.min(guestList.length * 6 + 20, 60),
+          "F",
+        );
+
+        doc.setTextColor(...secondaryColor);
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "bold");
+        doc.text(
+          `GUEST LIST (${guestList.length} guests)`,
+          margin + 5,
+          yPosition + 5,
+        );
+
+        doc.setTextColor(...textColor);
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "normal");
+
+        let guestY = yPosition + 15;
+        guestList.slice(0, 8).forEach((guest) => {
+          const status = guest.attending ? "[YES]" : "[NO]";
+          doc.text(
+            `${status} ${guest.name} - ${guest.address}`,
+            margin + 10,
+            guestY,
+          );
+          guestY += 6;
+        });
+
+        if (guestList.length > 8) {
+          doc.setFont("helvetica", "italic");
+          doc.text(
+            `... and ${guestList.length - 8} more guests`,
+            margin + 10,
+            guestY,
+          );
+        }
+
+        yPosition = guestY + 15;
+      }
+
+      // Tasks Section
+      if (tasks.length > 0) {
+        doc.setFillColor(254, 243, 199); // yellow-50
+        doc.rect(
+          margin,
+          yPosition - 5,
+          contentWidth,
+          Math.min(tasks.length * 6 + 20, 60),
+          "F",
+        );
+
+        doc.setTextColor(...secondaryColor);
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "bold");
+        const completedTasks = tasks.filter((t) => t.completed).length;
+        doc.text(
+          `TASKS (${completedTasks}/${tasks.length} completed)`,
+          margin + 5,
+          yPosition + 5,
+        );
+
+        doc.setTextColor(...textColor);
+        doc.setFontSize(8);
+        doc.setFont("helvetica", "normal");
+
+        let taskY = yPosition + 15;
+        tasks.slice(0, 8).forEach((task) => {
+          const status = task.completed ? "[DONE]" : "[TODO]";
+          const priority = task.priority.toUpperCase();
+          doc.text(
+            `${status} [${priority}] ${task.title}${task.assignee ? " - " + task.assignee : ""}`,
+            margin + 10,
+            taskY,
+          );
+          taskY += 6;
+        });
+
+        if (tasks.length > 8) {
+          doc.setFont("helvetica", "italic");
+          doc.text(
+            `... and ${tasks.length - 8} more tasks`,
+            margin + 10,
+            taskY,
+          );
+        }
+
+        yPosition = taskY + 15;
+      }
+
+      // Wedding Date Section
+      if (selectedDate) {
+        doc.setFillColor(252, 231, 243); // pink-50
+        doc.rect(margin, yPosition - 5, contentWidth, 25, "F");
+
+        doc.setTextColor(...secondaryColor);
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "bold");
+        doc.text("WEDDING DATE", margin + 5, yPosition + 5);
+
+        doc.setTextColor(...textColor);
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "normal");
+        const weddingDate = new Date(selectedDate);
+        const daysUntil = Math.ceil(
+          (weddingDate.getTime() - new Date().getTime()) /
+            (1000 * 60 * 60 * 24),
+        );
+        doc.text(
+          `${weddingDate.toLocaleDateString("en-US", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          })} (${daysUntil} days to go!)`,
+          margin + 5,
+          yPosition + 15,
+        );
+
+        yPosition += 35;
+      }
+
+      // Footer
+      doc.setFillColor(...primaryColor);
+      doc.rect(0, doc.internal.pageSize.height - 20, pageWidth, 20, "F");
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(8);
+      doc.setFont("helvetica", "normal");
+      doc.text(
+        "Generated by Wedding Sphere - Your Wedding Planning Partner",
+        pageWidth / 2,
+        doc.internal.pageSize.height - 10,
+        { align: "center" },
+      );
+
+      // Save the PDF
+      doc.save(
+        `wedding-planning-summary-${new Date().toISOString().split("T")[0]}.pdf`,
+      );
+
       toast.toast({
-        message: "PDF exported successfully!",
+        message: "PDF downloaded successfully!",
         type: "success",
       });
-    }, 1500);
+    } catch {
+      // Fallback to text file if jsPDF fails
+      const pdfContent = `
+🎊 WEDDING PLANNING SUMMARY 🎊
+${"=".repeat(50)}
+
+💰 BUDGET OVERVIEW
+${"-".repeat(20)}
+Total Budget: ${budgetTotal.toLocaleString()} RWF
+
+Budget Breakdown:
+${budgetCategories
+  .map((cat) => {
+    const amount = (budgetTotal * cat.percentage) / 100;
+    return `• ${cat.name}: ${amount.toLocaleString()} RWF (${cat.percentage}%)`;
+  })
+  .join("\n")}
+
+👥 GUEST LIST (${guestList.length} guests)
+${"-".repeat(30)}
+${guestList.map((g) => `${g.attending ? "✓" : "✗"} ${g.name} - ${g.address}`).join("\n")}
+
+✅ TASKS (${tasks.filter((t) => t.completed).length}/${tasks.length} completed)
+${"-".repeat(25)}
+${tasks
+  .map((t) => {
+    const priority =
+      t.priority === "high" ? "🔴" : t.priority === "medium" ? "🟡" : "🟢";
+    return `${t.completed ? "✓" : "○"} ${priority} ${t.title}${t.assignee ? " - " + t.assignee : ""}`;
+  })
+  .join("\n")}
+
+📅 WEDDING DATE
+${"-".repeat(15)}
+${
+  selectedDate
+    ? new Date(selectedDate).toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      }) +
+      ` (${Math.ceil((new Date(selectedDate).getTime() - new Date().getTime()) / (1000 * 60 * 60 * 24))} days to go!)`
+    : "Not set"
+}
+
+${"=".repeat(50)}
+Generated on: ${new Date().toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
+      })}
+By Wedding Sphere - Your Wedding Planning Partner 💍
+      `;
+
+      const blob = new Blob([pdfContent], { type: "text/plain" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `wedding-planning-summary-${new Date().toISOString().split("T")[0]}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+
+      toast.toast({
+        message: "Planning summary downloaded successfully!",
+        type: "success",
+      });
+    }
   };
 
-  const exportToPNG = () => {
+  const exportToPNG = async () => {
     toast.toast({
-      message: "Exporting to PNG...",
+      message: "Generating PNG...",
       type: "loading",
     });
-    // In a real app, use html2canvas
-    setTimeout(() => {
-      toast.toast({
-        message: "PNG exported successfully!",
-        type: "success",
+
+    try {
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        throw new Error("Canvas context not available");
+      }
+
+      // Set high-resolution canvas
+      const scale = 2;
+      canvas.width = 1200 * scale;
+      canvas.height = 1600 * scale;
+      ctx.scale(scale, scale);
+
+      // Colors
+      const primaryColor = "#EED7C4";
+      const secondaryColor = "#9333EA";
+      const textColor = "#1F2937";
+      const cardBg = "#FFFFFF";
+
+      // Fill background with gradient
+      const gradient = ctx.createLinearGradient(0, 0, 1200, 1600);
+      gradient.addColorStop(0, "#F1F5F9");
+      gradient.addColorStop(0.5, "#EBF4FF");
+      gradient.addColorStop(1, "#F3E8FF");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 1200, 1600);
+
+      // Header section
+      ctx.fillStyle = primaryColor;
+      ctx.fillRect(0, 0, 1200, 120);
+
+      // Wedding rings emoji and title
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "bold 48px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText("💍 Wedding Planning Summary", 600, 70);
+
+      // Date stamp
+      ctx.font = "16px Arial";
+      ctx.textAlign = "right";
+      ctx.fillStyle = "#64748B";
+      const dateStr = new Date().toLocaleDateString("en-US", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric",
       });
-    }, 1500);
+      ctx.fillText(`Generated on: ${dateStr}`, 1150, 150);
+
+      let yPos = 200;
+      const cardPadding = 30;
+      const cardMargin = 20;
+      const cardWidth = 1140;
+
+      // Helper function to draw rounded rectangle
+      const drawRoundedRect = (
+        x: number,
+        y: number,
+        width: number,
+        height: number,
+        radius: number,
+      ) => {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        ctx.lineTo(x + width, y + height - radius);
+        ctx.quadraticCurveTo(
+          x + width,
+          y + height,
+          x + width - radius,
+          y + height,
+        );
+        ctx.lineTo(x + radius, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      };
+
+      // Budget Overview Card
+      const budgetCardHeight = 180 + budgetCategories.length * 25;
+      drawRoundedRect(cardMargin, yPos, cardWidth, budgetCardHeight, 15);
+      ctx.fillStyle = cardBg;
+      ctx.fill();
+      ctx.strokeStyle = "#E5E7EB";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Budget header
+      ctx.fillStyle = secondaryColor;
+      ctx.font = "bold 28px Arial";
+      ctx.textAlign = "left";
+      ctx.fillText("💰 Budget Overview", cardMargin + cardPadding, yPos + 50);
+
+      ctx.fillStyle = textColor;
+      ctx.font = "20px Arial";
+      ctx.fillText(
+        `Total Budget: ${budgetTotal.toLocaleString()} RWF`,
+        cardMargin + cardPadding,
+        yPos + 85,
+      );
+
+      // Budget breakdown
+      let budgetY = yPos + 120;
+      budgetCategories.forEach((cat) => {
+        const amount = (budgetTotal * cat.percentage) / 100;
+
+        // Category bar background
+        ctx.fillStyle = "#F3F4F6";
+        drawRoundedRect(
+          cardMargin + cardPadding,
+          budgetY,
+          cardWidth - cardPadding * 2,
+          20,
+          10,
+        );
+        ctx.fill();
+
+        // Category bar fill
+        ctx.fillStyle = cat.color;
+        const barWidth = ((cardWidth - cardPadding * 2) * cat.percentage) / 100;
+        drawRoundedRect(cardMargin + cardPadding, budgetY, barWidth, 20, 10);
+        ctx.fill();
+
+        // Category text
+        ctx.fillStyle = textColor;
+        ctx.font = "16px Arial";
+        ctx.fillText(
+          `${cat.name}: ${amount.toLocaleString()} RWF (${cat.percentage}%)`,
+          cardMargin + cardPadding,
+          budgetY - 5,
+        );
+
+        budgetY += 25;
+      });
+
+      yPos += budgetCardHeight + cardMargin;
+
+      // Guest List Card (if guests exist)
+      if (guestList.length > 0) {
+        const guestCardHeight = 120 + Math.min(guestList.length, 8) * 25;
+        drawRoundedRect(cardMargin, yPos, cardWidth, guestCardHeight, 15);
+        ctx.fillStyle = "#EBF8FF";
+        ctx.fill();
+        ctx.strokeStyle = "#BFDBFE";
+        ctx.stroke();
+
+        ctx.fillStyle = secondaryColor;
+        ctx.font = "bold 28px Arial";
+        ctx.fillText(
+          `👥 Guest List (${guestList.length} guests)`,
+          cardMargin + cardPadding,
+          yPos + 50,
+        );
+
+        let guestY = yPos + 85;
+        guestList.slice(0, 8).forEach((guest) => {
+          const status = guest.attending ? "✅" : "❌";
+          ctx.fillStyle = textColor;
+          ctx.font = "16px Arial";
+          ctx.fillText(
+            `${status} ${guest.name} - ${guest.address}`,
+            cardMargin + cardPadding,
+            guestY,
+          );
+          guestY += 25;
+        });
+
+        if (guestList.length > 8) {
+          ctx.fillStyle = "#6B7280";
+          ctx.font = "italic 16px Arial";
+          ctx.fillText(
+            `... and ${guestList.length - 8} more guests`,
+            cardMargin + cardPadding,
+            guestY,
+          );
+        }
+
+        yPos += guestCardHeight + cardMargin;
+      }
+
+      // Tasks Card (if tasks exist)
+      if (tasks.length > 0) {
+        const completedTasks = tasks.filter((t) => t.completed).length;
+        const taskCardHeight = 120 + Math.min(tasks.length, 8) * 25;
+        drawRoundedRect(cardMargin, yPos, cardWidth, taskCardHeight, 15);
+        ctx.fillStyle = "#FFFBEB";
+        ctx.fill();
+        ctx.strokeStyle = "#FDE68A";
+        ctx.stroke();
+
+        ctx.fillStyle = secondaryColor;
+        ctx.font = "bold 28px Arial";
+        ctx.fillText(
+          `✅ Tasks (${completedTasks}/${tasks.length} completed)`,
+          cardMargin + cardPadding,
+          yPos + 50,
+        );
+
+        let taskY = yPos + 85;
+        tasks.slice(0, 8).forEach((task) => {
+          const status = task.completed ? "✅" : "⭕";
+          const priority =
+            task.priority === "high"
+              ? "🔴"
+              : task.priority === "medium"
+                ? "🟡"
+                : "🟢";
+          ctx.fillStyle = task.completed ? "#9CA3AF" : textColor;
+          ctx.font = task.completed ? "16px Arial" : "bold 16px Arial";
+          ctx.fillText(
+            `${status} ${priority} ${task.title}${task.assignee ? " - " + task.assignee : ""}`,
+            cardMargin + cardPadding,
+            taskY,
+          );
+          taskY += 25;
+        });
+
+        if (tasks.length > 8) {
+          ctx.fillStyle = "#6B7280";
+          ctx.font = "italic 16px Arial";
+          ctx.fillText(
+            `... and ${tasks.length - 8} more tasks`,
+            cardMargin + cardPadding,
+            taskY,
+          );
+        }
+
+        yPos += taskCardHeight + cardMargin;
+      }
+
+      // Wedding Date Card (if date is set)
+      if (selectedDate) {
+        const dateCardHeight = 100;
+        drawRoundedRect(cardMargin, yPos, cardWidth, dateCardHeight, 15);
+        ctx.fillStyle = "#FDF2F8";
+        ctx.fill();
+        ctx.strokeStyle = "#FBCFE8";
+        ctx.stroke();
+
+        ctx.fillStyle = secondaryColor;
+        ctx.font = "bold 28px Arial";
+        ctx.fillText("📅 Wedding Date", cardMargin + cardPadding, yPos + 45);
+
+        const weddingDate = new Date(selectedDate);
+        const daysUntil = Math.ceil(
+          (weddingDate.getTime() - new Date().getTime()) /
+            (1000 * 60 * 60 * 24),
+        );
+        ctx.fillStyle = textColor;
+        ctx.font = "20px Arial";
+        ctx.fillText(
+          `${weddingDate.toLocaleDateString("en-US", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          })} (${daysUntil} days to go!)`,
+          cardMargin + cardPadding,
+          yPos + 75,
+        );
+
+        yPos += dateCardHeight + cardMargin;
+      }
+
+      // Footer
+      ctx.fillStyle = primaryColor;
+      ctx.fillRect(0, 1550, 1200, 50);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "16px Arial";
+      ctx.textAlign = "center";
+      ctx.fillText(
+        "Generated by Wedding Sphere - Your Wedding Planning Partner 💍",
+        600,
+        1580,
+      );
+
+      // Convert to blob and download
+      canvas.toBlob(
+        (blob) => {
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = `wedding-planning-summary-${new Date().toISOString().split("T")[0]}.png`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            toast.toast({
+              message: "Beautiful planning summary downloaded successfully!",
+              type: "success",
+            });
+          }
+        },
+        "image/png",
+        0.95,
+      );
+    } catch (error) {
+      console.error("PNG export error:", error);
+      toast.toast({
+        message: "Failed to generate PNG. Please try again.",
+        type: "error",
+      });
+    }
   };
 
   const saveProgress = () => {
@@ -588,8 +1185,8 @@ const PlanningToolsPage = () => {
                   task.priority === "high"
                     ? "border-red-500"
                     : task.priority === "medium"
-                    ? "border-yellow-500"
-                    : "border-green-500"
+                      ? "border-yellow-500"
+                      : "border-green-500"
                 }`}
               >
                 <div className="flex items-start gap-4">
@@ -608,8 +1205,8 @@ const PlanningToolsPage = () => {
                           tasks.map((t) =>
                             t.id === task.id
                               ? { ...t, title: e.target.value }
-                              : t
-                          )
+                              : t,
+                          ),
                         );
                       }}
                       className={`w-full font-semibold text-lg border-0 focus:ring-0 ${
@@ -627,8 +1224,8 @@ const PlanningToolsPage = () => {
                           tasks.map((t) =>
                             t.id === task.id
                               ? { ...t, assignee: e.target.value }
-                              : t
-                          )
+                              : t,
+                          ),
                         );
                       }}
                       className="w-full text-sm text-gray-600 border-0 focus:ring-0"
@@ -766,7 +1363,7 @@ const PlanningToolsPage = () => {
                 <h3 className="text-3xl font-bold mb-2">
                   {Math.ceil(
                     (new Date(selectedDate).getTime() - new Date().getTime()) /
-                      (1000 * 60 * 60 * 24)
+                      (1000 * 60 * 60 * 24),
                   )}{" "}
                   Days to Go!
                 </h3>
@@ -1032,6 +1629,7 @@ const PlanningToolsPage = () => {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               className="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 lg:p-8 min-h-[600px]"
+              data-export="content"
             >
               {renderToolContent(activeTool)}
             </motion.div>
