@@ -34,6 +34,12 @@ const Header = () => {
         {/* Desktop Nav */}
         <nav className="hidden md:flex space-x-6 items-center">
           <Link
+            href="/"
+            className="text-gray-700 hover:text-[#EED7C4] transition"
+          >
+            Home
+          </Link>
+          <Link
             href="/vendors"
             className="text-gray-700 hover:text-[#EED7C4] transition"
           >
@@ -81,6 +87,13 @@ const Header = () => {
       {/* Mobile Nav */}
       {menuOpen && (
         <div className="md:hidden bg-white shadow-md px-6 py-4 space-y-4">
+          <Link
+            href="/"
+            className="block text-gray-700 hover:text-[#EED7C4] transition"
+            onClick={toggleMenu}
+          >
+            Home
+          </Link>
           <Link
             href="/vendors"
             className="block text-gray-700 hover:text-[#EED7C4] transition"
