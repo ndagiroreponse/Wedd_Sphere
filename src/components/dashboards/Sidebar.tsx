@@ -38,6 +38,7 @@ const iconMap: Record<string, IconType> = {
   "find-vendors": FiUsers,
   checklist: FiCheckCircle,
   favorites: FiHeart,
+  home: FiHome,
 };
 
 // Sidebar component
@@ -66,6 +67,11 @@ const Sidebar = ({
         { href: "/admin/vendors", icon: iconMap.vendors, label: "Vendors" },
         { href: "/admin/bookings", icon: iconMap.bookings, label: "Bookings" },
         { href: "/admin/reports", icon: iconMap.reports, label: "Reports" },
+        {
+          href: "/",
+          icon: iconMap.home,
+          label: "Back to Home",
+        },
       ],
       vendor: [
         {
@@ -77,6 +83,11 @@ const Sidebar = ({
         { href: "/vendor/services", icon: iconMap.services, label: "Services" },
         { href: "/vendor/messages", icon: iconMap.messages, label: "Messages" },
         { href: "/vendor/reviews", icon: iconMap.reviews, label: "Reviews" },
+        {
+          href: "/",
+          icon: iconMap.home,
+          label: "Back to Home",
+        },
       ],
       customer: [
         { href: "/dashboard", icon: iconMap.dashboard, label: "Dashboard" },
@@ -99,6 +110,11 @@ const Sidebar = ({
           href: "/dashboard/favorites",
           icon: iconMap.favorites,
           label: "Favorites",
+        },
+        {
+          href: "/",
+          icon: iconMap.home,
+          label: "Back to Home",
         },
       ],
     };
