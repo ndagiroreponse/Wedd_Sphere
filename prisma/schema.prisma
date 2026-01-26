@@ -274,7 +274,8 @@ model Service {
   vendor      User             @relation(fields: [vendorId], references: [id])
   name        String
   description String
-  price       Float
+  minPrice    Float
+  maxPrice    Float
   duration    Int // in hours
   minGuests   Int?
   maxGuests   Int?

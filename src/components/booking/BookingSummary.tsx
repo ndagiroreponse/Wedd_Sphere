@@ -114,7 +114,7 @@ export function BookingSummary({
   };
 
   // Calculate pricing breakdown
-  const subtotal = services.reduce((sum, service) => sum + service.price, 0);
+  const subtotal = services.reduce((sum, service) => sum + service.minPrice, 0);
 
   return (
     <motion.div
@@ -311,7 +311,7 @@ export function BookingSummary({
                       whileHover={{ scale: 1.05 }}
                     >
                       <div className="bg-gradient-to-r from-[#EED7C4] to-purple-500 text-white px-4 py-2 rounded-full font-bold">
-                        RWF {service.price.toLocaleString()}
+                        RWF {service.minPrice.toLocaleString()}
                       </div>
                     </motion.div>
                   </div>

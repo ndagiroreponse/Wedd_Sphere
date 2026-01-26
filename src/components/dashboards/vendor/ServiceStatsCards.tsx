@@ -86,7 +86,7 @@ export function ServiceStatsCards() {
     // Calculate previous period metrics
     const prevTotalServices = previousPeriodServices.length;
     const prevTotalRevenue = previousPeriodServices.reduce(
-      (sum, service) => sum + Number(service.price),
+      (sum, service) => sum + Number(service.minPrice),
       0
     );
     const prevPopularServices = previousPeriodServices.filter(
@@ -137,7 +137,7 @@ export function ServiceStatsCards() {
   const filteredServices = filterServicesByTimeFrame(services);
   const totalServices = filteredServices.length;
   const totalRevenue = filteredServices.reduce(
-    (sum, service) => sum + Number(service.price),
+    (sum, service) => sum + Number(service.minPrice),
     0
   );
   const popularServices = filteredServices.filter(
@@ -148,7 +148,7 @@ export function ServiceStatsCards() {
   const mostPopularService =
     popularServices.length > 0
       ? popularServices.reduce((prev, current) =>
-          prev.price > current.price ? prev : current
+          prev.minPrice > current.minPrice ? prev : current
         ).name
       : "No popular services";
 

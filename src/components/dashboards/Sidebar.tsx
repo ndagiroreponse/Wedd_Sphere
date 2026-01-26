@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { IconType } from "react-icons";
 import {
@@ -17,7 +17,6 @@ import {
   FiSettings,
 } from "react-icons/fi";
 import { Expand, ListCollapseIcon } from "lucide-react";
-import { useSession } from "next-auth/react";
 
 // Define link types
 interface SidebarLink {
@@ -50,25 +49,6 @@ const Sidebar = ({
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [isMounted, setIsMounted] = useState(false);
   const pathname = usePathname();
-
-  const { data: session, status } = useSession();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (status !== "loading" && status === "unauthenticated") {
-    } else if (status === "authenticated") {
-      switch (session.user?.role) {
-        case "ADMIN":
-          router.push("/admin/dashboard");
-          break;
-        case "VENDOR":
-          router.push("/vendor/dashboard");
-          break;
-        default:
-          router.push("/dashboard");
-      }
-    }
-  }, [status, session, router]);
 
   useEffect(() => {
     setIsMounted(true);

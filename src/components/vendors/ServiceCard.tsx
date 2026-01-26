@@ -5,7 +5,8 @@ interface Service {
   name: string;
   description?: string;
   duration: number;
-  price: number;
+  minPrice: number;
+  maxPrice: number;
   isFavorite?: boolean;
   isBooked?: boolean;
   vendorId: string;
@@ -25,7 +26,7 @@ export const ServiceCard: React.FC<ServiceCardProps> = ({ service }) => {
       <div className="flex justify-between items-start">
         <h4 className="font-bold text-sm">{service.name}</h4>
         <span className="font-semibold text-sm text-[#EED7C4]">
-          RWF{service.price.toFixed(2)}
+          From {service.minPrice.toLocaleString()} - {service.maxPrice.toLocaleString()} RWF
         </span>
       </div>
       {service.description && (

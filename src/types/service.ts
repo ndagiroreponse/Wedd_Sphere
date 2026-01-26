@@ -4,7 +4,8 @@ export interface Service {
   description?: string;
   duration: number;
   category?: string;
-  price: number;
+  minPrice: number;
+  maxPrice: number;
   images?: string[];
   vendorId: string;
   minGuests?: number;

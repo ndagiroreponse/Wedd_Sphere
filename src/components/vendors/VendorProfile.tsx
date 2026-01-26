@@ -37,7 +37,8 @@ export default function VendorProfile({ vendor }: VendorProfileProps) {
                 <h3 className="font-medium">{service.name}</h3>
                 <p className="text-gray-600">{service.description}</p>
                 <p className="text-gray-800 font-medium mt-2">
-                  ${service.price} - {service.duration} minutes
+                  From ${service.minPrice} - ${service.maxPrice} -{" "}
+                  {service.duration} minutes
                 </p>
               </div>
             ))}

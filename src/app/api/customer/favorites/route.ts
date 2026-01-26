@@ -365,7 +365,7 @@ export async function GET(req: NextRequest) {
         services: vendor.services?.map((service) => ({
           id: service.id,
           name: service.name,
-          price: service.price,
+          price: service.minPrice,
           category: service.category,
           description: service.description,
           duration: service.duration,

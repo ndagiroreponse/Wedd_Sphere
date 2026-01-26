@@ -22,9 +22,10 @@ export async function GET(request: Request) {
       include: {
         services: {
           where: {
-            price: { gte: minPrice, lte: maxPrice },
+            minPrice: { gte: minPrice },
+            maxPrice: { lte: maxPrice },
           },
-          orderBy: { price: "asc" },
+          orderBy: { minPrice: "asc" },
         },
         location: true,
         reviews: true,
@@ -37,7 +38,7 @@ export async function GET(request: Request) {
     console.error("Error fetching vendors:", error);
     return NextResponse.json(
       { error: "Failed to fetch vendors" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

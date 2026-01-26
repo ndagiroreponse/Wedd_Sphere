@@ -9,7 +9,7 @@ import { useToast } from "@/components/toast-provider";
 interface BookingData {
   service: {
     name: string;
-    price: number;
+    minPrice: number;
   };
   status: string;
 }
@@ -67,7 +67,7 @@ const BudgetTracker = () => {
     confirmedBookings.forEach((booking) => {
       const serviceName = booking.service.name;
       const currentTotal = serviceMap.get(serviceName) || 0;
-      serviceMap.set(serviceName, currentTotal + booking.service.price);
+      serviceMap.set(serviceName, currentTotal + booking.service.minPrice);
     });
 
     // Convert to chart data format

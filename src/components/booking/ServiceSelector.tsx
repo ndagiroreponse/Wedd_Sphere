@@ -1,11 +1,12 @@
 "use client";
 
+import { useState } from "react";
+import Image from "next/image";
 import { Service } from "@/types/service";
 import { Vendor } from "@/types/vendor";
 import { motion, AnimatePresence } from "framer-motion";
 import { Check, Clock, Users, ArrowRight } from "lucide-react";
-import Image from "next/image";
-import { useState } from "react";
+import { formatLongNumber } from "@/lib/format-long-number";
 
 interface ServiceSelectorProps {
   vendor: Vendor;
@@ -18,7 +19,7 @@ export function ServiceSelector({
   vendor,
   onSelect,
   selectedServices = [],
-  maxServices = 10,
+  maxServices = 30,
 }: ServiceSelectorProps) {
   const [hoveredService, setHoveredService] = useState<string | null>(null);
 
@@ -44,8 +45,8 @@ export function ServiceSelector({
 
   const getTotalPrice = () => {
     return selectedServices.reduce(
-      (total, service) => total + service.price,
-      0
+      (total, service) => total + service.minPrice,
+      0,
     );
   };
 
@@ -128,8 +129,8 @@ export function ServiceSelector({
                   selected
                     ? "border-[#EED7C4] bg-gradient-to-br from-pink-50 to-purple-50 shadow-lg"
                     : disabled
-                    ? "border-gray-200 bg-gray-50 opacity-50 cursor-not-allowed"
-                    : "border-gray-200 bg-white hover:border-pink-300 hover:bg-gradient-to-br hover:from-pink-25 hover:to-purple-25"
+                      ? "border-gray-200 bg-gray-50 opacity-50 cursor-not-allowed"
+                      : "border-gray-200 bg-white hover:border-pink-300 hover:bg-gradient-to-br hover:from-pink-25 hover:to-purple-25"
                 }
               `}
             >
@@ -177,9 +178,16 @@ export function ServiceSelector({
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: index * 0.1 + 0.1 }}
-                  className="bg-gradient-to-r from-[#EED7C4] to-purple-600 text-white px-3 py-1 rounded-full text-sm font-semibold"
+                  className="grid grid-cols-2 md:grid-cols-1 gap-2"
                 >
-                  RWF {service.price.toLocaleString()}
+                  <div className="bg-gradient-to-r from-[#EED7C4] to-purple-600 text-white px-3 py-1 rounded-full text-sm font-semibold">
+                    <span className="text-red-900">From</span> RWF{" "}
+                    {formatLongNumber(service.minPrice)}{" "}
+                  </div>
+                  <div className="bg-gradient-to-r from-purple-600 to-[#EED7C4]  text-white px-3 py-1 rounded-full text-sm font-semibold">
+                    <span className="text-red-900">To</span> RWF{" "}
+                    {formatLongNumber(service.maxPrice)}
+                  </div>
                 </motion.div>
               </div>
 

@@ -126,7 +126,7 @@ export async function POST(req: NextRequest) {
         endTime,
         guests,
         notes,
-        amount: service.price,
+        amount: service.minPrice,
         status: "PENDING",
       },
     });

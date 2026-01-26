@@ -14,7 +14,7 @@ const VendorDirectoryComponent = () => {
     category: "",
     location: "",
     minPrice: 0,
-    maxPrice: 5000,
+    maxPrice: 1500000000,
     rating: 0,
   });
 

@@ -2,16 +2,58 @@ import { NextRequest, NextResponse } from "next/server";
 import { getToken } from "next-auth/jwt";
 import prisma from "../../../../../../prisma/client";
 
+export async function POST(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const token = await getToken({ req });
+
+  if (!token || token.role !== "ADMIN") {
+    return NextResponse.json(
+      { success: false, message: "Unauthorized" },
+      { status: 401 },
+    );
+  }
+
+  const vendorId = (await params).id;
+
+  try {
+    const body = await req.json();
+
+    const service = await prisma.service.create({
+      data: {
+        vendorId: vendorId,
+        name: body.name,
+        description: body.description,
+        minPrice: body.minPrice,
+        maxPrice: body.maxPrice,
+        duration: body.duration,
+        minGuests: body.minGuests,
+        maxGuests: body.maxGuests,
+        isPopular: body.isPopular || false,
+        images: body.images || [],
+        category: "OTHER",
+      },
+    });
+
+    return NextResponse.json({ success: true, data: service }, { status: 201 });
+  } catch (error) {
+    if (error instanceof Error) {
+      return NextResponse.json({ message: error.message }, { status: 500 });
+    }
+  }
+}
+
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const token = await getToken({ req });
 
   if (!token || token.role !== "VENDOR") {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -25,7 +67,7 @@ export async function GET(
     if (!service) {
       return NextResponse.json(
         { success: false, message: "Service not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -39,14 +81,14 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const token = await getToken({ req });
 
   if (!token || token.role !== "VENDOR") {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -60,7 +102,8 @@ export async function PUT(
       data: {
         name: body.name,
         description: body.description,
-        price: body.price,
+        minPrice: body.minPrice,
+        maxPrice: body.maxPrice,
         duration: body.duration,
         minGuests: body.minGuests,
         maxGuests: body.maxGuests,
@@ -78,14 +121,14 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const token = await getToken({ req });
 
   if (!token || token.role !== "VENDOR") {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -98,7 +141,7 @@ export async function DELETE(
 
     return NextResponse.json(
       { success: true, message: "Service deleted successfully" },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
     if (error instanceof Error) {

@@ -26,7 +26,8 @@ const serviceSchema = z
   .object({
     name: z.string().min(1, "Name is required"),
     description: z.string().min(1, "Description is required"),
-    price: z.coerce.number().min(0, "Price must be positive"),
+    minPrice: z.coerce.number().min(0, "Minimum price must be positive"),
+    maxPrice: z.coerce.number().min(0, "Maximum price must be positive"),
     duration: z.coerce.number().min(0.5, "Duration must be at least 0.5 hours"),
     minGuests: z.coerce
       .number()
@@ -43,16 +44,25 @@ const serviceSchema = z
   })
   .refine(
     (data) => {
-      // If both values exist, ensure max >= min
+      // Ensure max price >= min price
+      return data.maxPrice >= data.minPrice;
+    },
+    {
+      message: "Maximum price must be greater than or equal to minimum price",
+      path: ["maxPrice"],
+    }
+  )
+  .refine(
+    (data) => {
+      // If both guest values exist, ensure max >= min
       if (data.minGuests && data.maxGuests) {
         return data.maxGuests >= data.minGuests;
       }
-      // If one or both are absent, validation passes
       return true;
     },
     {
       message: "Maximum guests must be greater than or equal to minimum guests",
-      path: ["maxGuests"], // This specifies which field the error is attached to
+      path: ["maxGuests"],
     }
   );
 
@@ -81,7 +91,8 @@ export function ServiceFormModal({
     defaultValues: {
       name: "",
       description: "",
-      price: 0,
+      minPrice: 0,
+      maxPrice: 0,
       duration: 1,
       minGuests: undefined,
       maxGuests: undefined,
@@ -106,7 +117,8 @@ export function ServiceFormModal({
       form.reset({
         name: service.name || "",
         description: service.description || "",
-        price: service.price || 0,
+        minPrice: service.minPrice || 0,
+        maxPrice: service.maxPrice || 0,
         duration: service.duration || 1,
         minGuests: service.minGuests ?? undefined,
         maxGuests: service.maxGuests ?? undefined,
@@ -118,7 +130,8 @@ export function ServiceFormModal({
       form.reset({
         name: "",
         description: "",
-        price: 0,
+        minPrice: 0,
+        maxPrice: 0,
         duration: 1,
         minGuests: undefined,
         maxGuests: undefined,
@@ -137,8 +150,8 @@ export function ServiceFormModal({
   const [showConfirmation, setShowConfirmation] = useState(false);
 
   const handlePreSubmit = (data: ServiceFormData) => {
-    // Check if the price is unusually high (example threshold: $1000)
-    if (Number(data.price) > 1000) {
+    // Check if the max price is unusually high (example threshold: $1000)
+    if (Number(data.maxPrice) > 1000) {
       setPendingData(data);
       setShowConfirmation(true);
     } else {
@@ -153,7 +166,8 @@ export function ServiceFormModal({
       // Ensure all number values are properly typed
       const formattedData = {
         ...data,
-        price: Number(data.price),
+        minPrice: Number(data.minPrice),
+        maxPrice: Number(data.maxPrice),
         duration: Number(data.duration),
         minGuests: data.minGuests !== undefined ? Number(data.minGuests) : null,
         maxGuests: data.maxGuests !== undefined ? Number(data.maxGuests) : null,
@@ -249,9 +263,9 @@ export function ServiceFormModal({
               <div className="grid grid-cols-2 gap-4">
                 <FormInput
                   control={form.control as unknown as Control<FieldValues>}
-                  name="price"
-                  label="Price (RWF)"
-                  placeholder="Enter price"
+                  name="minPrice"
+                  label="Minimum Price (RWF)"
+                  placeholder="Enter minimum price"
                   type="number"
                   required
                   min={0}
@@ -260,15 +274,26 @@ export function ServiceFormModal({
 
                 <FormInput
                   control={form.control as unknown as Control<FieldValues>}
-                  name="duration"
-                  label="Duration (hours)"
-                  placeholder="Enter duration"
+                  name="maxPrice"
+                  label="Maximum Price (RWF)"
+                  placeholder="Enter maximum price"
                   type="number"
                   required
-                  min={0.5}
-                  step={0.5}
+                  min={0}
+                  step={0.01}
                 />
               </div>
+
+              <FormInput
+                control={form.control as unknown as Control<FieldValues>}
+                name="duration"
+                label="Duration (hours)"
+                placeholder="Enter duration"
+                type="number"
+                required
+                min={0.5}
+                step={0.5}
+              />
 
               <div className="grid grid-cols-2 gap-4">
                 <FormInput
@@ -360,7 +385,7 @@ export function ServiceFormModal({
         onClose={cancelConfirmation}
         onConfirm={confirmSubmit}
         title="Confirm High Price"
-        description={`You've entered a price of $${pendingData?.price}. Are you sure this is correct?`}
+        description={`You've entered a maximum price of $${pendingData?.maxPrice}. Are you sure this is correct?`}
         confirmText="Yes, Continue"
         cancelText="Cancel"
         variant="default"

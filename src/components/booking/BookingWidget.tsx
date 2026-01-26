@@ -10,7 +10,7 @@ export default function BookingWidget({
   services,
 }: {
   vendorId: string;
-  services: { id: string; name: string; price: number }[];
+  services: { id: string; name: string; minPrice: number }[];
 }) {
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [selectedService, setSelectedService] = useState(services[0]?.id);
@@ -44,7 +44,7 @@ export default function BookingWidget({
         >
           {services.map((service) => (
             <option key={service.id} value={service.id}>
-              {service.name} (${service.price})
+              {service.name} (${service.minPrice})
             </option>
           ))}
         </select>
