@@ -81,12 +81,12 @@ const Footer = () => {
           <h4 className="font-semibold mb-4">Support</h4>
           <ul className="space-y-2">
             <li>
-              <a href="#" className="text-black hover:text-white">
+              <a href="/contact" className="text-black hover:text-white">
                 Help Center
               </a>
             </li>
             <li>
-              <a href="#" className="text-black hover:text-white">
+              <a href="/contact" className="text-black hover:text-white">
                 Contact Us
               </a>
             </li>

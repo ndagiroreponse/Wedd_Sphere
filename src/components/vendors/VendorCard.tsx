@@ -109,6 +109,13 @@ export const VendorCard: React.FC<VendorCardProps> = ({
   };
 
   const handleBook = async () => {
+    // If user is not authenticated, redirect to login
+    if (status !== "authenticated") {
+      router.push(`/login?redirect=/book/${vendor.id}`);
+      return;
+    }
+
+    // User is authenticated, proceed with booking
     setLoading({ ...loading, book: true });
     try {
       const eligible = await checkBookingEligibility(vendor.id);
@@ -190,27 +197,23 @@ export const VendorCard: React.FC<VendorCardProps> = ({
         {showActions && (
           <div className="absolute top-2 right-2 flex space-x-2 opacity-0 group-hover:opacity-100 transition-opacity">
             <Button
-              variant={vendor.isSubscribed ? "destructive" : "outline"}
+              variant="ghost"
               size="icon"
-              className={`rounded-full w-8 h-8 ${
-                vendor.isSubscribed ? "bg-[#EED7C4]" : "bg-white"
-              } `}
+              className="rounded-full w-8 h-8 bg-white/90 shadow-sm"
               onClick={() => setIsFavoriteModalOpen(true)}
               disabled={loading.favorite}
             >
               <Heart
-                className={`h-4 w-4 ${
-                  vendor.isSubscribed ? "fill-yellow-500" : ""
-                }`}
+                className={`h-4 w-4 ${vendor.isSubscribed ? "text-purple-700" : "text-gray-500"}`}
               />
             </Button>
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon"
-              className="rounded-full w-8 h-8"
+              className="rounded-full w-8 h-8 bg-white/90 shadow-sm"
               onClick={() => setIsReferModalOpen(true)}
             >
-              <Share2 className="h-4 w-4" />
+              <Share2 className="h-4 w-4 text-gray-500" />
             </Button>
           </div>
         )}
@@ -222,7 +225,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
             <h3 className="text-md font-semibold text-gray-900 dark:text-white line-clamp-1">
               {vendor.businessName}
             </h3>
-            <h3 className="text-sm text-gray-900 dark:text-white line-clamp-1 rounded-md bg-pink-200 px-0.5">
+            <h3 className="text-sm text-gray-700 dark:text-gray-200 line-clamp-1">
               {vendor.name}
             </h3>
           </div>
@@ -237,10 +240,12 @@ export const VendorCard: React.FC<VendorCardProps> = ({
         </div>
 
         <div className="grid my-0.5">
-          <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-            {vendor.category}
-          </p>
-          <p className="mt-2 text-sm text-[#EED7C4] dark:text-gray-300 line-clamp-2">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[#EED7C4] text-purple-900">
+              {vendor.category ? vendor.category.replace("_", " ") : ""}
+            </span>
+          </div>
+          <p className="mt-2 text-sm text-gray-600 dark:text-gray-300 line-clamp-2">
             {vendor.description}
           </p>
         </div>
@@ -262,16 +267,16 @@ export const VendorCard: React.FC<VendorCardProps> = ({
             </h4>
             {/* Price Badge */}
             <motion.div
-              initial={{ opacity: 0, scale: 0.8 }}
+              initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               className="grid grid-cols-2 md:grid-cols-1 gap-2 m-2"
             >
-              <div className="bg-gradient-to-r from-[#EED7C4] to-purple-600 text-white px-3 py-1 rounded-full text-sm font-semibold">
-                <span className="text-red-900">From</span> RWF{" "}
-                {formatLongNumber(sortedServices[0].minPrice)}{" "}
+              <div className="bg-[#EED7C4] text-purple-900 px-3 py-1 rounded-full text-sm font-semibold">
+                <span className="font-medium">From</span> RWF{" "}
+                {formatLongNumber(sortedServices[0].minPrice)}
               </div>
-              <div className="bg-gradient-to-r from-purple-600 to-[#EED7C4]  text-white px-3 py-1 rounded-full text-sm font-semibold">
-                <span className="text-red-900">To</span> RWF{" "}
+              <div className="bg-white/90 border border-gray-200 text-gray-800 px-3 py-1 rounded-full text-sm font-semibold">
+                <span className="font-medium">To</span> RWF{" "}
                 {formatLongNumber(sortedServices[0].maxPrice)}
               </div>
             </motion.div>
@@ -288,28 +293,42 @@ export const VendorCard: React.FC<VendorCardProps> = ({
         <div className="mt-4 flex justify-between items-center">
           <div className="grid w-full space-x-1 gap-1">
             <div>
-              {status === "authenticated" && showActions && (
-                <div className="flex justify-between items-center gap-2">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setIsRatingModalOpen(true)}
-                    className="bg-gray-100 dark:bg-gray-700 p-1"
-                  >
-                    <Star className="h-4 w-4 fill-yellow-500" />
-                    <StarHalf className="h-4 w-4 fill-yellow-500" />
-                    Rate
-                  </Button>
-                  <Button
-                    size="sm"
-                    onClick={() => handleBook()}
-                    loading={loading.book}
-                    className="bg-amber-500 p-1"
-                  >
-                    <Calendar className="h-4 w-4" />
-                    Book
-                  </Button>
-                </div>
+              {showActions && (
+                <>
+                  {status === "authenticated" ? (
+                    <div className="flex justify-between items-center gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => setIsRatingModalOpen(true)}
+                        className="p-1"
+                      >
+                        <Star className="h-4 w-4 text-yellow-500" />
+                        <StarHalf className="h-4 w-4 text-yellow-500" />
+                        Rate
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => handleBook()}
+                        loading={loading.book}
+                        className="bg-[#EED7C4] text-purple-900 p-1"
+                      >
+                        <Calendar className="h-4 w-4" />
+                        Book
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      size="sm"
+                      onClick={() => handleBook()}
+                      loading={loading.book}
+                      className="w-full bg-[#EED7C4] text-purple-900 p-1"
+                    >
+                      <Calendar className="h-4 w-4" />
+                      Book Now
+                    </Button>
+                  )}
+                </>
               )}
             </div>
           </div>

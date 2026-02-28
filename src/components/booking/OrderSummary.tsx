@@ -7,7 +7,6 @@ import {
   CheckCircle,
   Calendar,
   Clock,
-  CreditCard,
   Phone,
   MapPin,
   Mail,
@@ -62,21 +61,21 @@ export function OrderSummary({
     switch (platform) {
       case "whatsapp":
         window.open(
-          `https://wa.me/?text=${encodeURIComponent(message + " " + url)}`
+          `https://wa.me/?text=${encodeURIComponent(message + " " + url)}`,
         );
         break;
       case "twitter":
         window.open(
           `https://twitter.com/intent/tweet?text=${encodeURIComponent(
-            message
-          )}&url=${encodeURIComponent(url)}`
+            message,
+          )}&url=${encodeURIComponent(url)}`,
         );
         break;
       case "facebook":
         window.open(
           `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(
-            url
-          )}`
+            url,
+          )}`,
         );
         break;
     }
@@ -181,7 +180,7 @@ export function OrderSummary({
           initial="initial"
           animate="animate"
         >
-          <div className="inline-flex items-center justify-center w-32 h-32 rounded-full bg-gradient-to-r from-green-400 via-emerald-500 to-teal-500 text-white shadow-2xl">
+          <div className="inline-flex items-center justify-center w-32 h-32 rounded-full bg-[#EED7C4] text-purple-900 shadow-2xl">
             <CheckCircle className="w-16 h-16" />
           </div>
 
@@ -210,13 +209,13 @@ export function OrderSummary({
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8 }}
         >
-          <h1 className="text-5xl font-bold bg-gradient-to-r from-green-600 via-emerald-600 to-teal-600 bg-clip-text text-transparent">
+          <h1 className="text-5xl font-bold text-gray-800">
             🎊 Booking Confirmed!
           </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Amazing! Your booking has been successfully confirmed. Get ready for
             an incredible experience with{" "}
-            <span className="font-semibold text-pink-600">
+            <span className="font-semibold text-gray-800">
               {vendor.businessName || vendor.name}
             </span>
           </p>
@@ -224,17 +223,17 @@ export function OrderSummary({
 
         {/* Booking ID */}
         <motion.div
-          className="inline-flex items-center bg-gradient-to-r from-green-100 to-emerald-100 border border-green-200 rounded-full px-6 py-3 space-x-3"
+          className="inline-flex items-center bg-[#EED7C4] bg-opacity-10 border border-[#EED7C4] rounded-full px-6 py-3 space-x-3"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
         >
-          <Receipt className="w-5 h-5 text-green-600" />
-          <span className="font-mono text-green-800 font-semibold">
+          <Receipt className="w-5 h-5 text-gray-600" />
+          <span className="font-mono text-gray-800 font-semibold">
             ID: {"BOOKING-" + Date.now()}
           </span>
           <button
             onClick={copyBookingId}
-            className="text-green-600 hover:text-green-800 transition-colors"
+            className="text-gray-600 hover:text-gray-800 transition-colors"
           >
             {copied ? (
               <Check className="w-4 h-4" />
@@ -253,8 +252,8 @@ export function OrderSummary({
           variants={itemVariants}
         >
           <div className="flex items-center space-x-3 mb-6">
-            <div className="w-12 h-12 bg-gradient-to-r from-[#EED7C4] to-purple-500 rounded-xl flex items-center justify-center">
-              <Package className="w-6 h-6 text-white" />
+            <div className="w-12 h-12 bg-[#EED7C4] text-purple-900 rounded-xl flex items-center justify-center">
+              <Package className="w-6 h-6" />
             </div>
             <div>
               <h3 className="text-xl font-bold text-gray-800">
@@ -274,7 +273,7 @@ export function OrderSummary({
                 transition={{ delay: index * 0.1 }}
               >
                 <div className="flex items-center space-x-3">
-                  <div className="w-10 h-10 bg-gradient-to-r from-pink-400 to-purple-400 rounded-lg flex items-center justify-center text-white font-bold">
+                  <div className="w-10 h-10 bg-[#EED7C4] text-purple-900 rounded-lg flex items-center justify-center font-bold">
                     {index + 1}
                   </div>
                   <div>
@@ -287,7 +286,7 @@ export function OrderSummary({
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-pink-600">
+                  <p className="font-bold text-gray-800">
                     {service.minPrice.toLocaleString()} RWF
                   </p>
                 </div>
@@ -296,18 +295,18 @@ export function OrderSummary({
 
             {/* Total */}
             <motion.div
-              className="flex items-center justify-between p-4 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-200"
+              className="flex items-center justify-between p-4 bg-white border border-gray-200 rounded-lg"
               initial={{ opacity: 0, scale: 0.95 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.3 }}
             >
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
-                  <Sparkles className="w-5 h-5 text-white" />
+                <div className="w-10 h-10 bg-[#EED7C4] text-purple-900 rounded-lg flex items-center justify-center">
+                  <Sparkles className="w-5 h-5" />
                 </div>
                 <span className="font-bold text-gray-800">Total Amount</span>
               </div>
-              <span className="text-2xl font-bold text-green-600">
+              <span className="text-2xl font-bold text-gray-800">
                 {totalAmount.toLocaleString()} RWF
               </span>
             </motion.div>
@@ -354,37 +353,19 @@ export function OrderSummary({
               <div>
                 <p className="font-semibold text-gray-800">Time</p>
                 <p className="text-purple-600">
-                  {bookingData.timeSlot || "Time not specified"}
+                  {bookingData.startTime && bookingData.endTime
+                    ? `${bookingData.startTime} - ${bookingData.endTime}`
+                    : "Time not specified"}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center space-x-4 p-4 bg-green-50 rounded-xl">
-              <MapPin className="w-6 h-6 text-green-600" />
+            <div className="flex items-center space-x-4 p-4 bg-white border border-gray-200 rounded-lg">
+              <MapPin className="w-6 h-6 text-gray-600" />
               <div>
-                <p className="font-semibold text-gray-800">Location</p>
-                <p className="text-green-600">
+                <p className="text-sm text-gray-600 mb-1">Location</p>
+                <p className="font-semibold text-gray-800">
                   {vendor.address || vendor.businessName || vendor.name}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-4 p-4 bg-orange-50 rounded-xl">
-              <CreditCard className="w-6 h-6 text-orange-600" />
-              <div>
-                <p className="font-semibold text-gray-800">Payment Method</p>
-                <p className="text-orange-600">
-                  {bookingData.paymentMethod || "MOMO"}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-4 p-4 bg-pink-50 rounded-xl">
-              <Phone className="w-6 h-6 text-pink-600" />
-              <div>
-                <p className="font-semibold text-gray-800">Contact Number</p>
-                <p className="text-pink-600">
-                  {bookingData.phoneNumber || "Not provided"}
                 </p>
               </div>
             </div>

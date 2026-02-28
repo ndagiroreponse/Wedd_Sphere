@@ -10,13 +10,44 @@ import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
 const VendorDirectoryComponent = () => {
   const [vendors, setVendors] = useState<Vendor[]>([]);
   const [loading, setLoading] = useState(true);
+  const [maxPriceAvailable, setMaxPriceAvailable] = useState(1000000);
   const [filters, setFilters] = useState({
     category: "",
     location: "",
+    service: "", // New service filter
     minPrice: 0,
-    maxPrice: 1500000000,
+    maxPrice: 1000000,
     rating: 0,
   });
+
+  // Fetch maximum price available from services
+  useEffect(() => {
+    const fetchMaxPrice = async () => {
+      try {
+        const query = new URLSearchParams();
+        if (filters.category) query.append("category", filters.category);
+        if (filters.service) query.append("service", filters.service);
+
+        const response = await fetch(
+          `/api/vendors/price-stats?${query.toString()}`,
+        );
+        if (response.ok) {
+          const data = await response.json();
+          setMaxPriceAvailable(data.maxPrice || 1000000);
+          // Update maxPrice filter if it was higher than the new max
+          setFilters((prev) => ({
+            ...prev,
+            maxPrice: Math.min(prev.maxPrice, data.maxPrice || 1000000),
+          }));
+        }
+      } catch (error) {
+        console.error("Error fetching max price:", error);
+        setMaxPriceAvailable(1000000);
+      }
+    };
+
+    fetchMaxPrice();
+  }, [filters.category, filters.service]);
 
   useEffect(() => {
     const fetchVendors = async () => {
@@ -25,6 +56,7 @@ const VendorDirectoryComponent = () => {
         const query = new URLSearchParams();
         if (filters.category) query.append("category", filters.category);
         if (filters.location) query.append("location", filters.location);
+        if (filters.service) query.append("service", filters.service); // Add service filter to query
         query.append("minPrice", filters.minPrice.toString());
         query.append("maxPrice", filters.maxPrice.toString());
         query.append("minRating", filters.rating.toString());
@@ -44,7 +76,7 @@ const VendorDirectoryComponent = () => {
   }, [filters]);
 
   return (
-    <div className="container mx-auto px-4 py-8">
+    <div className="container mx-auto mt-16 px-4 py-8">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -59,9 +91,13 @@ const VendorDirectoryComponent = () => {
 
       <div className="flex flex-col lg:flex-row gap-8">
         {/* Filters sidebar with independent scrolling */}
-        <div className="lg:w-80 lg:flex-shrink-0">
+        <div className="lg:w-70 lg:flex-shrink-0">
           <div className="lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)] lg:overflow-y-auto">
-            <VendorDirectoryFilters filters={filters} setFilters={setFilters} />
+            <VendorDirectoryFilters
+              filters={filters}
+              setFilters={setFilters}
+              maxPriceAvailable={maxPriceAvailable}
+            />
           </div>
         </div>
 
