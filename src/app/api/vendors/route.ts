@@ -6,19 +6,62 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
 
   try {
-    const category = searchParams.get("category") as Category | null;
+    const categoryParam = searchParams.get("category");
     const location = searchParams.get("location");
     const minPrice = Number(searchParams.get("minPrice")) || 0;
     const maxPrice = Number(searchParams.get("maxPrice")) || 5000;
     const minRating = Number(searchParams.get("minRating")) || 0;
+    const service = searchParams.get("service");
 
+    // Build where clause conditions
+    const whereConditions: any = {
+      role: "VENDOR",
+    };
+
+    // Add category filter if provided
+    if (categoryParam) {
+      whereConditions.categories = { has: categoryParam as Category };
+    }
+
+    // Add location filter if provided
+    if (location) {
+      whereConditions.location = { city: location };
+    }
+
+    // Add rating filter if provided
+    if (minRating > 0) {
+      whereConditions.rating = { gte: minRating };
+    }
+
+    // If service filter is applied, get vendor IDs that have this service
+    let vendorIdsWithService: string[] | undefined;
+    if (service) {
+      const servicesFound = await prisma.service.findMany({
+        where: {
+          name: {
+            contains: service,
+            mode: "insensitive",
+          },
+        },
+        select: {
+          vendorId: true,
+        },
+        distinct: ["vendorId"],
+      });
+      vendorIdsWithService = servicesFound.map((s) => s.vendorId);
+
+      // If no vendors have the service, return empty array
+      if (vendorIdsWithService.length === 0) {
+        return NextResponse.json([]);
+      }
+
+      // Add service vendor filter
+      whereConditions.id = { in: vendorIdsWithService };
+    }
+
+    // Fetch vendors with all filters applied
     const vendors = await prisma.user.findMany({
-      where: {
-        role: "VENDOR",
-        ...(category && { categories: { has: category } }),
-        ...(location && { location: { city: location } }),
-        ...(minRating > 0 && { rating: { gte: minRating } }),
-      },
+      where: whereConditions,
       include: {
         services: {
           where: {

@@ -9,7 +9,6 @@ import { Form } from "@/components/ui/form";
 import { motion, AnimatePresence } from "framer-motion";
 import { CalendarPicker } from "./CalendarPicker";
 import { ServiceSelector } from "./ServiceSelector";
-import { PaymentMethods } from "./PaymentMethods";
 import { BookingSummary } from "./BookingSummary";
 import { OrderSummary } from "./OrderSummary";
 import { Vendor } from "@/types/vendor";
@@ -19,13 +18,13 @@ import { useToast } from "../toast-provider";
 
 export interface bookingDataType {
   vendorId: string;
-  serviceIds: string[];
+  customerId?: string;
   date: string;
-  timeSlot: string;
-  paymentMethod: string;
-  phoneNumber: string;
+  startTime: string;
+  endTime: string;
+  guests?: number;
   amount: number;
-  services: { id: string; name: string; price: number }[];
+  notes: string;
 }
 const bookingSchema = z.object({
   serviceIds: z.array(z.string()).min(1, "At least one service is required"),
@@ -37,20 +36,6 @@ const bookingSchema = z.object({
     return selectedDate >= today;
   }, "Please select a future date"),
   timeSlot: z.string().min(1, "Time slot is required"),
-  paymentMethod: z.enum(["MOMO", "AIRTEL_MONEY"]),
-  phoneNumber: z
-    .string()
-    .min(1, "Phone number is required")
-    .refine(
-      (phone) => {
-        const cleanPhone = phone.replace(/\D/g, "");
-        const validPrefixes = ["078", "079", "072", "073"];
-        return validPrefixes.some((prefix) => cleanPhone.startsWith(prefix));
-      },
-      {
-        message: "Please enter a valid Rwanda mobile number",
-      }
-    ),
 });
 
 type BookingFormValues = z.infer<typeof bookingSchema>;
@@ -64,18 +49,16 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
   const [selectedDate, setSelectedDate] = useState<Date | null>(null);
   const [selectedTimeSlot, setSelectedTimeSlot] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [bookingSuccess, setBookingSuccess] = useState(null);
+  const [bookingSuccess, setBookingSuccess] = useState(false);
   const [bookingSuccessData, setBookingSuccessData] = useState<bookingDataType>(
     {
       vendorId: "",
-      serviceIds: [],
       date: "",
-      timeSlot: "",
-      paymentMethod: "",
-      phoneNumber: "",
+      startTime: "",
+      endTime: "",
       amount: 0,
-      services: [],
-    }
+      notes: "",
+    },
   );
 
   const toast = useToast();
@@ -86,133 +69,92 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
       serviceIds: [],
       date: new Date(),
       timeSlot: "",
-      paymentMethod: "MOMO",
-      phoneNumber: "",
     },
   });
 
   const totalAmount = selectedServices.reduce(
     (total, service) => total + service.minPrice,
-    0
+    0,
   );
 
   const handleFormSubmit = async (data: BookingFormValues) => {
     setIsSubmitting(true);
-
-    // Final validation before submission
-    const phoneNumber = form.getValues("phoneNumber");
-
-    if (!phoneNumber) {
-      form.setError("phoneNumber", {
-        message: "Phone number is required",
-      });
-      setStepErrors((prev) => ({
-        ...prev,
-        3: "Please enter your phone number to complete payment",
-      }));
-      setStep(3);
-      setIsSubmitting(false);
-      return;
-    }
-
-    // Validate phone number format
-    const cleanPhone = phoneNumber.replace(/\D/g, "");
-    const validPrefixes = ["078", "079", "072", "073"];
-    const isValidPhone = validPrefixes.some(
-      (prefix) =>
-        cleanPhone.startsWith(prefix) || cleanPhone.startsWith(`250${prefix}`)
-    );
-
-    if (!isValidPhone) {
-      form.setError("phoneNumber", {
-        message: "Please enter a valid Rwanda mobile number",
-      });
-      setStepErrors((prev) => ({
-        ...prev,
-        3: "Please enter a valid Rwanda mobile number",
-      }));
-      setStep(3);
-      setIsSubmitting(false);
-      return;
-    }
-
     try {
-      // Prepare booking data
-      const bookingData = {
+      // Use first service ID (booking API accepts single serviceId)
+      const serviceId = selectedServices[0]?.id;
+
+      console.log("Selected serviceId:", serviceId);
+
+      if (!serviceId) {
+        throw new Error("At least one service must be selected");
+      }
+
+      // Prepare booking payload for bookings API
+      const bookingData: bookingDataType = {
         vendorId: vendor.id,
-        serviceIds: data.serviceIds,
+        customerId: undefined,
         date: data.date.toISOString(),
-        timeSlot: data.timeSlot,
-        paymentMethod: data.paymentMethod,
-        phoneNumber: data.phoneNumber,
+        startTime: data.timeSlot,
+        endTime: data.timeSlot,
+        guests: undefined,
         amount: totalAmount,
-        services: selectedServices.map((s) => ({
-          id: s.id,
-          name: s.name,
-          price: s.minPrice,
-        })),
+        notes: "",
       };
 
-      // Validate all steps before submission
+      console.log("Selected bookingData:", bookingData);
+
+      // Validate steps 1 & 2
       const isStep1Valid = validateStep(1);
       const isStep2Valid = validateStep(2);
-      const isStep3Valid = validateStep(3);
-
-      if (!isStep1Valid || !isStep2Valid || !isStep3Valid) {
-        // Find the first invalid step and go to it
+      if (!isStep1Valid || !isStep2Valid) {
         if (!isStep1Valid) setStep(1);
         else if (!isStep2Valid) setStep(2);
-        else if (!isStep3Valid) setStep(3);
         setIsSubmitting(false);
         return;
       }
 
-      // Call the payments API
-      const response = await fetch("/api/payments", {
+      // POST booking with correct schema
+      const response = await fetch("/api/bookings", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify(bookingData),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          vendorId: vendor.id,
+          serviceId: serviceId,
+          date: data.date,
+          startTime: data.timeSlot,
+          endTime: data.timeSlot,
+          amount: totalAmount,
+        }),
       });
+
+      console.log("Received response:", response);
 
       const result = await response.json();
 
+      console.log("Received result:", result);
+
       if (!response.ok) {
-        toast.toast({
-          message: result.error || "Payment processing failed",
-          type: "error",
-        });
-        throw new Error(result.error || "Payment processing failed");
+        throw new Error(result.message || "Booking failed");
       }
 
+      setBookingSuccess(true);
       setBookingSuccessData(bookingData);
-
-      // Success! Show confirmation
-      setBookingSuccess(result);
       toast.toast({
-        message: result.message || "Booking submitted successfully",
+        message: "Booking submitted successfully",
         type: "success",
       });
-      setStep(5);
+      setStep(4);
     } catch (error) {
       console.error("Booking submission failed:", error);
       if (error instanceof Error) {
-        toast.toast({
-          message: error.message,
-          type: "error",
-        });
+        toast.toast({ message: error.message, type: "error" });
       }
-      // Set error on current step
-      const errorMessage =
-        error instanceof Error ? error.message : "An unexpected error occurred";
-      setStepErrors({ [step]: errorMessage });
-
-      // If it's a phone number error, go back to payment step
-      if (errorMessage.includes("mobile number")) {
-        setStep(3);
-        form.setError("phoneNumber", { message: errorMessage });
-      }
+      setStepErrors({
+        [step]:
+          error instanceof Error
+            ? error.message
+            : "An unexpected error occurred",
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -222,7 +164,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
     setSelectedServices(services);
     form.setValue(
       "serviceIds",
-      services.map((s) => s.id)
+      services.map((s) => s.id),
     );
     // Clear service error when services are selected
     if (services.length > 0) {
@@ -292,41 +234,8 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
         break;
 
       case 3:
-        const phoneNumber = form.getValues("phoneNumber");
-        const paymentMethod = form.getValues("paymentMethod");
-
-        if (!phoneNumber) {
-          errors[3] = "Please enter your phone number to complete payment";
-          form.setError("phoneNumber", {
-            message: "Phone number is required",
-          });
-          isValid = false;
-        } else if (!paymentMethod) {
-          errors[3] = "Please select a payment method";
-          form.setError("paymentMethod", {
-            message: "Payment method is required",
-          });
-          isValid = false;
-        } else {
-          // Validate phone number format
-          const cleanPhone = phoneNumber.replace(/\D/g, "");
-          const validPrefixes = ["078", "079", "072", "073"];
-          const isValidPhone = validPrefixes.some(
-            (prefix) =>
-              cleanPhone.startsWith(prefix) ||
-              cleanPhone.startsWith(`250${prefix}`)
-          );
-
-          if (!isValidPhone) {
-            errors[3] = "Please enter a valid Rwanda mobile number";
-            form.setError("phoneNumber", {
-              message: "Please enter a valid Rwanda mobile number",
-            });
-            isValid = false;
-          } else {
-            errors[3] = "";
-          }
-        }
+        // no validation for summary step
+        errors[3] = "";
         break;
     }
 
@@ -345,13 +254,8 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
           !stepErrors[2]
         );
       case 3:
-        return (
-          !!form.getValues("paymentMethod") &&
-          !!form.getValues("phoneNumber") &&
-          !stepErrors[3]
-        );
-      case 4:
-        return true; // Can always proceed from summary
+        // summary step, always allow
+        return true;
       default:
         return true;
     }
@@ -374,10 +278,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
       serviceIds: selectedServices.map((s) => s.id),
       date: form.getValues("date"),
       timeSlot: form.getValues("timeSlot"),
-      paymentMethod: form.getValues("paymentMethod"),
-      phoneNumber: form.getValues("phoneNumber"),
     };
-
     handleFormSubmit(formData as BookingFormValues);
   };
 
@@ -413,7 +314,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
           services={selectedServices}
           totalAmount={totalAmount}
           onNewBooking={() => {
-            setBookingSuccess(null);
+            setBookingSuccess(false);
             setStep(1);
             setSelectedServices([]);
             setSelectedDate(null);
@@ -432,16 +333,15 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
         {[
           { number: 1, label: "Services", icon: "🎨" },
           { number: 2, label: "Schedule", icon: "📅" },
-          { number: 3, label: "Payment", icon: "💳" },
-          { number: 4, label: "Summary", icon: "📋" },
-          { number: 5, label: "Complete", icon: "✅" },
+          { number: 3, label: "Summary", icon: "📋" },
+          { number: 4, label: "Complete", icon: "✅" },
         ].map((stepInfo, index) => (
           <div
             key={stepInfo.number}
             className="flex flex-col items-center relative"
           >
             {/* Connection Line */}
-            {index < 4 && (
+            {index < 3 && (
               <div className="absolute left-1/2 top-5 w-full h-0.5 bg-gray-200 z-0">
                 <motion.div
                   className="h-full bg-gradient-to-r from-[#EED7C4] to-purple-500"
@@ -552,17 +452,12 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
               />
             )}
             {step === 3 && (
-              <PaymentMethods totalAmount={totalAmount} currency="RWF" />
-            )}
-            {step === 4 && (
               <BookingSummary
                 vendor={vendor}
                 services={selectedServices}
                 totalPrice={totalAmount}
                 date={form.getValues("date")}
                 timeSlot={selectedTimeSlot}
-                phoneNumber={form.getValues("phoneNumber")}
-                paymentMethod={form.getValues("paymentMethod")}
               />
             )}
           </motion.div>
@@ -580,7 +475,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
                   <Button
                     type="button"
                     variant="outline"
-                    className="px-8 py-3 border-2 border-gray-300 hover:border-[#EED7C4] hover:text-[#EED7C4] transition-all duration-300"
+                    className="px-8 py-3 border-2 border-gray-300 hover:border-[#EED7C4] hover:text-[#EED7C4] hover:bg-white/50 transition-all duration-300"
                     onClick={handleBackStep}
                   >
                     ← Back
@@ -591,8 +486,8 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
 
             {/* Step Info */}
             <div className="text-center">
-              <p className="text-sm text-gray-500">Step {step} of 5</p>
-              {step >= 3 && totalAmount > 0 && (
+              <p className="text-sm text-gray-500">Step {step} of 4</p>
+              {step >= 2 && totalAmount > 0 && (
                 <p className="text-lg font-semibold text-[#EED7C4]">
                   Total: {totalAmount.toLocaleString()} RWF
                 </p>
@@ -601,7 +496,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
 
             {/* Next/Confirm Button */}
             <div className="flex items-center space-x-4">
-              {step < 4 ? (
+              {step < 3 ? (
                 <motion.div
                   initial={{ opacity: 0, x: 20 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -611,7 +506,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
                   <Button
                     type="button"
                     disabled={!canProceedToNextStep()}
-                    className="px-8 py-3 bg-gradient-to-r from-[#EED7C4] to-purple-500 hover:from-[#EED7C4] hover:to-purple-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="px-8 py-3 bg-[#EED7C4] text-purple-900 hover:bg-[#E5C5B0] shadow-lg transition-all duration-300 disabled:opacity-50 disabled:cursor-not-allowed"
                     onClick={handleNextStep}
                   >
                     <span className="flex items-center">
@@ -630,7 +525,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
                   <Button
                     type="button"
                     onClick={handleConfirmBooking}
-                    className="px-8 py-3 bg-gradient-to-r from-green-500 to-emerald-500 hover:from-green-600 hover:to-emerald-600 text-white shadow-lg hover:shadow-xl transition-all duration-300 relative overflow-hidden"
+                    className="px-8 py-3 bg-[#EED7C4] text-purple-900 hover:bg-[#E5C5B0] shadow-lg transition-all duration-300 relative overflow-hidden"
                     disabled={isSubmitting}
                   >
                     <motion.div
@@ -648,7 +543,7 @@ export function BookingStepper({ vendor }: { vendor: Vendor }) {
                       {isSubmitting ? (
                         <>
                           <motion.div
-                            className="w-4 h-4 border-2 border-white border-t-transparent rounded-full mr-2"
+                            className="w-4 h-4 border-2 border-purple-900 border-t-transparent rounded-full mr-2"
                             animate={{ rotate: 360 }}
                             transition={{
                               duration: 1,

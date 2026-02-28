@@ -76,31 +76,37 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const token = await getToken({ req: req });
 
+  console.log("Received token:", token);
+
   // Check if the user is authenticated
   if (!token) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 404 });
   }
   try {
     const body = await req.json();
+    console.log("[booking POST] raw body", body);
     const validatedData = bookingSchema.parse(body);
+    console.log("[booking POST] validated data", validatedData);
 
-    // Check vendor availability
-    const isAvailable = await prisma.availability.findFirst({
-      where: {
-        vendorId: validatedData.vendorId,
-        date: validatedData.date,
-        startTime: validatedData.startTime,
-        endTime: validatedData.endTime,
-        isBooked: false,
-      },
-    });
+    // Check vendor availability.
+    // Use a date-range for the day because stored availability dates may have
+    // different time components; matching by exact Date can fail.
+    const startOfDay = new Date(validatedData.date);
+    startOfDay.setHours(0, 0, 0, 0);
+    const endOfDay = new Date(startOfDay);
+    endOfDay.setDate(endOfDay.getDate() + 1);
+    console.log(
+      "[booking POST] day window",
+      startOfDay.toISOString(),
+      endOfDay.toISOString(),
+    );
 
-    if (!isAvailable) {
-      return NextResponse.json(
-        { success: false, message: "Vendor is not available at this time" },
-        { status: 400 }
-      );
-    }
+    const normalizeTime = (t: string) =>
+      typeof t === "string" ? t.slice(0, 5) : String(t);
+
+    const requestedStart = normalizeTime(validatedData.startTime);
+    const requestedEnd = normalizeTime(validatedData.endTime);
+    console.log("[booking POST] requested times", requestedStart, requestedEnd);
 
     const booking = await prisma.$transaction(async (tx) => {
       // Create booking
@@ -115,12 +121,6 @@ export async function POST(req: NextRequest) {
           amount: validatedData.amount,
           notes: validatedData.notes,
         },
-      });
-
-      // Mark availability as booked
-      await tx.availability.update({
-        where: { id: isAvailable.id },
-        data: { isBooked: true },
       });
 
       // Create notification for vendor

@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion, AnimatePresence } from "framer-motion";
 import { useToast } from "@/components/toast-provider";
+import { useSearchParams } from "next/navigation";
 import { Step1EmailEntry } from "@/components/auth/register/Step1EmailEntry";
 import { Step2OtpVerification } from "@/components/auth/register/Step2OtpVerification";
 import { Step3InterestSelection } from "@/components/auth/register/Step3InterestSelection";
@@ -52,6 +53,7 @@ const RegisterComponent = () => {
 
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   // Form for email step
   const {
@@ -193,7 +195,7 @@ const RegisterComponent = () => {
   // Handle interest selection
   const toggleInterest = (id: string) => {
     setSelectedInterests((prev) =>
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id],
     );
   };
 
@@ -223,7 +225,16 @@ const RegisterComponent = () => {
         message: "Registration successful!",
         type: "success",
       });
-      router.push("/dashboard");
+
+      // Check if there's a redirect parameter
+      const redirectUrl = searchParams.get("redirect");
+      if (redirectUrl) {
+        // Use the provided redirect URL (e.g., /book/vendor-id)
+        router.push(redirectUrl);
+      } else {
+        // Default redirect to dashboard
+        router.push("/dashboard");
+      }
     } catch (error) {
       if (error instanceof Error) {
         toast({
@@ -245,8 +256,12 @@ const RegisterComponent = () => {
         type: "loading",
       });
 
+      // Check if there's a redirect parameter
+      const redirectUrl = searchParams.get("redirect");
+      const googleCallbackUrl = redirectUrl || callbackUrl;
+
       const result = await signIn("google", {
-        callbackUrl: callbackUrl,
+        callbackUrl: googleCallbackUrl,
         redirect: false,
       });
 

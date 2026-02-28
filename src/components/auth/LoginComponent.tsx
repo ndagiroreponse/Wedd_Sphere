@@ -13,6 +13,7 @@ import { useState } from "react";
 import { useToast } from "@/components/toast-provider";
 import { FcGoogle } from "react-icons/fc";
 import { Input } from "../ui/input";
+import { useSearchParams } from "next/navigation";
 
 const schema = z.object({
   email: z.string().email("Invalid email address"),
@@ -25,6 +26,7 @@ const LoginComponent = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [isGoogleSign, setIsGoogleSign] = useState(false);
+  const searchParams = useSearchParams();
 
   const {
     register,
@@ -44,6 +46,15 @@ const LoginComponent = () => {
       // Add a small delay to ensure session is fully updated
       await new Promise((resolve) => setTimeout(resolve, 300));
 
+      // Check if there's a redirect parameter
+      const redirectUrl = searchParams.get("redirect");
+      if (redirectUrl) {
+        // Use the provided redirect URL (e.g., /book/vendor-id)
+        window.location.href = redirectUrl;
+        return;
+      }
+
+      // Default role-based redirect
       const role = updatedSession.user.role;
       let redirectPath = "/dashboard";
 
@@ -220,7 +231,10 @@ const LoginComponent = () => {
 
           <div className="text-center text-sm text-gray-600 mt-4">
             Don&apos;t have an account?{" "}
-            <Link href="/register" className="text-purple-600 hover:underline">
+            <Link
+              href={`/register${searchParams.get("redirect") ? `?redirect=${searchParams.get("redirect")}` : ""}`}
+              className="text-purple-600 hover:underline"
+            >
               Sign up
             </Link>
           </div>

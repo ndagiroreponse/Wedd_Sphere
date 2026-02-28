@@ -78,8 +78,8 @@ export function ServiceSelector({
     <div className="space-y-6">
       {/* Check if vendor has services */}
       {vendor.services?.length === 0 ? (
-        <motion.div className="text-center text-gray-500">
-          <motion.p className="text-2xl font-bold bg-gradient-to-r from-[#EED7C4] to-purple-600 bg-clip-text text-transparent">
+        <motion.div className="text-center text-gray-600">
+          <motion.p className="text-2xl font-bold text-gray-800">
             This vendor has no services available.
           </motion.p>
         </motion.div>
@@ -88,7 +88,7 @@ export function ServiceSelector({
           <motion.h3
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="text-2xl font-bold bg-gradient-to-r from-[#EED7C4] to-purple-600 bg-clip-text text-transparent"
+            className="text-2xl font-bold text-gray-800"
           >
             Choose up to {maxServices} services for your event
           </motion.h3>
@@ -127,10 +127,10 @@ export function ServiceSelector({
                 backdrop-blur-sm overflow-hidden group
                 ${
                   selected
-                    ? "border-[#EED7C4] bg-gradient-to-br from-pink-50 to-purple-50 shadow-lg"
+                    ? "border-[#EED7C4] bg-[#EED7C4] bg-opacity-5 shadow-lg"
                     : disabled
                       ? "border-gray-200 bg-gray-50 opacity-50 cursor-not-allowed"
-                      : "border-gray-200 bg-white hover:border-pink-300 hover:bg-gradient-to-br hover:from-pink-25 hover:to-purple-25"
+                      : "border-gray-200 bg-white hover:border-[#EED7C4] hover:bg-white"
                 }
               `}
             >
@@ -167,7 +167,7 @@ export function ServiceSelector({
                     className="flex items-center space-x-2"
                   >
                     <div className="w-2 h-2 bg-[#EED7C4] rounded-full"></div>
-                    <span className="text-xs font-medium text-[#EED7C4] uppercase tracking-wide">
+                    <span className="text-xs font-medium text-gray-700 uppercase tracking-wide">
                       Popular
                     </span>
                   </motion.div>
@@ -180,12 +180,12 @@ export function ServiceSelector({
                   transition={{ delay: index * 0.1 + 0.1 }}
                   className="grid grid-cols-2 md:grid-cols-1 gap-2"
                 >
-                  <div className="bg-gradient-to-r from-[#EED7C4] to-purple-600 text-white px-3 py-1 rounded-full text-sm font-semibold">
-                    <span className="text-red-900">From</span> RWF{" "}
+                  <div className="bg-[#EED7C4] text-purple-900 px-3 py-1 rounded-full text-sm font-semibold">
+                    <span className="font-normal">From</span> RWF{" "}
                     {formatLongNumber(service.minPrice)}{" "}
                   </div>
-                  <div className="bg-gradient-to-r from-purple-600 to-[#EED7C4]  text-white px-3 py-1 rounded-full text-sm font-semibold">
-                    <span className="text-red-900">To</span> RWF{" "}
+                  <div className="bg-gray-100 text-gray-800  px-3 py-1 rounded-full text-sm font-semibold">
+                    <span className="font-normal">To</span> RWF{" "}
                     {formatLongNumber(service.maxPrice)}
                   </div>
                 </motion.div>
