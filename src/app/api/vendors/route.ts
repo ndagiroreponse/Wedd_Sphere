@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import prisma from "../../../../prisma/client";
-import { Category } from "@prisma/client";
+import { Category, Role } from "@prisma/client";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
@@ -14,8 +14,14 @@ export async function GET(request: Request) {
     const service = searchParams.get("service");
 
     // Build where clause conditions
-    const whereConditions: any = {
-      role: "VENDOR",
+    const whereConditions: {
+      role: Role;
+      categories?: { has: Category };
+      location?: { city: string };
+      rating?: { gte: number };
+      id?: { in: string[] };
+    } = {
+      role: Role.VENDOR,
     };
 
     // Add category filter if provided
