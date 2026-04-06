@@ -79,7 +79,7 @@ export function UserManagementTable() {
         (user) =>
           user.name?.toLowerCase().includes(search) ||
           user.email?.toLowerCase().includes(search) ||
-          user.phone?.toLowerCase().includes(search)
+          user.phone?.toLowerCase().includes(search),
       );
     }
 
@@ -87,6 +87,7 @@ export function UserManagementTable() {
   }, [users, searchTerm, roleFilter]);
 
   const handleDelete = async (id: string) => {
+    setLoading(true);
     try {
       const response = await fetch(`/api/admin/users/${id}`, {
         method: "DELETE",
@@ -103,6 +104,7 @@ export function UserManagementTable() {
       });
       fetchUsers();
     } catch (error) {
+      setLoading(false);
       if (error instanceof Error) {
         toast({
           message: error.message,
@@ -208,8 +210,8 @@ export function UserManagementTable() {
             row.original.role === "ADMIN"
               ? "default"
               : row.original.role === "VENDOR"
-              ? "outline"
-              : "secondary"
+                ? "outline"
+                : "secondary"
           }
           className="text-xs py-1"
         >
@@ -357,12 +359,11 @@ export function UserManagementTable() {
       </div>
 
       {/* Data table */}
-      <DataTable
-        columns={columns}
-        data={filteredUsers}
-        loading={loading}
-        pagination
-      />
+      <div
+        className={`transition-all duration-300 ${loading ? "blur-sm opacity-60 pointer-events-none" : ""}`}
+      >
+        <DataTable columns={columns} data={filteredUsers} pagination />
+      </div>
 
       {/* User form modal */}
       <UserFormModal

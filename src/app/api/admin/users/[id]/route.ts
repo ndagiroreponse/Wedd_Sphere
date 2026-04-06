@@ -6,7 +6,7 @@ import { Prisma, Role } from "@prisma/client";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const id = (await params).id;
   const token = await getToken({ req });
@@ -14,7 +14,7 @@ export async function GET(
   if (!token || token.role !== "ADMIN") {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -26,7 +26,7 @@ export async function GET(
     if (!user) {
       return NextResponse.json(
         { success: false, message: "User not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -40,14 +40,14 @@ export async function GET(
 
 export async function PUT(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const token = await getToken({ req });
 
   if (!token || token.role !== "ADMIN") {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -63,7 +63,7 @@ export async function PUT(
       phone: (formData.get("phone") as string) || null,
       image: (formData.get("image") as string) || null,
       interests: JSON.parse(
-        (formData.get("interests") as string) || "[]"
+        (formData.get("interests") as string) || "[]",
       ) as string[],
       emailVerified: formData.get("emailVerified")
         ? new Date(formData.get("emailVerified") as string)
@@ -77,7 +77,7 @@ export async function PUT(
     if (!body.email || !body.name) {
       return NextResponse.json(
         { error: "Missing required fields" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -97,7 +97,7 @@ export async function PUT(
     if (emailUser && emailUser.id !== id) {
       return NextResponse.json(
         { error: "Email already in use" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
@@ -143,7 +143,7 @@ export async function PUT(
 
 export async function DELETE(
   req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const id = (await params).id;
   const token = await getToken({ req });
@@ -151,7 +151,7 @@ export async function DELETE(
   if (!token || token.role !== "ADMIN") {
     return NextResponse.json(
       { success: false, message: "Unauthorized" },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -163,7 +163,7 @@ export async function DELETE(
     if (!user) {
       return NextResponse.json(
         { success: false, message: "User not found" },
-        { status: 404 }
+        { status: 404 },
       );
     }
 
@@ -171,17 +171,166 @@ export async function DELETE(
     if (user.id === token.id) {
       return NextResponse.json(
         { success: false, message: "Cannot delete your own account" },
-        { status: 400 }
+        { status: 400 },
       );
     }
 
+    // Delete in order of dependencies (reverse of creation order)
+
+    // 1. Delete messages and conversations
+    await prisma.message.deleteMany({
+      where: {
+        OR: [{ senderId: id }, { receiverId: id }],
+      },
+    });
+
+    await prisma.conversation.deleteMany({
+      where: {
+        OR: [{ user1Id: id }, { user2Id: id }],
+      },
+    });
+
+    // 2. Delete bookings and related data
+    const bookings = await prisma.booking.findMany({
+      where: {
+        OR: [{ customerId: id }, { vendorId: id }],
+      },
+      select: { id: true },
+    });
+
+    const bookingIds = bookings.map((b) => b.id);
+
+    if (bookingIds.length > 0) {
+      // Delete BookingService records
+      await prisma.bookingService.deleteMany({
+        where: { bookingId: { in: bookingIds } },
+      });
+
+      // Delete reviews for these bookings
+      await prisma.review.deleteMany({
+        where: { bookingId: { in: bookingIds } },
+      });
+    }
+
+    // 3. Delete reviews (both as vendor and as reviewer/customer)
+    await prisma.review.deleteMany({
+      where: {
+        OR: [
+          { vendorId: id }, // Reviews about this vendor
+          { customerId: id }, // Reviews created by this user
+        ],
+      },
+    });
+
+    // 4. Delete payments and payment services
+    const userPayments = await prisma.payment.findMany({
+      where: {
+        OR: [{ customerId: id }, { vendorId: id }],
+      },
+      select: { id: true },
+    });
+
+    const paymentIds = userPayments.map((p) => p.id);
+
+    if (paymentIds.length > 0) {
+      await prisma.paymentService.deleteMany({
+        where: { paymentId: { in: paymentIds } },
+      });
+
+      await prisma.payment.deleteMany({
+        where: { id: { in: paymentIds } },
+      });
+    }
+
+    // 5. Delete bookings (now safe to delete)
+    if (bookingIds.length > 0) {
+      await prisma.booking.deleteMany({
+        where: { id: { in: bookingIds } },
+      });
+    }
+
+    // 6. Delete vendor/service related data
+    await prisma.service.deleteMany({
+      where: { vendorId: id },
+    });
+
+    await prisma.pricing.deleteMany({
+      where: { vendorId: id },
+    });
+
+    await prisma.availability.deleteMany({
+      where: { vendorId: id },
+    });
+
+    // 7. Delete social links and location
+    await prisma.socialLink.deleteMany({
+      where: { vendorId: id },
+    });
+
+    await prisma.location.deleteMany({
+      where: { vendorId: id },
+    });
+
+    // 8. Delete favorites, checklists, checklist items
+    await prisma.favorite.deleteMany({
+      where: { customerId: id },
+    });
+
+    await prisma.checklistItem.deleteMany({
+      where: { vendorId: id },
+    });
+
+    await prisma.checklist.deleteMany({
+      where: {
+        OR: [{ customerId: id }, { vendorId: id }],
+      },
+    });
+
+    // 9. Delete notifications
+    await prisma.notification.deleteMany({
+      where: { userId: id },
+    });
+
+    // 10. Delete referrals
+    await prisma.referral.deleteMany({
+      where: { vendorId: id },
+    });
+
+    // 11. Delete budgets and weddings
+    await prisma.budget.deleteMany({
+      where: { userId: id },
+    });
+
+    await prisma.wedding.deleteMany({
+      where: { customerId: id },
+    });
+
+    // 12. Delete inspiration favorites and inspirations
+    await prisma.inspirationFavorite.deleteMany({
+      where: { customerId: id },
+    });
+
+    await prisma.inspiration.deleteMany({
+      where: { createdById: id },
+    });
+
+    // 13. Delete auth-related data
+    await prisma.account.deleteMany({
+      where: { userId: id },
+    });
+
+    await prisma.session.deleteMany({
+      where: { userId: id },
+    });
+
+    // 14. Finally delete the user
     await prisma.user.delete({
       where: { id },
     });
 
     return NextResponse.json(
       { success: true, message: "User deleted successfully" },
-      { status: 200 }
+      { status: 200 },
     );
   } catch (error) {
     if (error instanceof Error) {
