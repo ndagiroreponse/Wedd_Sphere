@@ -558,7 +558,7 @@ export function UserFormModal({
                             <Select
                               onValueChange={field.onChange}
                               defaultValue={user?.role || field.value}
-                              value={user?.role || field.value}
+                              value={field.value}
                             >
                               <FormControl>
                                 <SelectTrigger className="h-16 transition-all duration-200 hover:border-primary">
