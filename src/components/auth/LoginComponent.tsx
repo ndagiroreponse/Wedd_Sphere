@@ -74,7 +74,7 @@ const LoginComponent = () => {
       }
 
       // Force a hard refresh to ensure all session data is loaded
-      window.location.href = redirectPath;
+      window.location.href = redirectUrl ? redirectUrl : redirectPath;
     } catch (error) {
       console.error("Error during post-login processing:", error);
       toast({

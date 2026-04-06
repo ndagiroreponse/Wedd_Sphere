@@ -17,9 +17,6 @@ import {
   Sparkles,
   Home,
   Calendar as CalendarIcon,
-  Receipt,
-  Copy,
-  Check,
   Heart,
   MessageCircle,
 } from "lucide-react";
@@ -43,14 +40,7 @@ export function OrderSummary({
   totalAmount,
   onNewBooking,
 }: OrderSummaryProps) {
-  const [copied, setCopied] = useState(false);
   const [showShareMenu, setShowShareMenu] = useState(false);
-
-  const copyBookingId = () => {
-    navigator.clipboard.writeText("BOOKING-" + Date.now());
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  };
 
   const shareBooking = (platform: string) => {
     const message = `🎉 Just booked an amazing service with ${
@@ -219,28 +209,6 @@ export function OrderSummary({
               {vendor.businessName || vendor.name}
             </span>
           </p>
-        </motion.div>
-
-        {/* Booking ID */}
-        <motion.div
-          className="inline-flex items-center bg-[#EED7C4] bg-opacity-10 border border-[#EED7C4] rounded-full px-6 py-3 space-x-3"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-        >
-          <Receipt className="w-5 h-5 text-gray-600" />
-          <span className="font-mono text-gray-800 font-semibold">
-            ID: {"BOOKING-" + Date.now()}
-          </span>
-          <button
-            onClick={copyBookingId}
-            className="text-gray-600 hover:text-gray-800 transition-colors"
-          >
-            {copied ? (
-              <Check className="w-4 h-4" />
-            ) : (
-              <Copy className="w-4 h-4" />
-            )}
-          </button>
         </motion.div>
       </motion.div>
 
