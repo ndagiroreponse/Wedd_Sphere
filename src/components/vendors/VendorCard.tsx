@@ -37,6 +37,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
   const { toast } = useToast();
   const [isRating, setIsRating] = useState(false);
   const [isRatingModalOpen, setIsRatingModalOpen] = useState(false);
+  const [isBookingButtonClicked, setIsBookingButtonClicked] = useState(false);
   const [isFavoriteModalOpen, setIsFavoriteModalOpen] = useState(false);
   const [isReferModalOpen, setIsReferModalOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -109,6 +110,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
   };
 
   const handleBook = async () => {
+    setIsBookingButtonClicked(true);
     // If user is not authenticated, redirect to login
     if (status !== "authenticated") {
       router.push(`/login?redirect=/book/${vendor.id}`);
@@ -138,6 +140,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
     } finally {
       setLoading({ ...loading, book: false });
       if (onRefresh) onRefresh(); // Call parent refresh if provided
+      setIsBookingButtonClicked(false);
     }
   };
 
@@ -314,7 +317,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
                         className="bg-[#EED7C4] text-purple-900 p-1"
                       >
                         <Calendar className="h-4 w-4" />
-                        Book
+                        {isBookingButtonClicked ? "Processing..." : "Book Now"}
                       </Button>
                     </div>
                   ) : (
@@ -325,7 +328,7 @@ export const VendorCard: React.FC<VendorCardProps> = ({
                       className="w-full bg-[#EED7C4] text-purple-900 p-1"
                     >
                       <Calendar className="h-4 w-4" />
-                      Book Now
+                      {isBookingButtonClicked ? "Processing..." : "Book Now"}
                     </Button>
                   )}
                 </>

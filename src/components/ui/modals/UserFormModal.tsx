@@ -69,7 +69,7 @@ export function UserFormModal({
 }: UserFormModalProps) {
   const { toast } = useToast();
   const [avatarUrl, setAvatarUrl] = useState<string | null | undefined>(
-    user?.image || undefined
+    user?.image || undefined,
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [activeTab, setActiveTab] = useState("basic");
@@ -193,7 +193,7 @@ export function UserFormModal({
       const totalFields = tabName === "additional" ? 1 : fields.length;
       return Math.round((filledFields / totalFields) * 100);
     },
-    [form]
+    [form],
   );
 
   // Get form values in a way that works with dependency array
@@ -250,7 +250,7 @@ export function UserFormModal({
                   type: "server",
                   message: message as string,
                 });
-              }
+              },
             );
           } else {
             toast({
@@ -292,6 +292,7 @@ export function UserFormModal({
     { value: "ATTIRE", label: "Attire" },
     { value: "JEWELRY", label: "Jewelry" },
     { value: "FAVORS", label: "Favors" },
+    { value: "DECORATORS", label: "Decorators" },
   ];
 
   // Animation variants
@@ -371,8 +372,8 @@ export function UserFormModal({
                     activeTab === "basic"
                       ? formProgress.basic
                       : activeTab === "additional"
-                      ? formProgress.additional
-                      : formProgress.verification
+                        ? formProgress.additional
+                        : formProgress.verification
                   }%`,
                 }}
                 transition={{ duration: 0.5 }}
@@ -395,7 +396,7 @@ export function UserFormModal({
               <TabsTrigger
                 value="basic"
                 className={`font-semibold text-lg md:text-xl transition-all duration-200 ${getTabStateStyle(
-                  "basic"
+                  "basic",
                 )}`}
               >
                 <motion.span
@@ -409,7 +410,7 @@ export function UserFormModal({
               <TabsTrigger
                 value="additional"
                 className={`font-semibold text-lg md:text-xl transition-all duration-200 ${getTabStateStyle(
-                  "additional"
+                  "additional",
                 )}`}
                 disabled={!user && activeTab !== "additional"}
               >
@@ -424,7 +425,7 @@ export function UserFormModal({
               <TabsTrigger
                 value="verification"
                 className={`font-semibold text-lg md:text-xl transition-all duration-200 ${getTabStateStyle(
-                  "verification"
+                  "verification",
                 )}`}
                 disabled={!user && activeTab !== "verification"}
               >
@@ -461,7 +462,7 @@ export function UserFormModal({
                           <li key={field}>
                             {field}: {error?.message || "Invalid value"}
                           </li>
-                        )
+                        ),
                       )}
                     </ul>
                   </motion.div>

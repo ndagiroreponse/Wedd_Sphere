@@ -76,17 +76,13 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   const token = await getToken({ req: req });
 
-  console.log("Received token:", token);
-
   // Check if the user is authenticated
   if (!token) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 404 });
   }
   try {
     const body = await req.json();
-    console.log("[booking POST] raw body", body);
     const validatedData = bookingSchema.parse(body);
-    console.log("[booking POST] validated data", validatedData);
 
     // Check vendor availability.
     // Use a date-range for the day because stored availability dates may have
@@ -95,18 +91,6 @@ export async function POST(req: NextRequest) {
     startOfDay.setHours(0, 0, 0, 0);
     const endOfDay = new Date(startOfDay);
     endOfDay.setDate(endOfDay.getDate() + 1);
-    console.log(
-      "[booking POST] day window",
-      startOfDay.toISOString(),
-      endOfDay.toISOString(),
-    );
-
-    const normalizeTime = (t: string) =>
-      typeof t === "string" ? t.slice(0, 5) : String(t);
-
-    const requestedStart = normalizeTime(validatedData.startTime);
-    const requestedEnd = normalizeTime(validatedData.endTime);
-    console.log("[booking POST] requested times", requestedStart, requestedEnd);
 
     const booking = await prisma.$transaction(async (tx) => {
       // Create booking
@@ -138,6 +122,58 @@ export async function POST(req: NextRequest) {
 
       return newBooking;
     });
+
+    try {
+      const [vendorInfo, serviceInfo] = await Promise.all([
+        prisma.user.findUnique({
+          where: { id: validatedData.vendorId },
+          select: { businessName: true, name: true },
+        }),
+        prisma.service.findUnique({
+          where: { id: validatedData.serviceId },
+          select: { name: true },
+        }),
+      ]);
+
+      await fetch(new URL("/api/email/booked", req.url), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          bookingId: booking.id,
+          vendorName:
+            vendorInfo?.businessName || vendorInfo?.name || "Unknown Vendor",
+          serviceName: serviceInfo?.name || "Unknown Service",
+          customerName: token.name || token.email || "Customer",
+          date: booking.date.toISOString(),
+          startTime: booking.startTime,
+          endTime: booking.endTime,
+          amount: booking.amount,
+          notes: booking.notes || "",
+        }),
+      });
+
+      if (token.email) {
+        await fetch(new URL("/api/email/customer-booking", req.url), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            email: token.email,
+            name: token.name || "Customer",
+            bookingId: booking.id,
+            vendorName:
+              vendorInfo?.businessName || vendorInfo?.name || "Unknown Vendor",
+            serviceName: serviceInfo?.name || "Unknown Service",
+            date: booking.date.toISOString(),
+            startTime: booking.startTime,
+            endTime: booking.endTime,
+            amount: booking.amount,
+            notes: booking.notes || "",
+          }),
+        });
+      }
+    } catch (emailError) {
+      console.error("Booking notification email failed:", emailError);
+    }
 
     return NextResponse.json({ success: true, data: booking }, { status: 201 });
   } catch (error) {
